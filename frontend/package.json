@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "scripts": {"dev": "vite", "build": "tsc -b && vite build", "lint": "eslint .", "test": "vitest"},
+  "scripts": {"dev": "vite", "build": "tsc -b && vite build", "lint": "tsc --noEmit && eslint .", "test": "vitest"},
   "dependencies": {"@vitejs/plugin-react": "latest", "vite": "latest", "react": "latest", "react-dom": "latest"},
   "devDependencies": {"typescript": "latest", "eslint": "latest", "vitest": "latest", "@types/react": "latest", "@types/react-dom": "latest"}
 }
