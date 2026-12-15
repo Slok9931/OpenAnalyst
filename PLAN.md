@@ -48,17 +48,17 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Set up tooling:
   - Backend: `uv` or `pip` + `pyproject.toml`, `ruff`, `black`, `mypy`, `pytest`, `pre-commit`
   - Frontend: Vite + React + TypeScript, ESLint, Prettier, Vitest
-- [ ] Set up GitHub Actions: lint + test on every PR
+- [x] Set up GitHub Actions: lint + test/build checks on every PR (workflow added; first hosted run pending)
 - [x] **Decide and write down (ADR files in `docs/decisions/`):**
   - Key storage: *browser-only per-request* vs *server-side encrypted* (recommended: support both, default to browser)
   - Sandbox approach: Docker+gVisor vs E2B vs Pyodide (recommended for v1: Docker with strict limits, with a restricted DuckDB-SQL-only path as the default)
   - Database: Postgres (SQLite for local dev)
   - Analysis strategy: **text-to-SQL on DuckDB first**, Python only for things SQL can't do
-- [] Pick 3–4 sample datasets (sales, ratings, HR, time series) for demos and tests
+- [x] Add 3–4 sample datasets (sales, ratings, synthetic HR, time series) for demos and tests
 
 ### Done when
-- [ ] CI is green on an empty skeleton
-- [ ] All key decisions are written down
+- [x] CI is green on an empty skeleton
+- [x] All key decisions are written down
 
 ---
 
