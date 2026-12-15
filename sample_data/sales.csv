@@ -1,0 +1,9 @@
+order_date,region,category,quantity,unit_price
+2025-01-05,North,Electronics,2,249.99
+2025-01-08,South,Office,5,18.50
+2025-01-14,West,Home,1,89.00
+2025-02-02,East,Electronics,1,599.00
+2025-02-11,North,Office,8,12.75
+2025-02-19,South,Home,3,42.00
+2025-03-03,West,Electronics,2,129.50
+2025-03-17,East,Office,4,24.00

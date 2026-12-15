@@ -1,0 +1,9 @@
+department,role,tenure_years,salary_band
+Engineering,Analyst,2,70-89k
+Engineering,Developer,5,90-109k
+Sales,Associate,1,50-69k
+Sales,Manager,7,90-109k
+Operations,Coordinator,3,50-69k
+Operations,Analyst,4,70-89k
+People,Partner,6,90-109k
+People,Coordinator,2,50-69k
