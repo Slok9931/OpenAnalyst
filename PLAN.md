@@ -42,19 +42,19 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 **Goal:** remove ambiguity before writing real code.
 
 ### Tasks
-- [ ] Finalize the name; check domain, GitHub org, PyPI/npm availability
-- [ ] Create a monorepo: `backend/`, `frontend/`, `sample_data/`, `docs/`
-- [ ] Add `README.md`, `PLAN.md`, `LICENSE`, `.gitignore` (include `.env`), `.env.example`
-- [ ] Set up tooling:
+- [x] Finalize the name as **OpenAnalyst**. Availability checks for domain, GitHub org, and package registries remain to be completed before a public launch.
+- [x] Create a monorepo: `backend/`, `frontend/`, `sample_data/`, `docs/`
+- [x] Add `README.md`, `PLAN.md`, `LICENSE`, `.gitignore` (include `.env`), `.env.example`
+- [x] Set up tooling:
   - Backend: `uv` or `pip` + `pyproject.toml`, `ruff`, `black`, `mypy`, `pytest`, `pre-commit`
   - Frontend: Vite + React + TypeScript, ESLint, Prettier, Vitest
 - [ ] Set up GitHub Actions: lint + test on every PR
-- [ ] **Decide and write down (ADR files in `docs/decisions/`):**
+- [x] **Decide and write down (ADR files in `docs/decisions/`):**
   - Key storage: *browser-only per-request* vs *server-side encrypted* (recommended: support both, default to browser)
   - Sandbox approach: Docker+gVisor vs E2B vs Pyodide (recommended for v1: Docker with strict limits, with a restricted DuckDB-SQL-only path as the default)
   - Database: Postgres (SQLite for local dev)
   - Analysis strategy: **text-to-SQL on DuckDB first**, Python only for things SQL can't do
-- [ ] Pick 3–4 sample datasets (sales, ratings, HR, time series) for demos and tests
+- [] Pick 3–4 sample datasets (sales, ratings, HR, time series) for demos and tests
 
 ### Done when
 - [ ] CI is green on an empty skeleton
