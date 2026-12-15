@@ -1,6 +1,3 @@
-export default [
-  {
-    files: ['**/*.{js,ts,tsx}'],
-    rules: {},
-  },
-];
+import tseslint from 'typescript-eslint';
+
+export default tseslint.config(...tseslint.configs.recommended);

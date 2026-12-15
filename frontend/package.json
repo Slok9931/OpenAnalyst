@@ -5,5 +5,5 @@
   "type": "module",
   "scripts": {"dev": "vite", "build": "tsc -b && vite build", "lint": "tsc --noEmit && eslint .", "test": "vitest"},
   "dependencies": {"@vitejs/plugin-react": "latest", "vite": "latest", "react": "latest", "react-dom": "latest"},
-  "devDependencies": {"typescript": "latest", "eslint": "latest", "vitest": "latest", "@types/react": "latest", "@types/react-dom": "latest"}
+  "devDependencies": {"typescript": "latest", "eslint": "latest", "typescript-eslint": "latest", "vitest": "latest", "@types/react": "latest", "@types/react-dom": "latest"}
 }
