@@ -1,2 +1,270 @@
-# OpenAnalyst
-An open-source, bring-your-own-key AI Data Analyst.
+# 🧠 OpenAnalyst
+
+**An open-source, bring-your-own-key AI Data Analyst. Upload a dataset, ask questions in plain English, and get verified answers, charts, and reproducible code, using any LLM provider you choose, including fully local models.**
+
+> **Status:** 🚧 In development. See [PLAN.md](./PLAN.md) for the roadmap.
+>
+> **Name:** *OpenAnalyst* signals "open" (open source, open to any model provider).
+
+---
+
+## ✨ Why OpenAnalyst?
+
+Most "chat with your data" tools lock you into one model, hide how answers were produced, and send your data to a third party. OpenAnalyst is built around three ideas:
+
+1. **Any model, your key.** OpenAI, Anthropic, Google Gemini, Mistral, Groq, OpenRouter, or local models through Ollama / any OpenAI-compatible endpoint.
+2. **Trust through transparency.** Every answer shows the SQL/code that produced it. Numbers are computed by code, never by the LLM.
+3. **Works well with small models.** Structured outputs, schema-aware prompting, validation, and a self-repair loop so that cheap and local models give reliable results.
+
+---
+
+## 🚀 Features
+
+### Core
+- 📁 Upload CSV, Excel, JSON, and Parquet files (large files supported through DuckDB)
+- 🔍 Automatic data profiling: types, missing values, duplicates, outliers, distributions
+- 💬 Natural-language chat with follow-up memory ("now split that by city")
+- 📊 Interactive **Apache ECharts** visualizations, editable by chat ("make it a bar chart, top 10")
+- 🧾 Transparent results: view, edit, and re-run the generated SQL/Python
+- 📤 Export analyses as `.ipynb`, Python script, HTML, or PDF
+
+### Bring-your-own-key
+- 🔑 Add keys for multiple providers and switch models per chat
+- ✅ "Test connection" check with clear error messages
+- 💲 Token and cost tracking per question
+- ⚖️ Side-by-side model comparison on the same question
+- 🏠 Local-first mode with Ollama (your data never leaves your machine)
+
+### Reliability for small models
+- 🧩 Schema-aware context: column profiles, sample values, user-written descriptions
+- 🧱 Constrained output (JSON spec / tool calls / validated SQL) instead of free-form code
+- 🔁 Automatic validate → execute → repair loop
+- 🪜 Optional tiered fallback: small model first, escalate to a larger one if validation fails
+
+### Safety
+- 🛡️ Generated code runs in a **sandbox** (no network, CPU/memory/time limits)
+- 🔒 API keys are never logged, and are encrypted at rest if stored server-side
+- 🕶️ Optional PII masking before data samples are sent to a model
+
+---
+
+## 🏗️ Architecture
+
+```
+┌──────────────────────┐        HTTPS / SSE        ┌──────────────────────────────┐
+│  React + TypeScript  │ ◄───────────────────────► │        FastAPI backend       │
+│  ECharts, TanStack Q │                           │                              │
+│  Zustand, Tailwind   │                           │  Auth · Datasets · Chat API  │
+└──────────────────────┘                           │            │                 │
+                                                   │   ┌────────▼────────┐        │
+                                                   │   │  Agent pipeline │        │
+                                                   │   │ router → plan → │        │
+                                                   │   │ SQL/spec → fix  │        │
+                                                   │   └───┬─────────┬───┘        │
+                                                   │       │         │            │
+                                                   │  ┌────▼───┐ ┌───▼─────────┐  │
+                                                   │  │ LiteLLM│ │ Sandbox     │  │
+                                                   │  │ layer  │ │ (DuckDB/Py) │  │
+                                                   │  └────┬───┘ └─────────────┘  │
+                                                   └───────┼──────────────────────┘
+                                                           │
+                          ┌──────────────┬─────────────────┼──────────────┐
+                          ▼              ▼                 ▼              ▼
+                       OpenAI        Anthropic          Gemini     Ollama / local
+                                       ...any provider...
+
+                Postgres (users, chats, metadata)  ·  Object storage (uploaded files)
+```
+
+**Request flow:** user question → router (what kind of task?) → planner → SQL/spec generator → validator (`sqlglot` schema check) → sandbox execution → repair loop on failure → chart config + plain-English explanation → streamed to the UI.
+
+---
+
+## 🧰 Tech Stack
+
+| Layer | Choice |
+|---|---|
+| Frontend | React, TypeScript, Vite, Tailwind CSS, **Apache ECharts** (`echarts-for-react`), TanStack Query, Zustand |
+| Backend | Python 3.11+, **FastAPI**, Pydantic v2, SQLAlchemy + Alembic |
+| Data engine | **DuckDB**, pandas / Polars |
+| LLM layer | **LiteLLM** (provider abstraction), structured outputs |
+| Validation | `sqlglot`, Pydantic schemas |
+| Database | PostgreSQL (SQLite for local dev) |
+| Sandbox | Docker (+ gVisor) / E2B / Pyodide (pick one, see PLAN.md) |
+| Testing | pytest, Vitest, Playwright |
+| DevOps | Docker Compose, GitHub Actions |
+
+---
+
+## 📂 Project Structure
+
+```
+openanalyst/
+├── backend/
+│   ├── app/
+│   │   ├── main.py              # FastAPI entrypoint
+│   │   ├── api/                 # Routers: auth, datasets, chat, providers, export
+│   │   ├── core/                # Config, security, logging, key redaction
+│   │   ├── llm/                 # LiteLLM wrapper, provider registry, cost tracking
+│   │   ├── agents/              # Router, planner, SQL generator, repair loop
+│   │   ├── data/                # DuckDB loader, profiler, schema summaries
+│   │   ├── sandbox/             # Isolated code execution
+│   │   ├── charts/              # Result → ECharts option builder
+│   │   ├── models/              # SQLAlchemy models
+│   │   └── schemas/             # Pydantic request/response models
+│   ├── tests/
+│   ├── benchmarks/              # Question → expected-answer evaluation suite
+│   └── pyproject.toml
+├── frontend/
+│   ├── src/
+│   │   ├── components/          # Chat, DataTable, ChartPanel, KeyManager, ...
+│   │   ├── pages/
+│   │   ├── hooks/
+│   │   ├── store/
+│   │   └── api/                 # Typed API client
+│   └── package.json
+├── sample_data/                 # Demo datasets (usable without an API key)
+├── docker-compose.yml
+├── PLAN.md
+└── README.md
+```
+
+---
+
+## ⚡ Getting Started
+
+### Prerequisites
+- Python 3.11+
+- Node.js 20+
+- Docker (recommended, required for the sandbox)
+- An API key from any supported provider, **or** [Ollama](https://ollama.com) for local models
+
+### 1. Clone
+```bash
+git clone https://github.com/Slok9931/OpenAnalyst.git
+cd OpenAnalyst
+```
+
+### 2. Backend
+```bash
+cd backend
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+cp .env.example .env               # then edit values
+uvicorn app.main:app --reload --port 8000
+```
+API docs: http://localhost:8000/docs
+
+### 3. Frontend
+```bash
+cd frontend
+npm install
+cp .env.example .env               # set VITE_API_URL=http://localhost:8000
+npm run dev
+```
+App: http://localhost:5173
+
+### 4. Or run everything with Docker
+```bash
+docker compose up --build
+```
+
+### 5. First run
+1. Open the app and pick a **sample dataset** (no key needed to browse the profile).
+2. Go to **Settings → Providers**, add your API key (or an Ollama URL), and click **Test connection**.
+3. Ask: *"Which category has the highest average rating?"*
+
+---
+
+## ⚙️ Configuration
+
+`backend/.env`
+
+| Variable | Description | Example |
+|---|---|---|
+| `DATABASE_URL` | App database | `postgresql+psycopg://user:pass@localhost/openanalyst` |
+| `SECRET_KEY` | JWT signing secret | *(generate a long random string)* |
+| `KEY_STORAGE_MODE` | `browser` (keys sent per request) or `server` (encrypted at rest) | `browser` |
+| `ENCRYPTION_KEY` | Required if `KEY_STORAGE_MODE=server` | *(32-byte base64 key)* |
+| `SANDBOX_BACKEND` | `docker`, `e2b`, or `local-dev` (⚠️ unsafe) | `docker` |
+| `MAX_UPLOAD_MB` | Upload limit | `200` |
+| `CORS_ORIGINS` | Allowed frontend origins | `http://localhost:5173` |
+
+> **Never commit `.env` files or API keys.** `.env` is listed in `.gitignore`.
+
+---
+
+## 🔌 Supported Providers
+
+| Provider | Notes |
+|---|---|
+| OpenAI | Structured outputs supported |
+| Anthropic | Tool use supported |
+| Google Gemini | Via LiteLLM |
+| Mistral, Groq, OpenRouter | Via LiteLLM |
+| Ollama / LM Studio / vLLM | Local; use the OpenAI-compatible base URL |
+| Any OpenAI-compatible API | Set a custom base URL |
+
+Model names and capabilities change often. Check your provider's current documentation.
+
+---
+
+## 🔐 Security Notes
+
+- **Generated code is untrusted.** It only runs inside the sandbox, never in the API process.
+- **Keys:** never logged, redacted from tracebacks, never embedded in generated code, never placed in URLs.
+- **Uploads:** size/type validated, stored per user, deletable on request.
+- **Data sent to models:** only the schema, profile statistics, and small samples, never the full dataset. Use local models for sensitive data.
+- Found a vulnerability? Please open a private security advisory instead of a public issue.
+
+---
+
+## 🧪 Testing & Benchmarks
+
+```bash
+# Backend
+cd backend && pytest
+
+# Frontend
+cd frontend && npm test
+
+# End-to-end
+npx playwright test
+
+# Model benchmark (question → expected answer)
+cd backend && python -m benchmarks.run --model <provider/model>
+```
+
+The benchmark suite scores each model on whether the **executed result** matches a known answer. It is how we tune prompts for small models.
+
+---
+
+## 🗺️ Roadmap
+
+- [ ] MVP: upload, profile, chat → SQL, ECharts, BYOK
+- [ ] Notebook/script export, saved sessions
+- [ ] Sandboxed execution and repair loop
+- [ ] Small-model optimization and benchmark suite
+- [ ] Dashboards and shareable links
+- [ ] Database connectors (Postgres, MySQL) and Google Sheets
+- [ ] Semantic layer (metric definitions)
+- [ ] Multi-user workspaces
+
+Full details in [PLAN.md](./PLAN.md).
+
+---
+
+## 🤝 Contributing
+
+Contributions are welcome.
+
+1. Fork the repo and create a branch: `git checkout -b feature/my-feature`
+2. Install pre-commit hooks and run tests before pushing
+3. Open a pull request describing the change and how you tested it
+
+---
+
+## 🙏 Acknowledgements
+
+Inspired by the open-source [AI-DATA-ANALYST](https://github.com/axisgras-hash/AI-DATA-ANALYST) Auto-EDA project. Built with FastAPI, React, Apache ECharts, DuckDB, and LiteLLM.
