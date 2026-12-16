@@ -260,8 +260,16 @@ Full details in [PLAN.md](./PLAN.md).
 Contributions are welcome.
 
 1. Fork the repo and create a branch: `git checkout -b feature/my-feature`
-2. Install pre-commit hooks and run tests before pushing
-3. Open a pull request describing the change and how you tested it
+2. Install the backend development tools and Git hooks:
+   ```bash
+   cd backend
+   pip install -e ".[dev]"
+   cd ..
+   pre-commit install
+   ```
+3. Run the hooks against all tracked files before opening a PR: `pre-commit run --all-files`
+4. Run the relevant backend and frontend checks before pushing
+5. Open a pull request describing the change and how you tested it
 
 ---
 
