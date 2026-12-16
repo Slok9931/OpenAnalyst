@@ -152,6 +152,7 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 cp .env.example .env               # then edit values
+alembic upgrade head                # create/update the application tables
 uvicorn app.main:app --reload --port 8000
 ```
 API docs: http://localhost:8000/docs
