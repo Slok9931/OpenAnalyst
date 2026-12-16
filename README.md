@@ -181,6 +181,8 @@ docker compose up --build
 
 `backend/.env`
 
+Backend configuration is loaded by Pydantic Settings from environment variables and `backend/.env` when the API runs from the backend directory. `CORS_ORIGINS` accepts a comma-separated list of origins.
+
 | Variable | Description | Example |
 |---|---|---|
 | `DATABASE_URL` | App database | `postgresql+psycopg://user:pass@localhost/openanalyst` |

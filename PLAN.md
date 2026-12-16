@@ -68,7 +68,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 
 ### Tasks
 - [x] FastAPI app factory, versioned routes (`/api/v1`), health check
-- [ ] Settings via Pydantic Settings (`.env`)
+- [x] Settings via Pydantic Settings (`.env`)
 - [ ] Structured logging with **automatic secret redaction** (keys, tokens, auth headers)
 - [ ] SQLAlchemy models + Alembic migrations: `User`, `Dataset`, `Conversation`, `Message`, `ProviderConfig`
 - [ ] Auth: email/password with hashed passwords (Argon2/bcrypt) + JWT access/refresh tokens. (Optional: OAuth later)
