@@ -60,7 +60,7 @@ def test_login_accepts_valid_credentials_and_rejects_invalid_credentials(
     assert valid.status_code == 200
     assert valid.json()["access_token"]
     assert invalid.status_code == 401
-    assert invalid.json()["detail"] == "Invalid email or password"
+    assert invalid.json()["error"]["message"] == "Invalid email or password"
 
 
 def test_refresh_rotates_token_and_rejects_previous_token(client: TestClient) -> None:
@@ -96,6 +96,8 @@ def test_me_requires_access_token(client: TestClient) -> None:
 
     assert missing.status_code == 401
     assert invalid.status_code == 401
+    assert missing.json()["error"]["code"] == "unauthorized"
+    assert set(missing.json()["error"]) == {"code", "message", "details"}
 
 
 def test_me_returns_authenticated_user(client: TestClient) -> None:

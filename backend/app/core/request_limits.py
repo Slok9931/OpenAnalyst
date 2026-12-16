@@ -2,7 +2,10 @@ import json
 import threading
 import time
 from collections import defaultdict, deque
+
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from app.core.errors import error_payload
 
 
 class RequestTooLarge(BaseException):
@@ -31,19 +34,24 @@ class ApiLimitsMiddleware:
             return
 
         path = scope.get("path", "")
-        if path.startswith("/api/v1/") and scope.get("method") != "OPTIONS":
-            if not self._within_rate_limit(scope):
-                await self._respond(
-                    send,
-                    429,
-                    {"detail": "Too many requests"},
-                    [(b"retry-after", str(self.rate_limit_window_seconds).encode())],
-                )
-                return
+        if (
+            path.startswith("/api/v1/")
+            and scope.get("method") != "OPTIONS"
+            and not self._within_rate_limit(scope)
+        ):
+            await self._respond(
+                send,
+                429,
+                error_payload("rate_limit_exceeded", "Too many requests"),
+                [(b"retry-after", str(self.rate_limit_window_seconds).encode())],
+            )
+            return
 
         content_length = self._content_length(scope)
         if content_length is not None and content_length > self.max_request_size_bytes:
-            await self._respond(send, 413, {"detail": "Request body too large"})
+            await self._respond(
+                send, 413, error_payload("request_too_large", "Request body too large")
+            )
             return
 
         bytes_received = 0
@@ -60,7 +68,9 @@ class ApiLimitsMiddleware:
         try:
             await self.app(scope, limited_receive, send)
         except RequestTooLarge:
-            await self._respond(send, 413, {"detail": "Request body too large"})
+            await self._respond(
+                send, 413, error_payload("request_too_large", "Request body too large")
+            )
 
     def _within_rate_limit(self, scope: Scope) -> bool:
         client = scope.get("client")
@@ -89,7 +99,7 @@ class ApiLimitsMiddleware:
         self,
         send: Send,
         status_code: int,
-        body: dict[str, str],
+        body: dict[str, object],
         extra_headers: list[tuple[bytes, bytes]] | None = None,
     ) -> None:
         encoded = json.dumps(body).encode("utf-8")

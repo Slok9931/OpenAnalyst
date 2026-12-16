@@ -3,6 +3,7 @@ from collections.abc import Awaitable, Callable
 from fastapi import FastAPI, Request, Response
 from fastapi.responses import JSONResponse
 
+from app.core.errors import error_payload
 from app.core.security import decode_token
 
 PUBLIC_API_PATHS = {
@@ -32,7 +33,7 @@ async def authenticate_api_request(
     if claims is None:
         return JSONResponse(
             status_code=401,
-            content={"detail": "Not authenticated"},
+            content=error_payload("unauthorized", "Not authenticated"),
             headers={"WWW-Authenticate": "Bearer"},
         )
 
