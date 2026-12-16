@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, Security, status
@@ -14,12 +15,17 @@ from app.schemas.auth import Credentials, CurrentUserResponse, RefreshRequest, T
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 bearer_scheme = HTTPBearer(auto_error=False)
+DatabaseSession = Annotated[Session, Depends(get_db)]
+BearerCredentials = Annotated[
+    HTTPAuthorizationCredentials | None,
+    Security(bearer_scheme),
+]
 
 
 def get_current_user(
     request: Request,
-    db: Session = Depends(get_db),
-    credentials: HTTPAuthorizationCredentials | None = Security(bearer_scheme),
+    db: DatabaseSession,
+    credentials: BearerCredentials,
 ) -> User:
     user_id = getattr(request.state, "user_id", None)
     try:
@@ -37,12 +43,12 @@ def get_current_user(
 
 
 @router.get("/me", response_model=CurrentUserResponse)
-def current_user(user: User = Depends(get_current_user)) -> User:
+def current_user(user: Annotated[User, Depends(get_current_user)]) -> User:
     return user
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
-def register(credentials: Credentials, db: Session = Depends(get_db)) -> TokenResponse:
+def register(credentials: Credentials, db: DatabaseSession) -> TokenResponse:
     email = str(credentials.email).lower()
     existing_user = db.scalar(select(User).where(User.email == email))
     if existing_user is not None:
@@ -64,7 +70,7 @@ def register(credentials: Credentials, db: Session = Depends(get_db)) -> TokenRe
 
 
 @router.post("/login", response_model=TokenResponse)
-def login(credentials: Credentials, db: Session = Depends(get_db)) -> TokenResponse:
+def login(credentials: Credentials, db: DatabaseSession) -> TokenResponse:
     email = str(credentials.email).lower()
     user = db.scalar(select(User).where(User.email == email))
     if (
@@ -96,7 +102,7 @@ def revoke_refresh_token(claims: dict[str, object], db: Session) -> None:
 
 
 @router.post("/refresh", response_model=TokenResponse)
-def refresh_tokens(request: RefreshRequest, db: Session = Depends(get_db)) -> TokenResponse:
+def refresh_tokens(request: RefreshRequest, db: DatabaseSession) -> TokenResponse:
     claims = decode_token(request.refresh_token, expected_type="refresh")
     if claims is None or db.get(RevokedRefreshToken, str(claims["jti"])) is not None:
         raise HTTPException(
@@ -109,7 +115,7 @@ def refresh_tokens(request: RefreshRequest, db: Session = Depends(get_db)) -> To
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
-def logout(request: RefreshRequest, db: Session = Depends(get_db)) -> Response:
+def logout(request: RefreshRequest, db: DatabaseSession) -> Response:
     claims = decode_token(request.refresh_token, expected_type="refresh")
     if claims is None:
         raise HTTPException(

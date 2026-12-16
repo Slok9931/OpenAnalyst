@@ -5,7 +5,7 @@ Revises: 0001_initial_models
 Create Date: 2026-12-16
 """
 
-from typing import Sequence
+from collections.abc import Sequence
 
 import sqlalchemy as sa
 from alembic import op
