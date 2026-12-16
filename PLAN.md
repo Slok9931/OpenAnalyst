@@ -72,7 +72,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Structured logging with **automatic secret redaction** (keys, tokens, auth headers)
 - [x] SQLAlchemy models + Alembic migrations: `User`, `Dataset`, `Conversation`, `Message`, `ProviderConfig`
 - [x] Auth: email/password with bcrypt-hashed passwords + JWT access/refresh tokens. OAuth is deferred.
-- [ ] CORS, rate limiting, request-size limits
+- [x] CORS, rate limiting, request-size limits
 - [ ] Global error handling with consistent error JSON
 - [ ] Tests: auth flow, health, config loading
 

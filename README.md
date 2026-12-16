@@ -194,7 +194,12 @@ Backend configuration is loaded by Pydantic Settings from environment variables 
 | `ENCRYPTION_KEY` | Required if `KEY_STORAGE_MODE=server` | *(32-byte base64 key)* |
 | `SANDBOX_BACKEND` | `docker`, `e2b`, or `local-dev` (⚠️ unsafe) | `docker` |
 | `MAX_UPLOAD_MB` | Upload limit | `200` |
+| `MAX_REQUEST_SIZE_MB` | Maximum size for any request body | `200` |
 | `CORS_ORIGINS` | Allowed frontend origins | `http://localhost:5173` |
+| `RATE_LIMIT_REQUESTS` | Requests allowed per client within the rate-limit window | `120` |
+| `RATE_LIMIT_WINDOW_SECONDS` | Rate-limit window length in seconds | `60` |
+
+The API rate limiter stores counters in process memory. Each server worker enforces its own limit; use a shared store such as Redis when deploying multiple workers or instances.
 
 > **Never commit `.env` files or API keys.** `.env` is listed in `.gitignore`.
 

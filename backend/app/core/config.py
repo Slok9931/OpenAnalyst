@@ -18,7 +18,10 @@ class Settings(BaseSettings):
     key_storage_mode: Literal["browser", "server"] = "browser"
     sandbox_backend: Literal["docker", "e2b", "local-dev"] = "docker"
     max_upload_mb: int = Field(default=200, gt=0)
+    max_request_size_mb: int = Field(default=200, gt=0)
     cors_origins: str = "http://localhost:5173"
+    rate_limit_requests: int = Field(default=120, gt=0)
+    rate_limit_window_seconds: int = Field(default=60, gt=0)
     jwt_algorithm: Literal["HS256"] = "HS256"
     access_token_expire_minutes: int = Field(default=15, gt=0)
     refresh_token_expire_days: int = Field(default=7, gt=0)
