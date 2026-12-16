@@ -1,6 +1,8 @@
 from datetime import UTC, datetime
+from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, Security, status
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -8,9 +10,35 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.security import create_token_pair, decode_token, hash_password, verify_password
 from app.models import RevokedRefreshToken, User
-from app.schemas.auth import Credentials, RefreshRequest, TokenResponse
+from app.schemas.auth import Credentials, CurrentUserResponse, RefreshRequest, TokenResponse
 
 router = APIRouter(prefix="/auth", tags=["auth"])
+bearer_scheme = HTTPBearer(auto_error=False)
+
+
+def get_current_user(
+    request: Request,
+    db: Session = Depends(get_db),
+    credentials: HTTPAuthorizationCredentials | None = Security(bearer_scheme),
+) -> User:
+    user_id = getattr(request.state, "user_id", None)
+    try:
+        user_uuid = UUID(user_id) if isinstance(user_id, str) else None
+    except ValueError:
+        user_uuid = None
+    user = db.get(User, user_uuid) if user_uuid is not None else None
+    if user is None or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or inactive user",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return user
+
+
+@router.get("/me", response_model=CurrentUserResponse)
+def current_user(user: User = Depends(get_current_user)) -> User:
+    return user
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)

@@ -88,3 +88,42 @@ def test_logout_revokes_refresh_token(client: TestClient) -> None:
 
     assert logout.status_code == 204
     assert refresh.status_code == 401
+
+
+def test_me_requires_access_token(client: TestClient) -> None:
+    missing = client.get("/api/v1/auth/me")
+    invalid = client.get("/api/v1/auth/me", headers={"Authorization": "Bearer invalid"})
+
+    assert missing.status_code == 401
+    assert invalid.status_code == 401
+
+
+def test_me_returns_authenticated_user(client: TestClient) -> None:
+    tokens = register(client)
+
+    response = client.get(
+        "/api/v1/auth/me",
+        headers={"Authorization": f"Bearer {tokens['access_token']}"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["email"] == "analyst@example.com"
+    assert "password_hash" not in response.json()
+
+
+def test_me_rejects_refresh_token(client: TestClient) -> None:
+    tokens = register(client)
+
+    response = client.get(
+        "/api/v1/auth/me",
+        headers={"Authorization": f"Bearer {tokens['refresh_token']}"},
+    )
+
+    assert response.status_code == 401
+
+
+def test_me_declares_bearer_authentication_in_openapi(client: TestClient) -> None:
+    schema = client.get("/openapi.json").json()
+
+    assert schema["paths"]["/api/v1/auth/me"]["get"]["security"] == [{"HTTPBearer": []}]
+    assert "HTTPBearer" in schema["components"]["securitySchemes"]
