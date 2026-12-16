@@ -67,18 +67,18 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 **Goal:** a running FastAPI service with config, DB, and auth.
 
 ### Tasks
-- [ ] FastAPI app factory, versioned routes (`/api/v1`), health check
-- [ ] Settings via Pydantic Settings (`.env`)
-- [ ] Structured logging with **automatic secret redaction** (keys, tokens, auth headers)
-- [ ] SQLAlchemy models + Alembic migrations: `User`, `Dataset`, `Conversation`, `Message`, `ProviderConfig`
-- [ ] Auth: email/password with hashed passwords (Argon2/bcrypt) + JWT access/refresh tokens. (Optional: OAuth later)
-- [ ] CORS, rate limiting, request-size limits
-- [ ] Global error handling with consistent error JSON
-- [ ] Tests: auth flow, health, config loading
+- [x] FastAPI app factory, versioned routes (`/api/v1`), health check
+- [x] Settings via Pydantic Settings (`.env`)
+- [x] Structured logging with **automatic secret redaction** (keys, tokens, auth headers)
+- [x] SQLAlchemy models + Alembic migrations: `User`, `Dataset`, `Conversation`, `Message`, `ProviderConfig`
+- [x] Auth: email/password with bcrypt-hashed passwords + JWT access/refresh tokens. OAuth is deferred.
+- [x] CORS, rate limiting, request-size limits
+- [x] Global error handling with consistent error JSON
+- [x] Tests: auth flow, health, config loading, API protections, errors, and log redaction
 
 ### Done when
-- [ ] You can register, log in, and call a protected endpoint
-- [ ] Logs never contain secrets (add a test that proves it)
+- [x] You can register, log in, and call a protected endpoint
+- [x] Logs redact secrets from messages, structured fields, and exception traces (verified by tests)
 
 ---
 

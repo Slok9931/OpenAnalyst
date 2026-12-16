@@ -152,9 +152,12 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
 cp .env.example .env               # then edit values
+alembic upgrade head                # create/update the application tables
 uvicorn app.main:app --reload --port 8000
 ```
 API docs: http://localhost:8000/docs
+
+Authentication endpoints are available under `/api/v1/auth`: `POST /register`, `POST /login`, `POST /refresh`, `POST /logout`, and the protected `GET /me`. Send the access token as `Authorization: Bearer <access_token>` to protected API routes. Apply migrations with `alembic upgrade head` before using these endpoints.
 
 ### 3. Frontend
 ```bash
@@ -181,6 +184,8 @@ docker compose up --build
 
 `backend/.env`
 
+Backend configuration is loaded by Pydantic Settings from environment variables and `backend/.env` when the API runs from the backend directory. `CORS_ORIGINS` accepts a comma-separated list of origins.
+
 | Variable | Description | Example |
 |---|---|---|
 | `DATABASE_URL` | App database | `postgresql+psycopg://user:pass@localhost/openanalyst` |
@@ -189,7 +194,12 @@ docker compose up --build
 | `ENCRYPTION_KEY` | Required if `KEY_STORAGE_MODE=server` | *(32-byte base64 key)* |
 | `SANDBOX_BACKEND` | `docker`, `e2b`, or `local-dev` (⚠️ unsafe) | `docker` |
 | `MAX_UPLOAD_MB` | Upload limit | `200` |
+| `MAX_REQUEST_SIZE_MB` | Maximum size for any request body | `200` |
 | `CORS_ORIGINS` | Allowed frontend origins | `http://localhost:5173` |
+| `RATE_LIMIT_REQUESTS` | Requests allowed per client within the rate-limit window | `120` |
+| `RATE_LIMIT_WINDOW_SECONDS` | Rate-limit window length in seconds | `60` |
+
+The API rate limiter stores counters in process memory. Each server worker enforces its own limit; use a shared store such as Redis when deploying multiple workers or instances.
 
 > **Never commit `.env` files or API keys.** `.env` is listed in `.gitignore`.
 
@@ -260,8 +270,16 @@ Full details in [PLAN.md](./PLAN.md).
 Contributions are welcome.
 
 1. Fork the repo and create a branch: `git checkout -b feature/my-feature`
-2. Install pre-commit hooks and run tests before pushing
-3. Open a pull request describing the change and how you tested it
+2. Install the backend development tools and Git hooks:
+   ```bash
+   cd backend
+   pip install -e ".[dev]"
+   cd ..
+   pre-commit install
+   ```
+3. Run the hooks against all tracked files before opening a PR: `pre-commit run --all-files`
+4. Run the relevant backend and frontend checks before pushing
+5. Open a pull request describing the change and how you tested it
 
 ---
 
