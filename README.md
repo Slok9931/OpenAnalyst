@@ -157,6 +157,8 @@ uvicorn app.main:app --reload --port 8000
 ```
 API docs: http://localhost:8000/docs
 
+Authentication endpoints are available under `/api/v1/auth`: `POST /register`, `POST /login`, `POST /refresh`, and `POST /logout`. Apply migrations with `alembic upgrade head` before using these endpoints.
+
 ### 3. Frontend
 ```bash
 cd frontend

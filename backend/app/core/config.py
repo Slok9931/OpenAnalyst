@@ -19,6 +19,9 @@ class Settings(BaseSettings):
     sandbox_backend: Literal["docker", "e2b", "local-dev"] = "docker"
     max_upload_mb: int = Field(default=200, gt=0)
     cors_origins: str = "http://localhost:5173"
+    jwt_algorithm: Literal["HS256"] = "HS256"
+    access_token_expire_minutes: int = Field(default=15, gt=0)
+    refresh_token_expire_days: int = Field(default=7, gt=0)
 
     @property
     def cors_origin_list(self) -> list[str]:

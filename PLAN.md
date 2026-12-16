@@ -71,7 +71,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Settings via Pydantic Settings (`.env`)
 - [x] Structured logging with **automatic secret redaction** (keys, tokens, auth headers)
 - [x] SQLAlchemy models + Alembic migrations: `User`, `Dataset`, `Conversation`, `Message`, `ProviderConfig`
-- [ ] Auth: email/password with hashed passwords (Argon2/bcrypt) + JWT access/refresh tokens. (Optional: OAuth later)
+- [x] Auth: email/password with bcrypt-hashed passwords + JWT access/refresh tokens. OAuth is deferred.
 - [ ] CORS, rate limiting, request-size limits
 - [ ] Global error handling with consistent error JSON
 - [ ] Tests: auth flow, health, config loading

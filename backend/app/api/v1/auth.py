@@ -1,0 +1,93 @@
+from datetime import UTC, datetime
+
+from fastapi import APIRouter, Depends, HTTPException, Response, status
+from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
+
+from app.core.database import get_db
+from app.core.security import create_token_pair, decode_token, hash_password, verify_password
+from app.models import RevokedRefreshToken, User
+from app.schemas.auth import Credentials, RefreshRequest, TokenResponse
+
+router = APIRouter(prefix="/auth", tags=["auth"])
+
+
+@router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
+def register(credentials: Credentials, db: Session = Depends(get_db)) -> TokenResponse:
+    email = str(credentials.email).lower()
+    existing_user = db.scalar(select(User).where(User.email == email))
+    if existing_user is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="Email is already registered"
+        )
+
+    user = User(email=email, password_hash=hash_password(credentials.password))
+    db.add(user)
+    try:
+        db.commit()
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT, detail="Email is already registered"
+        ) from None
+    db.refresh(user)
+    return TokenResponse(**create_token_pair(str(user.id)))
+
+
+@router.post("/login", response_model=TokenResponse)
+def login(credentials: Credentials, db: Session = Depends(get_db)) -> TokenResponse:
+    email = str(credentials.email).lower()
+    user = db.scalar(select(User).where(User.email == email))
+    if (
+        user is None
+        or not user.is_active
+        or not verify_password(credentials.password, user.password_hash)
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid email or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    return TokenResponse(**create_token_pair(str(user.id)))
+
+
+def revoke_refresh_token(claims: dict[str, object], db: Session) -> None:
+    jti = str(claims["jti"])
+    existing = db.get(RevokedRefreshToken, jti)
+    if existing is None:
+        expiry = datetime.fromtimestamp(float(claims["exp"]), UTC)
+        db.add(
+            RevokedRefreshToken(
+                jti=jti,
+                subject_id=str(claims["sub"]),
+                expires_at=expiry,
+            )
+        )
+        db.commit()
+
+
+@router.post("/refresh", response_model=TokenResponse)
+def refresh_tokens(request: RefreshRequest, db: Session = Depends(get_db)) -> TokenResponse:
+    claims = decode_token(request.refresh_token, expected_type="refresh")
+    if claims is None or db.get(RevokedRefreshToken, str(claims["jti"])) is not None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired refresh token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    revoke_refresh_token(claims, db)
+    return TokenResponse(**create_token_pair(str(claims["sub"])))
+
+
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+def logout(request: RefreshRequest, db: Session = Depends(get_db)) -> Response:
+    claims = decode_token(request.refresh_token, expected_type="refresh")
+    if claims is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid or expired refresh token",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    revoke_refresh_token(claims, db)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
