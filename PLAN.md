@@ -67,7 +67,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 **Goal:** a running FastAPI service with config, DB, and auth.
 
 ### Tasks
-- [ ] FastAPI app factory, versioned routes (`/api/v1`), health check
+- [x] FastAPI app factory, versioned routes (`/api/v1`), health check
 - [ ] Settings via Pydantic Settings (`.env`)
 - [ ] Structured logging with **automatic secret redaction** (keys, tokens, auth headers)
 - [ ] SQLAlchemy models + Alembic migrations: `User`, `Dataset`, `Conversation`, `Message`, `ProviderConfig`
