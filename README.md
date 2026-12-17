@@ -21,7 +21,7 @@ Most "chat with your data" tools lock you into one model, hide how answers were 
 ## 🚀 Features
 
 ### Core
-- 📁 Upload CSV, Excel, JSON, and Parquet files (large files supported through DuckDB)
+- 📁 Upload CSV, Excel, JSON, and Parquet files; each upload is converted to a typed Parquet dataset with DuckDB
 - 🔍 Automatic data profiling: types, missing values, duplicates, outliers, distributions
 - 💬 Natural-language chat with follow-up memory ("now split that by city")
 - 📊 Interactive **Apache ECharts** visualizations, editable by chat ("make it a bar chart, top 10")
@@ -194,6 +194,7 @@ Backend configuration is loaded by Pydantic Settings from environment variables 
 | `ENCRYPTION_KEY` | Required if `KEY_STORAGE_MODE=server` | *(32-byte base64 key)* |
 | `SANDBOX_BACKEND` | `docker`, `e2b`, or `local-dev` (⚠️ unsafe) | `docker` |
 | `MAX_UPLOAD_MB` | Upload limit | `200` |
+| `UPLOAD_STORAGE_DIR` | Local directory for uploaded dataset files | `./storage/uploads` |
 | `MAX_REQUEST_SIZE_MB` | Maximum size for any request body | `200` |
 | `CORS_ORIGINS` | Allowed frontend origins | `http://localhost:5173` |
 | `RATE_LIMIT_REQUESTS` | Requests allowed per client within the rate-limit window | `120` |

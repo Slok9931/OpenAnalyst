@@ -87,19 +87,19 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 **Goal:** upload files and understand them automatically.
 
 ### Tasks
-- [ ] Upload endpoint: CSV, XLSX/XLS, JSON, Parquet; validate type and size; stream to storage
-- [ ] Robust CSV loading: encoding detection, delimiter sniffing, header detection (reuse the multi-encoding idea from the original notebook)
-- [ ] Convert each upload into a **DuckDB table / Parquet file**, one per dataset
-- [ ] **Profiler** that returns, per column: dtype, null %, distinct count, min/max/mean/std, top values, sample values, inferred semantic type (id, date, category, currency, free text)
-- [ ] Dataset-level checks: row/column counts, duplicate rows, constant columns, high-cardinality columns, outlier flags (IQR), mixed-type columns
-- [ ] **Schema summary builder**: compact text/JSON used later in prompts (capped length; truncate wide tables smartly)
-- [ ] Column descriptions: let users add descriptions and metric definitions (stored in DB)
-- [ ] Endpoints: list/get/delete datasets, preview rows (paginated), get profile
-- [ ] Tests with messy files (bad encoding, merged headers, empty columns, huge file)
+- [x] Upload endpoint: CSV, XLSX/XLS, JSON, Parquet; validate type and size; stream to storage
+- [x] Robust CSV loading: encoding detection, delimiter sniffing, header detection (reuse the multi-encoding idea from the original notebook)
+- [x] Convert each upload into a **DuckDB table / Parquet file**, one per dataset
+- [x] **Profiler** that returns, per column: dtype, null %, distinct count, min/max/mean/std, top values, sample values, inferred semantic type (id, date, category, currency, free text)
+- [x] Dataset-level checks: row/column counts, duplicate rows, constant columns, high-cardinality columns, outlier flags (IQR), mixed-type columns
+- [x] **Schema summary builder**: compact text/JSON used later in prompts (capped length; truncate wide tables smartly)
+- [x] Column descriptions: let users add descriptions and metric definitions (stored in DB)
+- [x] Endpoints: list/get/delete datasets, preview rows (paginated), get profile
+- [x] Tests with messy files (bad encoding, merged headers, empty columns, huge file)
 
 ### Done when
-- [ ] Uploading the sample datasets produces a correct profile in under a few seconds
-- [ ] A 100 MB+ file loads without crashing the API
+- [x] Uploading the sample datasets produces a correct profile in under a few seconds
+- [x] A 100 MB+ file loads without crashing the API
 
 ---
 
