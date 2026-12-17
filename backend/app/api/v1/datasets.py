@@ -11,8 +11,8 @@ from sqlalchemy.orm import Session
 from app.api.v1.auth import get_current_user
 from app.core.config import get_settings
 from app.core.database import get_db
+from app.data.dataset_checks import build_profile_with_checks
 from app.data.duckdb_store import DatasetConversionError, convert_to_parquet
-from app.data.profiler import profile_parquet_safely
 from app.models import Dataset, User
 from app.schemas.dataset import DatasetUploadResponse
 
@@ -148,7 +148,7 @@ def upload_dataset(
         stored_path = storage_dir / f"{dataset_id}.parquet"
         os.replace(converted.path, stored_path)
         converted_path = None
-        profile = profile_parquet_safely(stored_path)
+        profile = build_profile_with_checks(stored_path)
 
         dataset = Dataset(
             id=dataset_id,
