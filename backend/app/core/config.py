@@ -1,4 +1,5 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field
@@ -18,6 +19,7 @@ class Settings(BaseSettings):
     key_storage_mode: Literal["browser", "server"] = "browser"
     sandbox_backend: Literal["docker", "e2b", "local-dev"] = "docker"
     max_upload_mb: int = Field(default=200, gt=0)
+    upload_storage_dir: Path = Path("./storage/uploads")
     max_request_size_mb: int = Field(default=200, gt=0)
     cors_origins: str = "http://localhost:5173"
     rate_limit_requests: int = Field(default=120, gt=0)

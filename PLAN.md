@@ -87,7 +87,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 **Goal:** upload files and understand them automatically.
 
 ### Tasks
-- [ ] Upload endpoint: CSV, XLSX/XLS, JSON, Parquet; validate type and size; stream to storage
+- [x] Upload endpoint: CSV, XLSX/XLS, JSON, Parquet; validate type and size; stream to storage
 - [ ] Robust CSV loading: encoding detection, delimiter sniffing, header detection (reuse the multi-encoding idea from the original notebook)
 - [ ] Convert each upload into a **DuckDB table / Parquet file**, one per dataset
 - [ ] **Profiler** that returns, per column: dtype, null %, distinct count, min/max/mean/std, top values, sample values, inferred semantic type (id, date, category, currency, free text)

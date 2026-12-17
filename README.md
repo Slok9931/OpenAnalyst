@@ -194,6 +194,7 @@ Backend configuration is loaded by Pydantic Settings from environment variables 
 | `ENCRYPTION_KEY` | Required if `KEY_STORAGE_MODE=server` | *(32-byte base64 key)* |
 | `SANDBOX_BACKEND` | `docker`, `e2b`, or `local-dev` (⚠️ unsafe) | `docker` |
 | `MAX_UPLOAD_MB` | Upload limit | `200` |
+| `UPLOAD_STORAGE_DIR` | Local directory for uploaded dataset files | `./storage/uploads` |
 | `MAX_REQUEST_SIZE_MB` | Maximum size for any request body | `200` |
 | `CORS_ORIGINS` | Allowed frontend origins | `http://localhost:5173` |
 | `RATE_LIMIT_REQUESTS` | Requests allowed per client within the rate-limit window | `120` |
