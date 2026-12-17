@@ -180,6 +180,11 @@ def _detect_header(sample: str, rows: list[list[str]]) -> bool:
     )
     if first_ascii_letters and later_non_ascii_letters:
         return True
+    if all(cell.strip() and not _looks_numeric(cell) for cell in first_row):
+        # A first row made only of text cells is a header: without numeric data cells to
+        # compare against, the vote below cannot separate a header from data rows, and CSV
+        # files are conventionally headed.
+        return True
     votes = 0
     for index, first_value in enumerate(first_row):
         later_values = [row[index] for row in rows[1:] if len(row) > index and row[index].strip()]
