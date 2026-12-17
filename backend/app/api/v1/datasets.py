@@ -1,11 +1,14 @@
 import os
 import tempfile
 import zipfile
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Annotated
-from uuid import uuid4
+from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
+import duckdb
+from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.v1.auth import get_current_user
@@ -14,7 +17,13 @@ from app.core.database import get_db
 from app.data.dataset_checks import build_profile_with_checks
 from app.data.duckdb_store import DatasetConversionError, convert_to_parquet
 from app.models import Dataset, User
-from app.schemas.dataset import DatasetUploadResponse
+from app.schemas.dataset import (
+    DatasetColumnsResponse,
+    DatasetColumnsUpdateRequest,
+    DatasetListResponse,
+    DatasetSummaryItem,
+    DatasetUploadResponse,
+)
 
 router = APIRouter(prefix="/datasets", tags=["datasets"])
 
@@ -98,6 +107,41 @@ def _validate_file_content(path: Path, extension: str, size: int) -> None:
                     header.decode("cp1252")
                 except UnicodeDecodeError as error:
                     raise HTTPException(status_code=415, detail="Invalid CSV file") from error
+
+
+@router.get("", response_model=DatasetListResponse)
+def list_datasets(
+    db: DatabaseSession,
+    user: AuthenticatedUser,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> DatasetListResponse:
+    total = (
+        db.scalar(select(func.count()).select_from(Dataset).where(Dataset.owner_id == user.id)) or 0
+    )
+    datasets = db.scalars(
+        select(Dataset)
+        .where(Dataset.owner_id == user.id)
+        .order_by(Dataset.created_at.desc(), Dataset.id.desc())
+        .offset(offset)
+        .limit(limit)
+    ).all()
+    items = [
+        DatasetSummaryItem(
+            id=dataset.id,
+            name=dataset.name,
+            original_filename=dataset.original_filename,
+            file_format=dataset.file_format,
+            file_size_bytes=dataset.file_size_bytes,
+            row_count=dataset.row_count or 0,
+            column_count=dataset.column_count or 0,
+            has_profile=dataset.profile is not None,
+            created_at=dataset.created_at,
+            updated_at=dataset.updated_at,
+        )
+        for dataset in datasets
+    ]
+    return DatasetListResponse(items=items, total=int(total), limit=limit, offset=offset)
 
 
 @router.post("", response_model=DatasetUploadResponse, status_code=status.HTTP_201_CREATED)
@@ -186,3 +230,107 @@ def upload_dataset(
         if converted_path is not None:
             converted_path.unlink(missing_ok=True)
         file.file.close()
+
+
+def _get_owned_dataset(db: Session, dataset_id: UUID, user: User) -> Dataset:
+    dataset = db.get(Dataset, dataset_id)
+    if dataset is None or dataset.owner_id != user.id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Dataset not found")
+    return dataset
+
+
+def _known_dataset_columns(dataset: Dataset) -> set[str] | None:
+    if isinstance(dataset.profile, dict) and isinstance(dataset.profile.get("columns"), list):
+        names = {
+            column["name"]
+            for column in dataset.profile["columns"]
+            if isinstance(column, dict) and isinstance(column.get("name"), str)
+        }
+        if names:
+            return names
+    parquet_path = Path(dataset.storage_path)
+    if not parquet_path.exists():
+        return None
+    connection = duckdb.connect(database=":memory:")
+    try:
+        cursor = connection.execute(
+            "SELECT * FROM read_parquet(?) WHERE false",
+            [str(parquet_path.resolve())],
+        )
+        description = cursor.description or []
+        return {str(column[0]) for column in description}
+    finally:
+        connection.close()
+
+
+def _merge_annotations(
+    existing: Mapping[str, str] | None,
+    updates: Mapping[str, str | None] | None,
+) -> dict[str, str]:
+    merged = dict(existing or {})
+    if updates is None:
+        return merged
+    for key, value in updates.items():
+        if value is None:
+            merged.pop(key, None)
+        else:
+            merged[key] = value
+    return merged
+
+
+@router.get("/{dataset_id}/columns", response_model=DatasetColumnsResponse)
+def get_dataset_columns(
+    dataset_id: UUID,
+    db: DatabaseSession,
+    user: AuthenticatedUser,
+) -> DatasetColumnsResponse:
+    dataset = _get_owned_dataset(db, dataset_id, user)
+    return DatasetColumnsResponse(
+        dataset_id=dataset.id,
+        descriptions=dict(dataset.column_descriptions or {}),
+        metrics=dict(dataset.metrics or {}),
+        updated_at=dataset.updated_at,
+    )
+
+
+@router.patch("/{dataset_id}/columns", response_model=DatasetColumnsResponse)
+def update_dataset_columns(
+    dataset_id: UUID,
+    payload: DatasetColumnsUpdateRequest,
+    db: DatabaseSession,
+    user: AuthenticatedUser,
+) -> DatasetColumnsResponse:
+    dataset = _get_owned_dataset(db, dataset_id, user)
+    existing_descriptions = dict(dataset.column_descriptions or {})
+
+    if payload.descriptions is not None:
+        known_columns = _known_dataset_columns(dataset)
+        if known_columns is not None:
+            unknown = [
+                column_name
+                for column_name, description in payload.descriptions.items()
+                if column_name not in known_columns
+                and not (description is None and column_name in existing_descriptions)
+            ]
+            if unknown:
+                raise HTTPException(
+                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                    detail=f"Unknown dataset column(s): {', '.join(sorted(unknown))}",
+                )
+        dataset.column_descriptions = _merge_annotations(
+            existing_descriptions, payload.descriptions
+        )
+
+    if payload.metrics is not None:
+        dataset.metrics = _merge_annotations(dataset.metrics, payload.metrics)
+
+    if payload.descriptions is not None or payload.metrics is not None:
+        db.commit()
+        db.refresh(dataset)
+
+    return DatasetColumnsResponse(
+        dataset_id=dataset.id,
+        descriptions=dict(dataset.column_descriptions or {}),
+        metrics=dict(dataset.metrics or {}),
+        updated_at=dataset.updated_at,
+    )
