@@ -1,3 +1,4 @@
+import codecs
 import logging
 import math
 import os
@@ -19,6 +20,7 @@ from sqlalchemy.orm import Session
 from app.api.v1.auth import get_current_user
 from app.core.config import get_settings
 from app.core.database import get_db
+from app.data.csv_loader import CsvLoadError, detect_encoding
 from app.data.dataset_checks import build_profile_with_checks
 from app.data.duckdb_store import DatasetConversionError, convert_to_parquet
 from app.models import Dataset, User
@@ -87,7 +89,7 @@ def _validate_mime_type(extension: str, content_type: str | None) -> None:
 
 def _validate_file_content(path: Path, extension: str, size: int) -> None:
     with path.open("rb") as stored_file:
-        header = stored_file.read(8192)
+        header = stored_file.read(65536)
         if extension == ".xlsx":
             try:
                 with zipfile.ZipFile(stored_file) as archive:
@@ -112,15 +114,14 @@ def _validate_file_content(path: Path, extension: str, size: int) -> None:
             if not prefix.startswith(("{", "[", '"', "-")) and not prefix[:1].isdigit():
                 raise HTTPException(status_code=415, detail="Invalid JSON file")
         elif extension == ".csv":
-            if b"\x00" in header:
-                raise HTTPException(status_code=415, detail="Invalid CSV file")
             try:
-                header.decode("utf-8-sig")
-            except UnicodeDecodeError:
-                try:
-                    header.decode("cp1252")
-                except UnicodeDecodeError as error:
-                    raise HTTPException(status_code=415, detail="Invalid CSV file") from error
+                encoding = detect_encoding(header)
+                decoder = codecs.getincrementaldecoder(encoding)()
+                decoded = decoder.decode(header, final=size <= len(header))
+            except (CsvLoadError, LookupError, UnicodeDecodeError) as error:
+                raise HTTPException(status_code=415, detail="Invalid CSV file") from error
+            if any(ord(char) < 32 and char not in ("\r", "\n", "\t") for char in decoded):
+                raise HTTPException(status_code=415, detail="Invalid CSV file")
 
 
 def _to_summary_item(dataset: Dataset) -> DatasetSummaryItem:

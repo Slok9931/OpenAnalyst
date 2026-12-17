@@ -95,11 +95,11 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] **Schema summary builder**: compact text/JSON used later in prompts (capped length; truncate wide tables smartly)
 - [x] Column descriptions: let users add descriptions and metric definitions (stored in DB)
 - [x] Endpoints: list/get/delete datasets, preview rows (paginated), get profile
-- [ ] Tests with messy files (bad encoding, merged headers, empty columns, huge file)
+- [x] Tests with messy files (bad encoding, merged headers, empty columns, huge file)
 
 ### Done when
-- [ ] Uploading the sample datasets produces a correct profile in under a few seconds
-- [ ] A 100 MB+ file loads without crashing the API
+- [x] Uploading the sample datasets produces a correct profile in under a few seconds
+- [x] A 100 MB+ file loads without crashing the API
 
 ---
 
