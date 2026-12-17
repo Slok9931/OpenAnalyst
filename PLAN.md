@@ -94,7 +94,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Dataset-level checks: row/column counts, duplicate rows, constant columns, high-cardinality columns, outlier flags (IQR), mixed-type columns
 - [x] **Schema summary builder**: compact text/JSON used later in prompts (capped length; truncate wide tables smartly)
 - [x] Column descriptions: let users add descriptions and metric definitions (stored in DB)
-- [ ] Endpoints: list/get/delete datasets, preview rows (paginated), get profile
+- [x] Endpoints: list/get/delete datasets, preview rows (paginated), get profile
 - [ ] Tests with messy files (bad encoding, merged headers, empty columns, huge file)
 
 ### Done when

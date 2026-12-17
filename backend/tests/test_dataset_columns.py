@@ -42,6 +42,13 @@ def test_patch_and_get_column_descriptions_and_metrics(client: TestClient) -> No
     assert initial.status_code == 200
     assert initial.json()["descriptions"] == {}
     assert initial.json()["metrics"] == {}
+    assert [col["name"] for col in initial.json()["columns"]] == [
+        "order_date",
+        "region",
+        "quantity",
+        "unit_price",
+    ]
+    assert all(col["description"] is None for col in initial.json()["columns"])
 
     first_patch = client.patch(
         f"/api/v1/datasets/{dataset_id}/columns",
@@ -90,6 +97,12 @@ def test_patch_and_get_column_descriptions_and_metrics(client: TestClient) -> No
     assert fetched.json()["descriptions"] == {
         "unit_price": "Unit price in USD",
         "quantity": "Units sold",
+    }
+    assert {col["name"]: col["description"] for col in fetched.json()["columns"]} == {
+        "order_date": None,
+        "region": None,
+        "quantity": "Units sold",
+        "unit_price": "Unit price in USD",
     }
     assert fetched.json()["metrics"] == {
         "revenue": "SUM(quantity * unit_price)",
@@ -179,6 +192,13 @@ def test_patch_validates_columns_from_parquet_when_profile_is_missing(client: Te
     )
     assert good.status_code == 200
     assert good.json()["descriptions"] == {"unit_price": "Price per unit"}
+    assert [col["name"] for col in good.json()["columns"]] == [
+        "order_date",
+        "region",
+        "quantity",
+        "unit_price",
+    ]
+    assert good.json()["columns"][-1]["description"] == "Price per unit"
 
     bad = client.patch(
         f"/api/v1/datasets/{dataset_id}/columns",

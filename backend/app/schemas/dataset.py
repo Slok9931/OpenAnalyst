@@ -1,7 +1,11 @@
 from datetime import datetime
+from typing import Any
 from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
+
+from app.schemas.dataset_checks import DatasetChecks
+from app.schemas.profile import ColumnProfile, SemanticType
 
 MAX_COLUMN_DESCRIPTION_LENGTH = 1000
 MAX_METRIC_NAME_LENGTH = 100
@@ -37,6 +41,36 @@ class DatasetListResponse(BaseModel):
     total: int
     limit: int
     offset: int
+
+
+class DatasetDetailResponse(DatasetSummaryItem):
+    descriptions: dict[str, str] = Field(default_factory=dict)
+    metrics: dict[str, str] = Field(default_factory=dict)
+
+
+class DatasetPreviewColumn(BaseModel):
+    name: str
+    dtype: str
+
+
+class DatasetPreviewResponse(BaseModel):
+    dataset_id: UUID
+    columns: list[DatasetPreviewColumn]
+    rows: list[dict[str, Any]]
+    total_rows: int
+    limit: int
+    offset: int
+
+
+class DatasetProfileResponse(BaseModel):
+    dataset_id: UUID
+    version: int
+    row_count: int
+    column_count: int
+    columns: list[ColumnProfile]
+    checks: DatasetChecks | None = None
+    descriptions: dict[str, str] = Field(default_factory=dict)
+    metrics: dict[str, str] = Field(default_factory=dict)
 
 
 class DatasetColumnsUpdateRequest(BaseModel):
@@ -105,8 +139,16 @@ class DatasetColumnsUpdateRequest(BaseModel):
         return cleaned
 
 
+class DatasetColumnItem(BaseModel):
+    name: str
+    dtype: str | None = None
+    semantic_type: SemanticType | None = None
+    description: str | None = None
+
+
 class DatasetColumnsResponse(BaseModel):
     dataset_id: UUID
+    columns: list[DatasetColumnItem] = Field(default_factory=list)
     descriptions: dict[str, str]
     metrics: dict[str, str]
     updated_at: datetime

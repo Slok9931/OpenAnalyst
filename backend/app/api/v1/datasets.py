@@ -1,13 +1,18 @@
+import logging
+import math
 import os
 import tempfile
 import zipfile
 from collections.abc import Mapping
+from datetime import date, time, timedelta
+from decimal import Decimal
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID, uuid4
 
 import duckdb
-from fastapi import APIRouter, Depends, File, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
+from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -18,12 +23,21 @@ from app.data.dataset_checks import build_profile_with_checks
 from app.data.duckdb_store import DatasetConversionError, convert_to_parquet
 from app.models import Dataset, User
 from app.schemas.dataset import (
+    DatasetColumnItem,
     DatasetColumnsResponse,
     DatasetColumnsUpdateRequest,
+    DatasetDetailResponse,
     DatasetListResponse,
+    DatasetPreviewColumn,
+    DatasetPreviewResponse,
+    DatasetProfileResponse,
     DatasetSummaryItem,
     DatasetUploadResponse,
 )
+from app.schemas.dataset_checks import DatasetChecks
+from app.schemas.profile import DatasetProfile, SemanticType
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/datasets", tags=["datasets"])
 
@@ -109,6 +123,21 @@ def _validate_file_content(path: Path, extension: str, size: int) -> None:
                     raise HTTPException(status_code=415, detail="Invalid CSV file") from error
 
 
+def _to_summary_item(dataset: Dataset) -> DatasetSummaryItem:
+    return DatasetSummaryItem(
+        id=dataset.id,
+        name=dataset.name,
+        original_filename=dataset.original_filename,
+        file_format=dataset.file_format,
+        file_size_bytes=dataset.file_size_bytes,
+        row_count=dataset.row_count or 0,
+        column_count=dataset.column_count or 0,
+        has_profile=dataset.profile is not None,
+        created_at=dataset.created_at,
+        updated_at=dataset.updated_at,
+    )
+
+
 @router.get("", response_model=DatasetListResponse)
 def list_datasets(
     db: DatabaseSession,
@@ -126,21 +155,7 @@ def list_datasets(
         .offset(offset)
         .limit(limit)
     ).all()
-    items = [
-        DatasetSummaryItem(
-            id=dataset.id,
-            name=dataset.name,
-            original_filename=dataset.original_filename,
-            file_format=dataset.file_format,
-            file_size_bytes=dataset.file_size_bytes,
-            row_count=dataset.row_count or 0,
-            column_count=dataset.column_count or 0,
-            has_profile=dataset.profile is not None,
-            created_at=dataset.created_at,
-            updated_at=dataset.updated_at,
-        )
-        for dataset in datasets
-    ]
+    items = [_to_summary_item(dataset) for dataset in datasets]
     return DatasetListResponse(items=items, total=int(total), limit=limit, offset=offset)
 
 
@@ -240,27 +255,8 @@ def _get_owned_dataset(db: Session, dataset_id: UUID, user: User) -> Dataset:
 
 
 def _known_dataset_columns(dataset: Dataset) -> set[str] | None:
-    if isinstance(dataset.profile, dict) and isinstance(dataset.profile.get("columns"), list):
-        names = {
-            column["name"]
-            for column in dataset.profile["columns"]
-            if isinstance(column, dict) and isinstance(column.get("name"), str)
-        }
-        if names:
-            return names
-    parquet_path = Path(dataset.storage_path)
-    if not parquet_path.exists():
-        return None
-    connection = duckdb.connect(database=":memory:")
-    try:
-        cursor = connection.execute(
-            "SELECT * FROM read_parquet(?) WHERE false",
-            [str(parquet_path.resolve())],
-        )
-        description = cursor.description or []
-        return {str(column[0]) for column in description}
-    finally:
-        connection.close()
+    items = _dataset_column_items(dataset, {})
+    return {item.name for item in items} if items else None
 
 
 def _merge_annotations(
@@ -278,6 +274,217 @@ def _merge_annotations(
     return merged
 
 
+def _json_preview_value(value: object) -> Any:
+    if value is None or isinstance(value, bool | int | str):
+        return value
+    if isinstance(value, float | Decimal):
+        number = float(value)
+        return number if math.isfinite(number) else None
+    if isinstance(value, date | time):
+        return value.isoformat()
+    if isinstance(value, timedelta):
+        return value.total_seconds()
+    if isinstance(value, UUID):
+        return str(value)
+    if isinstance(value, bytes | bytearray):
+        return bytes(value).decode("utf-8", errors="replace")
+    if isinstance(value, list | tuple):
+        return [_json_preview_value(item) for item in value]
+    if isinstance(value, Mapping):
+        return {str(key): _json_preview_value(item) for key, item in value.items()}
+    return str(value)
+
+
+@router.get("/{dataset_id}", response_model=DatasetDetailResponse)
+def get_dataset(
+    dataset_id: UUID,
+    db: DatabaseSession,
+    user: AuthenticatedUser,
+) -> DatasetDetailResponse:
+    dataset = _get_owned_dataset(db, dataset_id, user)
+    summary = _to_summary_item(dataset)
+    return DatasetDetailResponse(
+        **summary.model_dump(),
+        descriptions=dict(dataset.column_descriptions or {}),
+        metrics=dict(dataset.metrics or {}),
+    )
+
+
+@router.delete("/{dataset_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_dataset(
+    dataset_id: UUID,
+    db: DatabaseSession,
+    user: AuthenticatedUser,
+) -> Response:
+    dataset = _get_owned_dataset(db, dataset_id, user)
+    storage_path = Path(dataset.storage_path)
+    db.delete(dataset)
+    db.commit()
+    storage_path.unlink(missing_ok=True)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/{dataset_id}/preview", response_model=DatasetPreviewResponse)
+def preview_dataset(
+    dataset_id: UUID,
+    db: DatabaseSession,
+    user: AuthenticatedUser,
+    limit: Annotated[int, Query(ge=1, le=200)] = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> DatasetPreviewResponse:
+    dataset = _get_owned_dataset(db, dataset_id, user)
+    parquet_path = Path(dataset.storage_path)
+    if not parquet_path.exists():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Dataset file not found")
+
+    resolved_path = str(parquet_path.resolve())
+    connection = duckdb.connect(database=":memory:")
+    try:
+        described = connection.execute(
+            "DESCRIBE SELECT * FROM read_parquet(?)",
+            [resolved_path],
+        ).fetchall()
+        columns = [DatasetPreviewColumn(name=str(row[0]), dtype=str(row[1])) for row in described]
+        column_names = [column.name for column in columns]
+
+        if dataset.row_count is not None:
+            total_rows = dataset.row_count
+        else:
+            count_row = connection.execute(
+                "SELECT COUNT(*) FROM read_parquet(?)",
+                [resolved_path],
+            ).fetchone()
+            total_rows = int(count_row[0]) if count_row is not None else 0
+
+        raw_rows = connection.execute(
+            "SELECT * FROM read_parquet(?) LIMIT ? OFFSET ?",
+            [resolved_path, limit, offset],
+        ).fetchall()
+        rows = [
+            {
+                name: _json_preview_value(value)
+                for name, value in zip(column_names, row, strict=True)
+            }
+            for row in raw_rows
+        ]
+        return DatasetPreviewResponse(
+            dataset_id=dataset.id,
+            columns=columns,
+            rows=rows,
+            total_rows=total_rows,
+            limit=limit,
+            offset=offset,
+        )
+    finally:
+        connection.close()
+
+
+@router.get("/{dataset_id}/profile", response_model=DatasetProfileResponse)
+def get_dataset_profile(
+    dataset_id: UUID,
+    db: DatabaseSession,
+    user: AuthenticatedUser,
+) -> DatasetProfileResponse:
+    dataset = _get_owned_dataset(db, dataset_id, user)
+    profile_data = dataset.profile
+    if profile_data is None:
+        parquet_path = Path(dataset.storage_path)
+        if not parquet_path.exists():
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail="Dataset profile not found"
+            )
+        profile_data = build_profile_with_checks(parquet_path)
+        if profile_data is None:
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Dataset profile could not be generated",
+            )
+        dataset.profile = profile_data
+        db.commit()
+        db.refresh(dataset)
+
+    parsed_profile = DatasetProfile.model_validate(profile_data)
+    parsed_checks: DatasetChecks | None = None
+    raw_checks = profile_data.get("checks")
+    if raw_checks is not None:
+        try:
+            parsed_checks = DatasetChecks.model_validate(raw_checks)
+        except ValidationError:
+            logger.warning("Ignoring invalid checks payload on dataset %s", dataset.id)
+
+    return DatasetProfileResponse(
+        dataset_id=dataset.id,
+        version=parsed_profile.version,
+        row_count=parsed_profile.row_count,
+        column_count=parsed_profile.column_count,
+        columns=parsed_profile.columns,
+        checks=parsed_checks,
+        descriptions=dict(dataset.column_descriptions or {}),
+        metrics=dict(dataset.metrics or {}),
+    )
+
+
+def _dataset_column_items(
+    dataset: Dataset, descriptions: Mapping[str, str]
+) -> list[DatasetColumnItem]:
+    if isinstance(dataset.profile, dict) and isinstance(dataset.profile.get("columns"), list):
+        items: list[DatasetColumnItem] = []
+        for column in dataset.profile["columns"]:
+            if not isinstance(column, dict) or not isinstance(column.get("name"), str):
+                continue
+            name = column["name"]
+            dtype = column.get("dtype") if isinstance(column.get("dtype"), str) else None
+            raw_semantic = column.get("semantic_type")
+            semantic: SemanticType | None = (
+                raw_semantic
+                if raw_semantic
+                in {"id", "boolean", "datetime", "category", "numeric", "currency", "text", "other"}
+                else None
+            )
+            items.append(
+                DatasetColumnItem(
+                    name=name,
+                    dtype=dtype,
+                    semantic_type=semantic,
+                    description=descriptions.get(name),
+                )
+            )
+        if items:
+            return items
+
+    parquet_path = Path(dataset.storage_path)
+    if not parquet_path.exists():
+        return []
+    connection = duckdb.connect(database=":memory:")
+    try:
+        described = connection.execute(
+            "DESCRIBE SELECT * FROM read_parquet(?)",
+            [str(parquet_path.resolve())],
+        ).fetchall()
+        return [
+            DatasetColumnItem(
+                name=str(row[0]),
+                dtype=str(row[1]),
+                semantic_type=None,
+                description=descriptions.get(str(row[0])),
+            )
+            for row in described
+        ]
+    finally:
+        connection.close()
+
+
+def _build_columns_response(dataset: Dataset) -> DatasetColumnsResponse:
+    descriptions = dict(dataset.column_descriptions or {})
+    return DatasetColumnsResponse(
+        dataset_id=dataset.id,
+        columns=_dataset_column_items(dataset, descriptions),
+        descriptions=descriptions,
+        metrics=dict(dataset.metrics or {}),
+        updated_at=dataset.updated_at,
+    )
+
+
 @router.get("/{dataset_id}/columns", response_model=DatasetColumnsResponse)
 def get_dataset_columns(
     dataset_id: UUID,
@@ -285,12 +492,7 @@ def get_dataset_columns(
     user: AuthenticatedUser,
 ) -> DatasetColumnsResponse:
     dataset = _get_owned_dataset(db, dataset_id, user)
-    return DatasetColumnsResponse(
-        dataset_id=dataset.id,
-        descriptions=dict(dataset.column_descriptions or {}),
-        metrics=dict(dataset.metrics or {}),
-        updated_at=dataset.updated_at,
-    )
+    return _build_columns_response(dataset)
 
 
 @router.patch("/{dataset_id}/columns", response_model=DatasetColumnsResponse)
@@ -328,9 +530,4 @@ def update_dataset_columns(
         db.commit()
         db.refresh(dataset)
 
-    return DatasetColumnsResponse(
-        dataset_id=dataset.id,
-        descriptions=dict(dataset.column_descriptions or {}),
-        metrics=dict(dataset.metrics or {}),
-        updated_at=dataset.updated_at,
-    )
+    return _build_columns_response(dataset)
