@@ -140,7 +140,7 @@ def detect_delimiter(sample: str) -> str:
         return best[2] if best[1] > 1 else ","
 
 
-def _unique_columns(values: list[str]) -> tuple[str, ...]:
+def normalize_columns(values: list[str]) -> tuple[str, ...]:
     columns: list[str] = []
     seen: dict[str, int] = {}
     for index, value in enumerate(values, start=1):
@@ -221,7 +221,7 @@ def load_csv(path: str | Path) -> CsvTable:
     has_header = _detect_header(text_sample, sample_rows)
     first_row = sample_rows[0]
     columns = (
-        _unique_columns(first_row)
+        normalize_columns(first_row)
         if has_header
         else tuple(f"column_{index}" for index in range(1, max(map(len, sample_rows)) + 1))
     )

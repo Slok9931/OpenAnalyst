@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.api.v1.auth import get_current_user
 from app.core.config import get_settings
 from app.core.database import get_db
+from app.data.duckdb_store import DatasetConversionError, convert_to_parquet
 from app.models import Dataset, User
 from app.schemas.dataset import DatasetUploadResponse
 
@@ -114,12 +115,13 @@ def upload_dataset(
 
     storage_dir.mkdir(parents=True, exist_ok=True)
     temp_path: Path | None = None
+    converted_path: Path | None = None
     stored_path: Path | None = None
     file_size = 0
     prefix = f"{uuid4().hex}_"
     try:
         with tempfile.NamedTemporaryFile(
-            mode="wb", dir=storage_dir, prefix=prefix, suffix=".upload", delete=False
+            mode="wb", dir=storage_dir, prefix=prefix, suffix=extension, delete=False
         ) as output:
             temp_path = Path(output.name)
             while chunk := file.file.read(CHUNK_SIZE):
@@ -135,9 +137,16 @@ def upload_dataset(
         _validate_file_content(temp_path, extension, file_size)
 
         dataset_id = uuid4()
-        stored_path = storage_dir / f"{dataset_id}{extension}"
-        os.replace(temp_path, stored_path)
-        temp_path = None
+        converted_path = storage_dir / f".{dataset_id}.parquet.tmp"
+        try:
+            converted = convert_to_parquet(temp_path, extension[1:], converted_path)
+        except DatasetConversionError as error:
+            raise HTTPException(
+                status_code=422, detail="Uploaded dataset could not be parsed"
+            ) from error
+        stored_path = storage_dir / f"{dataset_id}.parquet"
+        os.replace(converted.path, stored_path)
+        converted_path = None
 
         dataset = Dataset(
             id=dataset_id,
@@ -147,6 +156,8 @@ def upload_dataset(
             storage_path=str(stored_path),
             file_format=extension[1:],
             file_size_bytes=file_size,
+            row_count=converted.row_count,
+            column_count=converted.column_count,
         )
         db.add(dataset)
         db.commit()
@@ -157,6 +168,8 @@ def upload_dataset(
             original_filename=dataset.original_filename,
             file_format=dataset.file_format,
             file_size_bytes=dataset.file_size_bytes,
+            row_count=dataset.row_count or 0,
+            column_count=dataset.column_count or 0,
             created_at=dataset.created_at,
         )
     except Exception:
@@ -167,4 +180,6 @@ def upload_dataset(
     finally:
         if temp_path is not None:
             temp_path.unlink(missing_ok=True)
+        if converted_path is not None:
+            converted_path.unlink(missing_ok=True)
         file.file.close()
