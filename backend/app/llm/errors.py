@@ -43,6 +43,10 @@ class LLMServiceError(LLMError):
     default_message = "The provider returned an error"
 
 
+class LLMConfigurationError(LLMError):
+    default_message = "The provider configuration is invalid"
+
+
 class LLMStructuredOutputError(LLMError):
     default_message = "The model did not return valid structured output"
 
