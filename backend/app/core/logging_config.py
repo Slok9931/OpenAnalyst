@@ -32,6 +32,10 @@ def _redact_text(value: str) -> str:
     return _PROVIDER_KEY.sub("[REDACTED]", value)
 
 
+def redact_secrets(value: str) -> str:
+    return _redact_text(value)
+
+
 def _sanitize(value: Any, key: str | None = None) -> Any:
     if key is not None and _SENSITIVE_KEYS.__contains__(key.lower().replace("-", "_")):
         return "[REDACTED]"
