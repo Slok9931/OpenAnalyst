@@ -184,6 +184,8 @@ docker compose up --build
 
 `backend/.env`
 
+Provider connections can be checked with the protected `POST /api/v1/providers/test`. Send either `{"config_id": "..."}` for a saved configuration or `{"provider": "...", "model": "...", "api_key": "..."}`. The endpoint makes one tiny request and always answers `200` with `ok` and, on failure, an `error` whose `code` is one of `invalid_api_key`, `quota_exceeded`, `rate_limited`, `model_not_found`, `timeout`, `network_error`, `invalid_request`, `provider_error` or `unknown_error`, plus a plain-language `message`.
+
 Generate an encryption key with `python -c "from app.core.encryption import generate_encryption_key as g; print(g())"` from the `backend` directory. Stored provider keys are encrypted at rest and are never returned by the API; see `docs/decisions/0005-server-side-key-encryption.md` for the design and key rotation.
 
 Backend configuration is loaded by Pydantic Settings from environment variables and `backend/.env` when the API runs from the backend directory. `CORS_ORIGINS` accepts a comma-separated list of origins.

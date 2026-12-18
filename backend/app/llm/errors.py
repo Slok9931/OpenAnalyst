@@ -23,6 +23,10 @@ class LLMRateLimitError(LLMError):
     default_message = "The provider rate limit or quota was reached"
 
 
+class LLMQuotaExceededError(LLMError):
+    default_message = "The provider account has no remaining quota or credits"
+
+
 class LLMModelNotFoundError(LLMError):
     default_message = "The model was not found for this provider"
 

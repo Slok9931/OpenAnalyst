@@ -1,3 +1,5 @@
+import logging
+import time
 from typing import Annotated
 from uuid import UUID
 
@@ -9,18 +11,32 @@ from app.api.v1.auth import get_current_user
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.core.encryption import EncryptionConfigurationError, EnvelopeEncryptor, build_encryptor
-from app.llm.errors import LLMConfigurationError
+from app.llm.client import LLMClient
+from app.llm.diagnostics import diagnose
+from app.llm.errors import LLMConfigurationError, LLMConfigurationNotFoundError, LLMError
+from app.llm.factory import get_llm_client
 from app.llm.key_store import (
     create_provider_config,
     delete_provider_config,
     list_provider_configs,
 )
+from app.llm.resolver import resolve_llm_target
+from app.llm.types import CompletionRequest, Message
 from app.models import User
 from app.schemas.provider import (
     ProviderConfigCreate,
     ProviderConfigListResponse,
     ProviderConfigResponse,
+    ProviderSelection,
+    ProviderTestError,
+    ProviderTestResponse,
 )
+
+logger = logging.getLogger(__name__)
+
+TEST_PROMPT = "Reply with the single word: ok"
+TEST_MAX_TOKENS = 16
+TEST_TIMEOUT_SECONDS = 20.0
 
 router = APIRouter(prefix="/providers", tags=["providers"])
 
@@ -45,6 +61,22 @@ def get_server_encryptor(settings: AppSettings) -> EnvelopeEncryptor:
 
 
 ServerEncryptor = Annotated[EnvelopeEncryptor, Depends(get_server_encryptor)]
+
+
+def get_optional_encryptor(settings: AppSettings) -> EnvelopeEncryptor | None:
+    if settings.key_storage_mode != "server":
+        return None
+    try:
+        return build_encryptor(settings)
+    except EncryptionConfigurationError:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Server-side key storage is not configured correctly",
+        ) from None
+
+
+OptionalEncryptor = Annotated[EnvelopeEncryptor | None, Depends(get_optional_encryptor)]
+LLM = Annotated[LLMClient, Depends(get_llm_client)]
 
 
 @router.get("/configs", response_model=ProviderConfigListResponse)
@@ -93,3 +125,69 @@ def delete_config(config_id: UUID, db: DatabaseSession, user: AuthenticatedUser)
             status_code=status.HTTP_404_NOT_FOUND, detail="Provider configuration not found"
         )
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/test", response_model=ProviderTestResponse)
+async def test_provider(
+    selection: ProviderSelection,
+    db: DatabaseSession,
+    user: AuthenticatedUser,
+    settings: AppSettings,
+    encryptor: OptionalEncryptor,
+    llm: LLM,
+) -> ProviderTestResponse:
+    try:
+        target = resolve_llm_target(
+            selection,
+            db=db,
+            owner_id=user.id,
+            key_storage_mode=settings.key_storage_mode,
+            encryptor=encryptor,
+        )
+    except LLMConfigurationNotFoundError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=exc.message) from None
+    except LLMConfigurationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail=exc.message
+        ) from None
+
+    timeout_seconds = min(target.config.timeout_seconds, TEST_TIMEOUT_SECONDS)
+    request = CompletionRequest(
+        config=target.config.model_copy(update={"timeout_seconds": timeout_seconds}),
+        messages=[Message(role="user", content=TEST_PROMPT)],
+        max_tokens=TEST_MAX_TOKENS,
+    )
+    started = time.perf_counter()
+    try:
+        await llm.complete(request)
+    except LLMError as exc:
+        latency_ms = round((time.perf_counter() - started) * 1000)
+        diagnosis = diagnose(exc, target.spec, model=target.model, timeout_seconds=timeout_seconds)
+        logger.info(
+            "Provider test failed",
+            extra={
+                "provider": target.spec.id,
+                "code": diagnosis.code,
+                "status_code": exc.status_code,
+                "latency_ms": latency_ms,
+                "detail": exc.detail,
+            },
+        )
+        return ProviderTestResponse(
+            ok=False,
+            provider=target.spec.id,
+            model=target.model,
+            latency_ms=latency_ms,
+            error=ProviderTestError(
+                code=diagnosis.code,
+                message=diagnosis.message,
+                status_code=exc.status_code,
+                detail=None if target.spec.supports_api_base else exc.detail,
+            ),
+        )
+    return ProviderTestResponse(
+        ok=True,
+        provider=target.spec.id,
+        model=target.model,
+        latency_ms=round((time.perf_counter() - started) * 1000),
+    )

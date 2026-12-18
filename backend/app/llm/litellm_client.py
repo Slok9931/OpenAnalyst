@@ -15,6 +15,7 @@ from app.llm.errors import (
     LLMError,
     LLMInvalidRequestError,
     LLMModelNotFoundError,
+    LLMQuotaExceededError,
     LLMRateLimitError,
     LLMServiceError,
     LLMStructuredOutputError,
@@ -34,11 +35,43 @@ MAX_DETAIL_CHARS = 500
 LIBRARY_LOGGER_NAMES = ("LiteLLM", "LiteLLM Router", "LiteLLM Proxy")
 REDACTED = "[REDACTED]"
 
+QUOTA_STATUS_CODES = (400, 402, 403, 429)
+QUOTA_MARKERS = (
+    "insufficient_quota",
+    "insufficient quota",
+    "exceeded your current quota",
+    "credit balance",
+    "insufficient credit",
+    "insufficient funds",
+    "out of credits",
+    "billing hard limit",
+)
+CONNECTION_MARKERS = (
+    "connection error",
+    "connection refused",
+    "connecterror",
+    "all connection attempts failed",
+    "name or service not known",
+    "temporary failure in name resolution",
+    "getaddrinfo",
+    "network is unreachable",
+    "nodename nor servname",
+)
+MODEL_MISSING_MARKERS = (
+    "model_not_found",
+    "does not exist",
+    "not found",
+    "unknown model",
+    "invalid model",
+    "no such model",
+)
+
 _FENCE = re.compile(r"^```[A-Za-z0-9_-]*\s*(.*?)\s*```$", re.DOTALL)
 
 _ERROR_TRANSLATIONS: tuple[tuple[type[BaseException], type[LLMError]], ...] = (
     (TimeoutError, LLMTimeoutError),
     (litellm_errors.Timeout, LLMTimeoutError),
+    (litellm_errors.PaymentRequiredError, LLMQuotaExceededError),
     (litellm_errors.AuthenticationError, LLMAuthenticationError),
     (litellm_errors.PermissionDeniedError, LLMAuthenticationError),
     (litellm_errors.RateLimitError, LLMRateLimitError),
@@ -66,6 +99,8 @@ def _scrub(text: str, secrets: Sequence[str]) -> str:
 def _error_type_for_status(status_code: int | None) -> type[LLMError]:
     if status_code is None:
         return LLMError
+    if status_code == 402:
+        return LLMQuotaExceededError
     if status_code in (401, 403):
         return LLMAuthenticationError
     if status_code == 404:
@@ -81,6 +116,26 @@ def _error_type_for_status(status_code: int | None) -> type[LLMError]:
     return LLMError
 
 
+def _contains_any(text: str, markers: Sequence[str]) -> bool:
+    lowered = text.lower()
+    return any(marker in lowered for marker in markers)
+
+
+def _refine_error_type(
+    error_type: type[LLMError], status_code: int | None, text: str
+) -> type[LLMError]:
+    maybe_quota = error_type is LLMRateLimitError or status_code in QUOTA_STATUS_CODES
+    if maybe_quota and _contains_any(text, QUOTA_MARKERS):
+        return LLMQuotaExceededError
+    unclassified = error_type in (LLMServiceError, LLMError)
+    if unclassified and _contains_any(text, CONNECTION_MARKERS):
+        return LLMConnectionError
+    mentions_model = error_type is LLMInvalidRequestError and "model" in text.lower()
+    if mentions_model and _contains_any(text, MODEL_MISSING_MARKERS):
+        return LLMModelNotFoundError
+    return error_type
+
+
 def _translate_error(exc: BaseException, secrets: Sequence[str]) -> LLMError:
     raw_status = getattr(exc, "status_code", None)
     status_code = raw_status if isinstance(raw_status, int) else None
@@ -88,8 +143,9 @@ def _translate_error(exc: BaseException, secrets: Sequence[str]) -> LLMError:
         (target for source, target in _ERROR_TRANSLATIONS if isinstance(exc, source)),
         _error_type_for_status(status_code),
     )
-    return error_type(
-        detail=f"{type(exc).__name__}: {_scrub(str(exc), secrets)}",
+    detail = f"{type(exc).__name__}: {_scrub(str(exc), secrets)}"
+    return _refine_error_type(error_type, status_code, detail)(
+        detail=detail,
         status_code=status_code,
     )
 

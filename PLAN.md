@@ -111,7 +111,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Integrate **LiteLLM**; wrap it in your own `LLMClient` interface (`complete`, `complete_structured`, `stream`) so you can swap the library later
 - [x] Provider registry: OpenAI, Anthropic, Gemini, Mistral, Groq, OpenRouter, Ollama, custom OpenAI-compatible base URL
 - [x] Per-request key passing (browser mode) **and** encrypted server storage (server mode, using envelope encryption, never plain text in DB)
-- [ ] `POST /providers/test`: makes a tiny call; returns friendly errors (invalid key, no quota, model not found, timeout, network)
+- [x] `POST /providers/test`: makes a tiny call; returns friendly errors (invalid key, no quota, model not found, timeout, network)
 - [ ] Capability flags per model: supports JSON schema output? tool calling? streaming? context window?
 - [ ] Token counting and **cost tracking** per call (store prompt/completion tokens and estimated cost)
 - [ ] Retry with backoff for rate limits; request timeouts; cancellation

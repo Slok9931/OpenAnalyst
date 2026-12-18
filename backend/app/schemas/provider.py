@@ -3,6 +3,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 
+from app.llm.diagnostics import DiagnosisCode
 from app.models import ProviderConfig
 
 
@@ -65,3 +66,18 @@ class ProviderConfigResponse(BaseModel):
 
 class ProviderConfigListResponse(BaseModel):
     items: list[ProviderConfigResponse]
+
+
+class ProviderTestError(BaseModel):
+    code: DiagnosisCode
+    message: str
+    status_code: int | None = None
+    detail: str | None = None
+
+
+class ProviderTestResponse(BaseModel):
+    ok: bool
+    provider: str
+    model: str
+    latency_ms: int
+    error: ProviderTestError | None = None

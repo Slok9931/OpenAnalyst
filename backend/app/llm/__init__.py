@@ -1,3 +1,5 @@
+from typing import TYPE_CHECKING, Any
+
 from app.llm.client import LLMClient
 from app.llm.errors import (
     LLMAuthenticationError,
@@ -7,13 +9,13 @@ from app.llm.errors import (
     LLMError,
     LLMInvalidRequestError,
     LLMModelNotFoundError,
+    LLMQuotaExceededError,
     LLMRateLimitError,
     LLMServiceError,
     LLMStructuredOutputError,
     LLMTimeoutError,
 )
 from app.llm.factory import get_llm_client
-from app.llm.litellm_client import LiteLLMClient
 from app.llm.providers import (
     PLACEHOLDER_API_KEY,
     PROVIDERS,
@@ -33,6 +35,18 @@ from app.llm.types import (
     Usage,
 )
 
+if TYPE_CHECKING:
+    from app.llm.litellm_client import LiteLLMClient
+
+
+def __getattr__(name: str) -> Any:
+    if name == "LiteLLMClient":
+        from app.llm.litellm_client import LiteLLMClient
+
+        return LiteLLMClient
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 __all__ = [
     "PLACEHOLDER_API_KEY",
     "PROVIDERS",
@@ -47,6 +61,7 @@ __all__ = [
     "LLMError",
     "LLMInvalidRequestError",
     "LLMModelNotFoundError",
+    "LLMQuotaExceededError",
     "LLMRateLimitError",
     "LLMServiceError",
     "LLMStructuredOutputError",
