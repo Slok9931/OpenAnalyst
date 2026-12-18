@@ -13,6 +13,7 @@ dependencies = [
     "charset-normalizer>=3.3",
     "duckdb>=1.1",
     "email-validator>=2.2",
+    "cryptography>=43",
     "fastapi>=0.115",
     "litellm>=1.114,<2",
     "openpyxl>=3.1",

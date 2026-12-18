@@ -6,14 +6,17 @@ from datetime import UTC, datetime
 from typing import Any
 
 _FIELD_VALUE = re.compile(
-    r"(?i)(\b(?:api[_-]?key|access[_-]?token|refresh[_-]?token|secret(?:[_-]?key)?|"
-    r"password|passwd)\b\s*[:=]\s*)(?:\"[^\"]*\"|'[^']*'|[^\s,;&}]+)"
+    r"(?i)(\b(?:api[_-]?key|encryption[_-]?key(?:[_-]?previous)?|access[_-]?token|"
+    r"refresh[_-]?token|secret(?:[_-]?key)?|"
+    r"password|passwd)\b[\"']?\s*[:=]\s*)(?:\"[^\"]*\"|'[^']*'|[^\s,;&}]+)"
 )
 _AUTH_HEADER = re.compile(r"(?i)(\bauthorization\b\s*[:=]\s*)(?:bearer\s+)?[^\s,;&}]+")
 _BEARER_TOKEN = re.compile(r"(?i)(\bbearer\s+)[A-Za-z0-9._~+/-]+=*")
 _PROVIDER_KEY = re.compile(r"\b(?:sk-(?:proj-)?|sk-ant-|AIza)[A-Za-z0-9_-]{12,}\b")
 _SENSITIVE_KEYS = {
     "api_key",
+    "encryption_key",
+    "encryption_key_previous",
     "access_token",
     "refresh_token",
     "authorization",

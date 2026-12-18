@@ -184,6 +184,8 @@ docker compose up --build
 
 `backend/.env`
 
+Generate an encryption key with `python -c "from app.core.encryption import generate_encryption_key as g; print(g())"` from the `backend` directory. Stored provider keys are encrypted at rest and are never returned by the API; see `docs/decisions/0005-server-side-key-encryption.md` for the design and key rotation.
+
 Backend configuration is loaded by Pydantic Settings from environment variables and `backend/.env` when the API runs from the backend directory. `CORS_ORIGINS` accepts a comma-separated list of origins.
 
 | Variable | Description | Example |
@@ -192,6 +194,7 @@ Backend configuration is loaded by Pydantic Settings from environment variables 
 | `SECRET_KEY` | JWT signing secret | *(generate a long random string)* |
 | `KEY_STORAGE_MODE` | `browser` (keys sent per request) or `server` (encrypted at rest) | `browser` |
 | `ENCRYPTION_KEY` | Required if `KEY_STORAGE_MODE=server` | *(32-byte base64 key)* |
+| `ENCRYPTION_KEY_PREVIOUS` | Comma-separated retired master keys, kept only while rotating | *(32-byte base64 keys)* |
 | `SANDBOX_BACKEND` | `docker`, `e2b`, or `local-dev` (⚠️ unsafe) | `docker` |
 | `MAX_UPLOAD_MB` | Upload limit | `200` |
 | `UPLOAD_STORAGE_DIR` | Local directory for uploaded dataset files | `./storage/uploads` |

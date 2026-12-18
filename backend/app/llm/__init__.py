@@ -2,6 +2,7 @@ from app.llm.client import LLMClient
 from app.llm.errors import (
     LLMAuthenticationError,
     LLMConfigurationError,
+    LLMConfigurationNotFoundError,
     LLMConnectionError,
     LLMError,
     LLMInvalidRequestError,
@@ -41,6 +42,7 @@ __all__ = [
     "LLMClient",
     "LLMConfig",
     "LLMConfigurationError",
+    "LLMConfigurationNotFoundError",
     "LLMConnectionError",
     "LLMError",
     "LLMInvalidRequestError",

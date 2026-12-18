@@ -2,7 +2,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -17,6 +17,8 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./openanalyst.db"
     secret_key: str = "change-me-for-local-development"
     key_storage_mode: Literal["browser", "server"] = "browser"
+    encryption_key: SecretStr | None = None
+    encryption_key_previous: SecretStr | None = None
     sandbox_backend: Literal["docker", "e2b", "local-dev"] = "docker"
     max_upload_mb: int = Field(default=200, gt=0)
     upload_storage_dir: Path = Path("./storage/uploads")
@@ -27,6 +29,20 @@ class Settings(BaseSettings):
     jwt_algorithm: Literal["HS256"] = "HS256"
     access_token_expire_minutes: int = Field(default=15, gt=0)
     refresh_token_expire_days: int = Field(default=7, gt=0)
+
+    @field_validator("encryption_key", "encryption_key_previous", mode="before")
+    @classmethod
+    def blank_key_means_unset(cls, value: object) -> object:
+        if isinstance(value, str) and not value.strip():
+            return None
+        return value
+
+    @property
+    def previous_encryption_key_list(self) -> list[str]:
+        if self.encryption_key_previous is None:
+            return []
+        raw = self.encryption_key_previous.get_secret_value()
+        return [item.strip() for item in raw.split(",") if item.strip()]
 
     @property
     def cors_origin_list(self) -> list[str]:

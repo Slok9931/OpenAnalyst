@@ -47,6 +47,10 @@ class LLMConfigurationError(LLMError):
     default_message = "The provider configuration is invalid"
 
 
+class LLMConfigurationNotFoundError(LLMConfigurationError):
+    default_message = "The saved provider configuration was not found"
+
+
 class LLMStructuredOutputError(LLMError):
     default_message = "The model did not return valid structured output"
 
