@@ -1,5 +1,14 @@
 from typing import TYPE_CHECKING, Any
 
+from app.llm.capabilities import (
+    CapabilitySource,
+    CatalogEntry,
+    ModelCapabilities,
+    ModelCatalog,
+    ModelEntry,
+    get_model_capabilities,
+    list_models,
+)
 from app.llm.client import LLMClient
 from app.llm.errors import (
     LLMAuthenticationError,
@@ -15,7 +24,7 @@ from app.llm.errors import (
     LLMStructuredOutputError,
     LLMTimeoutError,
 )
-from app.llm.factory import get_llm_client
+from app.llm.factory import get_llm_client, get_model_catalog
 from app.llm.providers import (
     PLACEHOLDER_API_KEY,
     PROVIDERS,
@@ -50,6 +59,8 @@ def __getattr__(name: str) -> Any:
 __all__ = [
     "PLACEHOLDER_API_KEY",
     "PROVIDERS",
+    "CapabilitySource",
+    "CatalogEntry",
     "CompletionRequest",
     "CompletionResponse",
     "LLMAuthenticationError",
@@ -68,6 +79,9 @@ __all__ = [
     "LLMTimeoutError",
     "LiteLLMClient",
     "Message",
+    "ModelCapabilities",
+    "ModelCatalog",
+    "ModelEntry",
     "ProviderId",
     "ProviderSpec",
     "StreamChunk",
@@ -75,6 +89,9 @@ __all__ = [
     "Usage",
     "build_llm_config",
     "get_llm_client",
+    "get_model_capabilities",
+    "get_model_catalog",
     "get_provider",
+    "list_models",
     "list_providers",
 ]

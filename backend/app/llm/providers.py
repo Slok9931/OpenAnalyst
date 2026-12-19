@@ -35,15 +35,35 @@ class ProviderSpec(BaseModel):
     requires_api_base: bool = False
     default_api_base: str | None = None
     placeholder_api_key: str | None = None
+    catalog_provider: str | None = None
 
 
 _SPECS: tuple[ProviderSpec, ...] = (
-    ProviderSpec(id="openai", display_name="OpenAI", litellm_prefix="openai"),
-    ProviderSpec(id="anthropic", display_name="Anthropic", litellm_prefix="anthropic"),
-    ProviderSpec(id="gemini", display_name="Google Gemini", litellm_prefix="gemini"),
-    ProviderSpec(id="mistral", display_name="Mistral", litellm_prefix="mistral"),
-    ProviderSpec(id="groq", display_name="Groq", litellm_prefix="groq"),
-    ProviderSpec(id="openrouter", display_name="OpenRouter", litellm_prefix="openrouter"),
+    ProviderSpec(
+        id="openai", display_name="OpenAI", litellm_prefix="openai", catalog_provider="openai"
+    ),
+    ProviderSpec(
+        id="anthropic",
+        display_name="Anthropic",
+        litellm_prefix="anthropic",
+        catalog_provider="anthropic",
+    ),
+    ProviderSpec(
+        id="gemini",
+        display_name="Google Gemini",
+        litellm_prefix="gemini",
+        catalog_provider="gemini",
+    ),
+    ProviderSpec(
+        id="mistral", display_name="Mistral", litellm_prefix="mistral", catalog_provider="mistral"
+    ),
+    ProviderSpec(id="groq", display_name="Groq", litellm_prefix="groq", catalog_provider="groq"),
+    ProviderSpec(
+        id="openrouter",
+        display_name="OpenRouter",
+        litellm_prefix="openrouter",
+        catalog_provider="openrouter",
+    ),
     ProviderSpec(
         id="ollama",
         display_name="Ollama",
@@ -51,6 +71,7 @@ _SPECS: tuple[ProviderSpec, ...] = (
         requires_api_key=False,
         supports_api_base=True,
         default_api_base="http://localhost:11434",
+        catalog_provider="ollama",
     ),
     ProviderSpec(
         id="openai_compatible",
