@@ -36,6 +36,7 @@ class ProviderSpec(BaseModel):
     default_api_base: str | None = None
     placeholder_api_key: str | None = None
     catalog_provider: str | None = None
+    runs_locally: bool = False
 
 
 _SPECS: tuple[ProviderSpec, ...] = (
@@ -72,6 +73,7 @@ _SPECS: tuple[ProviderSpec, ...] = (
         supports_api_base=True,
         default_api_base="http://localhost:11434",
         catalog_provider="ollama",
+        runs_locally=True,
     ),
     ProviderSpec(
         id="openai_compatible",

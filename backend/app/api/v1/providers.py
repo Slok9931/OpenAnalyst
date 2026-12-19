@@ -4,17 +4,19 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Response, status
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.api.v1.auth import get_current_user
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.core.encryption import EncryptionConfigurationError, EnvelopeEncryptor, build_encryptor
+from app.llm.call_log import record_llm_call
+from app.llm.capabilities import ModelCatalog
 from app.llm.client import LLMClient
 from app.llm.diagnostics import diagnose
 from app.llm.errors import LLMConfigurationError, LLMConfigurationNotFoundError, LLMError
-from app.llm.factory import get_llm_client
+from app.llm.factory import get_llm_client, get_model_catalog
 from app.llm.key_store import (
     create_provider_config,
     delete_provider_config,
@@ -22,6 +24,7 @@ from app.llm.key_store import (
 )
 from app.llm.resolver import resolve_llm_target
 from app.llm.types import CompletionRequest, Message
+from app.llm.usage import estimate_cost
 from app.models import User
 from app.schemas.provider import (
     ProviderConfigCreate,
@@ -77,6 +80,7 @@ def get_optional_encryptor(settings: AppSettings) -> EnvelopeEncryptor | None:
 
 OptionalEncryptor = Annotated[EnvelopeEncryptor | None, Depends(get_optional_encryptor)]
 LLM = Annotated[LLMClient, Depends(get_llm_client)]
+Catalog = Annotated[ModelCatalog, Depends(get_model_catalog)]
 
 
 @router.get("/configs", response_model=ProviderConfigListResponse)
@@ -135,6 +139,7 @@ async def test_provider(
     settings: AppSettings,
     encryptor: OptionalEncryptor,
     llm: LLM,
+    catalog: Catalog,
 ) -> ProviderTestResponse:
     try:
         target = resolve_llm_target(
@@ -159,7 +164,7 @@ async def test_provider(
     )
     started = time.perf_counter()
     try:
-        await llm.complete(request)
+        response = await llm.complete(request)
     except LLMError as exc:
         latency_ms = round((time.perf_counter() - started) * 1000)
         diagnosis = diagnose(exc, target.spec, model=target.model, timeout_seconds=timeout_seconds)
@@ -185,9 +190,27 @@ async def test_provider(
                 detail=None if target.spec.supports_api_base else exc.detail,
             ),
         )
+    latency_ms = round((time.perf_counter() - started) * 1000)
+    cost = estimate_cost(target.spec, target.model, response.usage, catalog)
+    try:
+        record_llm_call(
+            db,
+            owner_id=user.id,
+            provider=target.spec.id,
+            model=target.model,
+            purpose="provider_test",
+            usage=response.usage,
+            cost=cost,
+            latency_ms=latency_ms,
+        )
+    except SQLAlchemyError:
+        db.rollback()
+        logger.warning("Could not record provider test usage", extra={"provider": target.spec.id})
     return ProviderTestResponse(
         ok=True,
         provider=target.spec.id,
         model=target.model,
-        latency_ms=round((time.perf_counter() - started) * 1000),
+        latency_ms=latency_ms,
+        usage=response.usage,
+        cost=cost,
     )

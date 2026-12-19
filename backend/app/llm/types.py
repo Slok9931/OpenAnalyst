@@ -36,6 +36,7 @@ class Usage(BaseModel):
     prompt_tokens: int = Field(default=0, ge=0)
     completion_tokens: int = Field(default=0, ge=0)
     total_tokens: int = Field(default=0, ge=0)
+    estimated: bool = False
 
 
 class CompletionResponse(BaseModel):

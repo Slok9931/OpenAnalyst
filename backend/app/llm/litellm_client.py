@@ -21,6 +21,7 @@ from app.llm.errors import (
     LLMStructuredOutputError,
     LLMTimeoutError,
 )
+from app.llm.litellm_tokens import estimate_usage
 from app.llm.types import (
     CompletionRequest,
     CompletionResponse,
@@ -205,18 +206,22 @@ def _usage(raw: Any) -> Usage:
     return Usage(prompt_tokens=prompt, completion_tokens=completion, total_tokens=total)
 
 
-def _to_completion(raw: Any, fallback_model: str) -> CompletionResponse:
+def _to_completion(raw: Any, request: CompletionRequest) -> CompletionResponse:
     choices = getattr(raw, "choices", None)
     if not choices:
         raise LLMServiceError("The provider returned an empty response")
     choice = choices[0]
-    content = getattr(getattr(choice, "message", None), "content", None)
+    raw_content = getattr(getattr(choice, "message", None), "content", None)
+    content = raw_content if isinstance(raw_content, str) else ""
     finish_reason = getattr(choice, "finish_reason", None)
+    usage = _usage(getattr(raw, "usage", None))
+    if usage.total_tokens == 0:
+        usage = estimate_usage(request.messages, content)
     return CompletionResponse(
-        content=content if isinstance(content, str) else "",
-        model=str(getattr(raw, "model", None) or fallback_model),
+        content=content,
+        model=str(getattr(raw, "model", None) or request.config.model),
         finish_reason=str(finish_reason) if finish_reason else None,
-        usage=_usage(getattr(raw, "usage", None)),
+        usage=usage,
     )
 
 
@@ -309,12 +314,20 @@ class LiteLLMClient:
         kwargs = _build_kwargs(request, stream=True)
         with _translate_errors(secrets):
             response: Any = await litellm.acompletion(**kwargs)
+        collected: list[str] = []
+        reported_usage = False
         try:
             with _translate_errors(secrets):
                 async for chunk in response:
                     item = _to_stream_chunk(chunk)
-                    if item is not None:
-                        yield item
+                    if item is None:
+                        continue
+                    collected.append(item.delta)
+                    if item.usage is not None and item.usage.total_tokens > 0:
+                        reported_usage = True
+                    yield item
+            if not reported_usage:
+                yield StreamChunk(usage=estimate_usage(request.messages, "".join(collected)))
         finally:
             await _close_stream(response)
 
@@ -325,4 +338,4 @@ class LiteLLMClient:
         kwargs = _build_kwargs(request, response_format=response_format)
         with _translate_errors(secrets):
             raw: Any = await litellm.acompletion(**kwargs)
-        return _to_completion(raw, request.config.model)
+        return _to_completion(raw, request)

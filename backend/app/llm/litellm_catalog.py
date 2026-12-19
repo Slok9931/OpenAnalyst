@@ -18,6 +18,12 @@ def _positive_int(value: Any) -> int | None:
     return None
 
 
+def _price(value: Any) -> float | None:
+    if isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0:
+        return float(value)
+    return None
+
+
 def _owned_info(info: Any, catalog_provider: str) -> Mapping[str, Any] | None:
     if isinstance(info, dict) and info.get("litellm_provider") == catalog_provider:
         return info
@@ -31,6 +37,8 @@ def _to_entry(info: Mapping[str, Any]) -> CatalogEntry:
         supports_json_schema=_flag(info.get("supports_response_schema")),
         supports_tool_calling=_flag(info.get("supports_function_calling")),
         supports_streaming=_flag(info.get("supports_native_streaming")),
+        input_cost_per_token=_price(info.get("input_cost_per_token")),
+        output_cost_per_token=_price(info.get("output_cost_per_token")),
     )
 
 

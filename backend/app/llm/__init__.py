@@ -43,6 +43,7 @@ from app.llm.types import (
     StructuredResponse,
     Usage,
 )
+from app.llm.usage import CostEstimate, CostSource, estimate_cost
 
 if TYPE_CHECKING:
     from app.llm.litellm_client import LiteLLMClient
@@ -63,6 +64,8 @@ __all__ = [
     "CatalogEntry",
     "CompletionRequest",
     "CompletionResponse",
+    "CostEstimate",
+    "CostSource",
     "LLMAuthenticationError",
     "LLMClient",
     "LLMConfig",
@@ -88,6 +91,7 @@ __all__ = [
     "StructuredResponse",
     "Usage",
     "build_llm_config",
+    "estimate_cost",
     "get_llm_client",
     "get_model_capabilities",
     "get_model_catalog",

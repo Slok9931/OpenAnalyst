@@ -16,6 +16,8 @@ class CatalogEntry(BaseModel):
     supports_json_schema: bool | None = None
     supports_tool_calling: bool | None = None
     supports_streaming: bool | None = None
+    input_cost_per_token: float | None = Field(default=None, ge=0)
+    output_cost_per_token: float | None = Field(default=None, ge=0)
 
 
 class ModelCatalog(Protocol):

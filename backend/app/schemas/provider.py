@@ -4,6 +4,8 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
 
 from app.llm.diagnostics import DiagnosisCode
+from app.llm.types import Usage
+from app.llm.usage import CostEstimate
 from app.models import ProviderConfig
 
 
@@ -80,4 +82,6 @@ class ProviderTestResponse(BaseModel):
     provider: str
     model: str
     latency_ms: int
+    usage: Usage | None = None
+    cost: CostEstimate | None = None
     error: ProviderTestError | None = None
