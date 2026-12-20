@@ -7,12 +7,14 @@ class LLMError(Exception):
         *,
         detail: str | None = None,
         status_code: int | None = None,
+        retry_after: float | None = None,
     ) -> None:
         resolved = message or self.default_message
         super().__init__(resolved)
         self.message = resolved
         self.detail = detail
         self.status_code = status_code
+        self.retry_after = retry_after
 
 
 class LLMAuthenticationError(LLMError):
@@ -45,6 +47,10 @@ class LLMInvalidRequestError(LLMError):
 
 class LLMServiceError(LLMError):
     default_message = "The provider returned an error"
+
+
+class LLMCancelledError(LLMError):
+    default_message = "The request was cancelled"
 
 
 class LLMConfigurationError(LLMError):

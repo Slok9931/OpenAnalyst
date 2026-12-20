@@ -3,7 +3,7 @@ import time
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -12,10 +12,16 @@ from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.core.encryption import EncryptionConfigurationError, EnvelopeEncryptor, build_encryptor
 from app.llm.call_log import record_llm_call
+from app.llm.cancellation import run_cancellable
 from app.llm.capabilities import ModelCatalog
 from app.llm.client import LLMClient
 from app.llm.diagnostics import diagnose
-from app.llm.errors import LLMConfigurationError, LLMConfigurationNotFoundError, LLMError
+from app.llm.errors import (
+    LLMCancelledError,
+    LLMConfigurationError,
+    LLMConfigurationNotFoundError,
+    LLMError,
+)
 from app.llm.factory import get_llm_client, get_model_catalog
 from app.llm.key_store import (
     create_provider_config,
@@ -40,6 +46,7 @@ logger = logging.getLogger(__name__)
 TEST_PROMPT = "Reply with the single word: ok"
 TEST_MAX_TOKENS = 16
 TEST_TIMEOUT_SECONDS = 20.0
+CLIENT_CLOSED_REQUEST = 499
 
 router = APIRouter(prefix="/providers", tags=["providers"])
 
@@ -133,6 +140,7 @@ def delete_config(config_id: UUID, db: DatabaseSession, user: AuthenticatedUser)
 
 @router.post("/test", response_model=ProviderTestResponse)
 async def test_provider(
+    http_request: Request,
     selection: ProviderSelection,
     db: DatabaseSession,
     user: AuthenticatedUser,
@@ -157,14 +165,21 @@ async def test_provider(
         ) from None
 
     timeout_seconds = min(target.config.timeout_seconds, TEST_TIMEOUT_SECONDS)
-    request = CompletionRequest(
+    completion_request = CompletionRequest(
         config=target.config.model_copy(update={"timeout_seconds": timeout_seconds}),
         messages=[Message(role="user", content=TEST_PROMPT)],
         max_tokens=TEST_MAX_TOKENS,
+        max_retries=0,
     )
     started = time.perf_counter()
     try:
-        response = await llm.complete(request)
+        response = await run_cancellable(
+            llm.complete(completion_request), http_request.is_disconnected
+        )
+    except LLMCancelledError:
+        raise HTTPException(
+            status_code=CLIENT_CLOSED_REQUEST, detail="The client closed the request"
+        ) from None
     except LLMError as exc:
         latency_ms = round((time.perf_counter() - started) * 1000)
         diagnosis = diagnose(exc, target.spec, model=target.model, timeout_seconds=timeout_seconds)

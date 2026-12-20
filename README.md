@@ -190,6 +190,8 @@ Model capabilities are available from the protected `GET /api/v1/models?provider
 
 Every recorded LLM call stores its provider, model, purpose, prompt/completion/total tokens, estimated cost in USD and latency in the `llm_calls` table (never prompts, answers or keys); run `alembic upgrade head` to create it. When a provider does not report usage, tokens are estimated locally and offline and flagged `estimated`. `cost.source` is `catalog` (priced from LiteLLM's model data), `local` (Ollama, free) or `unknown` (no price known, reported as `null` rather than zero). Costs are estimates and do not model discounts such as prompt caching or volume tiers. `GET /api/v1/usage/summary?days=<n>` returns your totals and a per provider and model breakdown, and `POST /api/v1/providers/test` now returns `usage` and `cost` for the test call.
 
+Supported providers, error codes, retry and timeout behavior, and how to run the opt-in live tests are described in `docs/providers.md`. Retries cover rate limits, provider outages and connection errors; empty accounts, bad keys and missing models fail immediately.
+
 Generate an encryption key with `python -c "from app.core.encryption import generate_encryption_key as g; print(g())"` from the `backend` directory. Stored provider keys are encrypted at rest and are never returned by the API; see `docs/decisions/0005-server-side-key-encryption.md` for the design and key rotation.
 
 Backend configuration is loaded by Pydantic Settings from environment variables and `backend/.env` when the API runs from the backend directory. `CORS_ORIGINS` accepts a comma-separated list of origins.
@@ -201,6 +203,8 @@ Backend configuration is loaded by Pydantic Settings from environment variables 
 | `KEY_STORAGE_MODE` | `browser` (keys sent per request) or `server` (encrypted at rest) | `browser` |
 | `ENCRYPTION_KEY` | Required if `KEY_STORAGE_MODE=server` | *(32-byte base64 key)* |
 | `ENCRYPTION_KEY_PREVIOUS` | Comma-separated retired master keys, kept only while rotating | *(32-byte base64 keys)* |
+| `LLM_MAX_RETRIES` | Retries for rate limits, provider outages and connection errors | `2` |
+| `LLM_RETRY_BASE_DELAY_SECONDS` | First retry delay; later delays double with jitter | `1.0` |
 | `SANDBOX_BACKEND` | `docker`, `e2b`, or `local-dev` (⚠️ unsafe) | `docker` |
 | `MAX_UPLOAD_MB` | Upload limit | `200` |
 | `UPLOAD_STORAGE_DIR` | Local directory for uploaded dataset files | `./storage/uploads` |

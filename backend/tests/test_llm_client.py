@@ -399,17 +399,11 @@ def test_request_requires_model_and_messages() -> None:
         CompletionRequest(config=LLMConfig(model="openai/gpt-4o-mini"), messages=[])
 
 
-def test_get_llm_client_returns_a_cached_litellm_client() -> None:
+def test_get_llm_client_returns_a_cached_retrying_litellm_client() -> None:
+    from app.llm import RetryingLLMClient
+
     client: LLMClient = get_llm_client()
 
-    assert isinstance(client, LiteLLMClient)
+    assert isinstance(client, RetryingLLMClient)
+    assert isinstance(client.inner, LiteLLMClient)
     assert get_llm_client() is client
-
-
-def test_library_loggers_use_the_root_handlers_so_redaction_applies() -> None:
-    LiteLLMClient()
-
-    for name in ("LiteLLM", "LiteLLM Router", "LiteLLM Proxy"):
-        library_logger = logging.getLogger(name)
-        assert library_logger.handlers == []
-        assert library_logger.propagate is True

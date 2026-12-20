@@ -18,6 +18,8 @@ class Settings(BaseSettings):
     secret_key: str = "change-me-for-local-development"
     key_storage_mode: Literal["browser", "server"] = "browser"
     encryption_key: SecretStr | None = None
+    llm_max_retries: int = Field(default=2, ge=0, le=10)
+    llm_retry_base_delay_seconds: float = Field(default=1.0, ge=0)
     encryption_key_previous: SecretStr | None = None
     sandbox_backend: Literal["docker", "e2b", "local-dev"] = "docker"
     max_upload_mb: int = Field(default=200, gt=0)

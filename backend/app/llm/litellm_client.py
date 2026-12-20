@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import re
 from collections.abc import AsyncIterator, Iterator, Sequence
@@ -36,6 +37,19 @@ MAX_DETAIL_CHARS = 500
 LIBRARY_LOGGER_NAMES = ("LiteLLM", "LiteLLM Router", "LiteLLM Proxy")
 REDACTED = "[REDACTED]"
 
+TIMEOUT_GRACE_SECONDS = 1.0
+RETRY_AFTER_MAX_SECONDS = 600.0
+AUTH_MARKERS = (
+    "api key not valid",
+    "invalid api key",
+    "incorrect api key",
+    "invalid_api_key",
+    "api_key_invalid",
+    "invalid x-api-key",
+    "no auth credentials",
+    "invalid authentication",
+    "authentication_error",
+)
 QUOTA_STATUS_CODES = (400, 402, 403, 429)
 QUOTA_MARKERS = (
     "insufficient_quota",
@@ -64,9 +78,13 @@ MODEL_MISSING_MARKERS = (
     "not found",
     "unknown model",
     "invalid model",
+    "not a valid model",
     "no such model",
 )
 
+_RETRY_IN_TEXT = re.compile(
+    r"try again in\s+(\d+(?:\.\d+)?)\s*(ms|s|sec|secs|seconds?)?", re.IGNORECASE
+)
 _FENCE = re.compile(r"^```[A-Za-z0-9_-]*\s*(.*?)\s*```$", re.DOTALL)
 
 _ERROR_TRANSLATIONS: tuple[tuple[type[BaseException], type[LLMError]], ...] = (
@@ -129,12 +147,39 @@ def _refine_error_type(
     if maybe_quota and _contains_any(text, QUOTA_MARKERS):
         return LLMQuotaExceededError
     unclassified = error_type in (LLMServiceError, LLMError)
+    if error_type in (LLMInvalidRequestError, LLMServiceError, LLMError) and _contains_any(
+        text, AUTH_MARKERS
+    ):
+        return LLMAuthenticationError
     if unclassified and _contains_any(text, CONNECTION_MARKERS):
         return LLMConnectionError
     mentions_model = error_type is LLMInvalidRequestError and "model" in text.lower()
     if mentions_model and _contains_any(text, MODEL_MISSING_MARKERS):
         return LLMModelNotFoundError
     return error_type
+
+
+def _parse_seconds(value: Any) -> float | None:
+    try:
+        seconds = float(value)
+    except (TypeError, ValueError):
+        return None
+    return seconds if seconds >= 0 else None
+
+
+def _retry_after_seconds(exc: BaseException, text: str) -> float | None:
+    headers = getattr(getattr(exc, "response", None), "headers", None)
+    if headers is not None:
+        for name, scale in (("retry-after-ms", 0.001), ("retry-after", 1.0)):
+            parsed = _parse_seconds(headers.get(name))
+            if parsed is not None:
+                return min(parsed * scale, RETRY_AFTER_MAX_SECONDS)
+    match = _RETRY_IN_TEXT.search(text)
+    if match is None:
+        return None
+    unit = (match.group(2) or "s").lower()
+    value = float(match.group(1)) * (0.001 if unit == "ms" else 1.0)
+    return min(value, RETRY_AFTER_MAX_SECONDS)
 
 
 def _translate_error(exc: BaseException, secrets: Sequence[str]) -> LLMError:
@@ -148,6 +193,7 @@ def _translate_error(exc: BaseException, secrets: Sequence[str]) -> LLMError:
     return _refine_error_type(error_type, status_code, detail)(
         detail=detail,
         status_code=status_code,
+        retry_after=_retry_after_seconds(exc, detail),
     )
 
 
@@ -159,6 +205,17 @@ def _translate_errors(secrets: Sequence[str]) -> Iterator[None]:
         raise
     except Exception as exc:
         raise _translate_error(exc, secrets) from None
+
+
+@contextmanager
+def _detached_failures() -> Iterator[None]:
+    try:
+        yield
+    except LLMError as exc:
+        exc.__context__ = None
+        exc.__cause__ = None
+        exc.__suppress_context__ = True
+        raise
 
 
 def _build_kwargs(
@@ -236,7 +293,8 @@ def _to_stream_chunk(chunk: Any) -> StreamChunk | None:
         reason = getattr(first, "finish_reason", None)
         finish_reason = str(reason) if reason else None
     raw_usage = getattr(chunk, "usage", None)
-    usage = _usage(raw_usage) if raw_usage is not None else None
+    parsed_usage = _usage(raw_usage) if raw_usage is not None else None
+    usage = parsed_usage if parsed_usage is not None and parsed_usage.total_tokens > 0 else None
     if not delta and finish_reason is None and usage is None:
         return None
     return StreamChunk(delta=delta, finish_reason=finish_reason, usage=usage)
@@ -297,6 +355,7 @@ def _route_library_logs_through_root() -> None:
 class LiteLLMClient:
     def __init__(self) -> None:
         litellm.suppress_debug_info = True
+        litellm.disable_token_counter = True
         _route_library_logs_through_root()
 
     async def complete(self, request: CompletionRequest) -> CompletionResponse:
@@ -312,13 +371,21 @@ class LiteLLMClient:
     async def stream(self, request: CompletionRequest) -> AsyncIterator[StreamChunk]:
         secrets = _secrets(request)
         kwargs = _build_kwargs(request, stream=True)
-        with _translate_errors(secrets):
-            response: Any = await litellm.acompletion(**kwargs)
+        limit = request.config.timeout_seconds + TIMEOUT_GRACE_SECONDS
+        with _detached_failures(), _translate_errors(secrets):
+            async with asyncio.timeout(limit):
+                response: Any = await litellm.acompletion(**kwargs)
         collected: list[str] = []
         reported_usage = False
         try:
-            with _translate_errors(secrets):
-                async for chunk in response:
+            with _detached_failures(), _translate_errors(secrets):
+                chunks = response.__aiter__()
+                while True:
+                    try:
+                        async with asyncio.timeout(limit):
+                            chunk = await chunks.__anext__()
+                    except StopAsyncIteration:
+                        break
                     item = _to_stream_chunk(chunk)
                     if item is None:
                         continue
@@ -336,6 +403,8 @@ class LiteLLMClient:
     ) -> CompletionResponse:
         secrets = _secrets(request)
         kwargs = _build_kwargs(request, response_format=response_format)
-        with _translate_errors(secrets):
-            raw: Any = await litellm.acompletion(**kwargs)
-        return _to_completion(raw, request)
+        with _detached_failures(), _translate_errors(secrets):
+            async with asyncio.timeout(request.config.timeout_seconds + TIMEOUT_GRACE_SECONDS):
+                raw: Any = await litellm.acompletion(**kwargs)
+        with _detached_failures():
+            return _to_completion(raw, request)

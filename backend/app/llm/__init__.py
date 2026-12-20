@@ -1,5 +1,6 @@
 from typing import TYPE_CHECKING, Any
 
+from app.llm.cancellation import run_cancellable
 from app.llm.capabilities import (
     CapabilitySource,
     CatalogEntry,
@@ -12,6 +13,7 @@ from app.llm.capabilities import (
 from app.llm.client import LLMClient
 from app.llm.errors import (
     LLMAuthenticationError,
+    LLMCancelledError,
     LLMConfigurationError,
     LLMConfigurationNotFoundError,
     LLMConnectionError,
@@ -34,6 +36,7 @@ from app.llm.providers import (
     get_provider,
     list_providers,
 )
+from app.llm.retry import RetryingLLMClient, RetryPolicy
 from app.llm.types import (
     CompletionRequest,
     CompletionResponse,
@@ -67,6 +70,7 @@ __all__ = [
     "CostEstimate",
     "CostSource",
     "LLMAuthenticationError",
+    "LLMCancelledError",
     "LLMClient",
     "LLMConfig",
     "LLMConfigurationError",
@@ -87,6 +91,8 @@ __all__ = [
     "ModelEntry",
     "ProviderId",
     "ProviderSpec",
+    "RetryPolicy",
+    "RetryingLLMClient",
     "StreamChunk",
     "StructuredResponse",
     "Usage",
@@ -98,4 +104,5 @@ __all__ = [
     "get_provider",
     "list_models",
     "list_providers",
+    "run_cancellable",
 ]

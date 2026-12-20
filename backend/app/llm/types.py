@@ -30,6 +30,7 @@ class CompletionRequest(BaseModel):
     messages: list[Message] = Field(min_length=1)
     temperature: float | None = Field(default=None, ge=0, le=2)
     max_tokens: int | None = Field(default=None, gt=0)
+    max_retries: int | None = Field(default=None, ge=0, le=10)
 
 
 class Usage(BaseModel):
