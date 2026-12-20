@@ -9,6 +9,7 @@ from app.models.base import Base
 
 if TYPE_CHECKING:
     from app.models.dataset import Dataset
+    from app.models.llm_call import LLMCall
     from app.models.message import Message
     from app.models.user import User
 
@@ -32,3 +33,4 @@ class Conversation(Base):
     messages: Mapped[list["Message"]] = relationship(
         back_populates="conversation", cascade="all, delete-orphan", order_by="Message.created_at"
     )
+    llm_calls: Mapped[list["LLMCall"]] = relationship(back_populates="conversation")

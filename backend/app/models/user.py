@@ -10,6 +10,7 @@ from app.models.base import Base
 if TYPE_CHECKING:
     from app.models.conversation import Conversation
     from app.models.dataset import Dataset
+    from app.models.llm_call import LLMCall
     from app.models.provider_config import ProviderConfig
 
 
@@ -32,5 +33,8 @@ class User(Base):
         back_populates="owner", cascade="all, delete-orphan"
     )
     provider_configs: Mapped[list["ProviderConfig"]] = relationship(
+        back_populates="owner", cascade="all, delete-orphan"
+    )
+    llm_calls: Mapped[list["LLMCall"]] = relationship(
         back_populates="owner", cascade="all, delete-orphan"
     )
