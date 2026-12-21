@@ -7,11 +7,15 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "tsc --noEmit && eslint .",
-    "test": "vitest"
+    "test": "vitest",
+    "api:schema": "cd ../backend && python -m scripts.export_openapi ../frontend/openapi.json",
+    "api:types": "npx --yes -p typescript@5.9.3 -p openapi-typescript@7.13.0 openapi-typescript openapi.json -o src/api/schema.d.ts",
+    "api:generate": "npm run api:schema && npm run api:types"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.108.9",
     "@vitejs/plugin-react": "latest",
+    "openapi-fetch": "^0.17.0",
     "react": "latest",
     "react-dom": "latest",
     "react-router": "^7.18.8",

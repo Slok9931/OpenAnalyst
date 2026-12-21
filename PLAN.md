@@ -130,7 +130,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 ### Tasks
 - [x] Project setup: React + TypeScript + Vite, Tailwind, React Router
 - [x] State: TanStack Query for server data, Zustand for UI state
-- [ ] Typed API client (generate from FastAPI's OpenAPI schema)
+- [x] Typed API client (generate from FastAPI's OpenAPI schema)
 - [ ] Pages: Login/Register, Datasets, Dataset Detail, Chat, Settings
 - [ ] Drag-and-drop upload with progress and error states
 - [ ] Data table with pagination (virtualized for large previews)
