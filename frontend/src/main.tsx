@@ -6,9 +6,11 @@ import { createBrowserRouter, RouterProvider } from 'react-router';
 import { createQueryClient } from './api/queryClient';
 import './index.css';
 import { routes } from './routes';
+import { watchSession } from './session';
 
 const queryClient = createQueryClient();
 const router = createBrowserRouter(routes);
+watchSession(queryClient);
 
 createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

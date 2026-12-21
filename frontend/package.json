@@ -24,9 +24,12 @@
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
     "@types/react": "latest",
     "@types/react-dom": "latest",
     "eslint": "latest",
+    "jsdom": "^27.4.0",
     "tailwindcss": "^4.3.5",
     "typescript": "latest",
     "typescript-eslint": "latest",

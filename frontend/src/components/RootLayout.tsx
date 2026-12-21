@@ -1,4 +1,4 @@
-import { Link, Outlet } from 'react-router';
+import { Link, NavLink, Outlet } from 'react-router';
 
 import { useUiStore } from '../store/uiStore';
 
@@ -28,10 +28,16 @@ export function RootLayout() {
           hidden={!sidebarOpen}
           className="w-52 shrink-0 border-r border-slate-200 p-4"
         >
-          <nav aria-label="Main">
-            <Link to="/" className="text-sm hover:underline">
-              Home
-            </Link>
+          <nav aria-label="Main" className="flex flex-col gap-2 text-sm">
+            {['Datasets', 'Chat', 'Settings'].map((label) => (
+              <NavLink
+                key={label}
+                to={`/${label.toLowerCase()}`}
+                className={({ isActive }) => (isActive ? 'font-semibold' : 'hover:underline')}
+              >
+                {label}
+              </NavLink>
+            ))}
           </nav>
         </aside>
         <main className="min-w-0 flex-1 p-6">

@@ -25,3 +25,10 @@ export async function toApiError(response: Response): Promise<ApiError> {
     body?.error?.details,
   );
 }
+
+/** Text that is safe to show to the user. */
+export function errorMessage(error: unknown): string {
+  if (!(error instanceof ApiError)) return 'Cannot reach the API. Is the backend running?';
+  const first = Array.isArray(error.details) ? (error.details[0] as { message?: string }) : null;
+  return first?.message ?? error.message;
+}
