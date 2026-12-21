@@ -135,7 +135,7 @@ openanalyst/
 
 ### Prerequisites
 - Python 3.11+
-- Node.js 20+
+- Node.js 22.12+
 - Docker (recommended, required for the sandbox)
 - An API key from any supported provider, **or** [Ollama](https://ollama.com) for local models
 
