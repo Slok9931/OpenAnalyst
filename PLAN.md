@@ -137,7 +137,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] **Profile view using ECharts:** missing-value bar chart, histograms, category bar charts, correlation heatmap
 - [ ] **Provider settings UI:** add key, choose model, test connection, show status; clear explanation of where the key is stored
 - [ ] Layout: sidebar (datasets/conversations), responsive design, dark mode
-- [ ] Component tests (Vitest + Testing Library)
+- [x] Component tests (Vitest + Testing Library)
 
 ### Done when
 - [ ] A user can sign up, upload a file, see its profile and charts, and save a provider key
