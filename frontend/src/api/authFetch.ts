@@ -26,7 +26,7 @@ async function refreshTokens(staleAccessToken: string): Promise<void> {
   setTokens({ accessToken: body.access_token, refreshToken: body.refresh_token });
 }
 
-function refreshOnce(staleAccessToken: string): Promise<void> {
+export function refreshOnce(staleAccessToken: string): Promise<void> {
   refreshing ??= (async () => {
     // The lock stops two tabs from spending the same refresh token.
     const locks = globalThis.navigator?.locks;

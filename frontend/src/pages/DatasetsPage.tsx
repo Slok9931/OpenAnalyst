@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 
 import { errorMessage } from '../api/errors';
+import { UploadDropzone } from '../components/UploadDropzone';
 import { useDatasets } from '../hooks/useDatasets';
 
 export function DatasetsPage() {
@@ -9,6 +10,7 @@ export function DatasetsPage() {
   return (
     <section className="space-y-3">
       <h1 className="text-2xl font-bold">Datasets</h1>
+      <UploadDropzone />
       {datasets.isPending && <p role="status">Loading…</p>}
       {datasets.isError && <p role="alert">{errorMessage(datasets.error)}</p>}
       {datasets.data?.total === 0 && <p>No datasets yet.</p>}

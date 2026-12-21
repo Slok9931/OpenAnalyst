@@ -132,7 +132,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] State: TanStack Query for server data, Zustand for UI state
 - [x] Typed API client (generate from FastAPI's OpenAPI schema)
 - [x] Pages: Login/Register, Datasets, Dataset Detail, Chat, Settings
-- [ ] Drag-and-drop upload with progress and error states
+- [x] Drag-and-drop upload with progress and error states
 - [ ] Data table with pagination (virtualized for large previews)
 - [ ] **Profile view using ECharts:** missing-value bar chart, histograms, category bar charts, correlation heatmap
 - [ ] **Provider settings UI:** add key, choose model, test connection, show status; clear explanation of where the key is stored

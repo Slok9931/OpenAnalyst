@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useAuthStore } from '../store/authStore';
-import { api, uploadDataset } from './client';
+import { FakeXhr } from '../test/fakeXhr';
+import { api } from './client';
+import { uploadDataset } from './upload';
 
 // The auth store looks for localStorage when it is imported, and Node has none.
 const storage = vi.hoisted(() => {
@@ -97,18 +99,20 @@ describe('api client', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('sends uploads as multipart and can resend them', async () => {
-    const bodies: string[] = [];
-    fetchMock.mockImplementation(async (input) => {
-      if (typeof input === 'string') return newTokens();
-      expect(input.headers.get('Content-Type')).toContain('multipart/form-data');
-      bodies.push(await input.text());
-      return bodies.length === 1 ? unauthorized() : json(201, { id: 'ok' });
-    });
+  it('refreshes and resends an upload rejected with 401', async () => {
+    vi.stubGlobal('XMLHttpRequest', FakeXhr);
+    fetchMock.mockImplementation(async (input) =>
+      typeof input === 'string' ? newTokens() : json(200, {}),
+    );
 
-    await uploadDataset(new File(['a,b\n1,2'], 'data.csv', { type: 'text/csv' }));
+    const result = uploadDataset(new File(['a,b'], 'data.csv'));
+    await vi.waitFor(() => expect(FakeXhr.sent).toHaveLength(1));
+    FakeXhr.sent[0].respond(401, {});
+    await vi.waitFor(() => expect(FakeXhr.sent).toHaveLength(2));
+    FakeXhr.sent[1].respond(201, { id: 'ok' });
 
-    expect(bodies).toHaveLength(2);
-    expect(bodies[1]).toContain('filename="data.csv"');
+    await expect(result).resolves.toEqual({ id: 'ok' });
+    expect(FakeXhr.sent[1].headers.Authorization).toBe('Bearer new');
+    expect((FakeXhr.sent[1].body?.get('file') as File).name).toBe('data.csv');
   });
 });
