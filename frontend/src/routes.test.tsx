@@ -7,6 +7,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from './api/queryClient';
 import { routes } from './routes';
 import { useAuthStore } from './store/authStore';
+import { mockApi } from './test/render';
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -28,11 +29,13 @@ afterEach(() => {
 
 describe('routes', () => {
   it('sends signed-out users to login, then back to the page they asked for', async () => {
-    vi.stubGlobal('fetch', async (request: Request) =>
-      request.url.endsWith('/auth/login')
-        ? json({ access_token: 'a', refresh_token: 'r' })
-        : json({ email: 'a@b.co' }),
-    );
+    mockApi({
+      '/auth/login': { body: { access_token: 'a', refresh_token: 'r' } },
+      '/auth/me': { body: { email: 'a@b.co' } },
+      '/health': { body: { status: 'ok' } },
+      '/datasets': { body: { items: [], total: 0 } },
+      '/providers': { body: { key_storage_mode: 'browser', providers: [] } },
+    });
     renderAt('/settings');
 
     fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'a@b.co' } });
@@ -61,6 +64,7 @@ describe('routes', () => {
     useAuthStore.setState({ tokens: { accessToken: 'a', refreshToken: 'r' } });
     renderAt('/');
 
-    expect(await screen.findByRole('link', { name: 'sales' })).toBeTruthy();
+    // Listed both on the page and in the sidebar.
+    expect(await screen.findAllByRole('link', { name: 'sales' })).toHaveLength(2);
   });
 });

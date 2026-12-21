@@ -28,6 +28,7 @@ from app.llm.key_store import (
     delete_provider_config,
     list_provider_configs,
 )
+from app.llm.providers import list_providers
 from app.llm.resolver import resolve_llm_target
 from app.llm.types import CompletionRequest, Message
 from app.llm.usage import estimate_cost
@@ -36,6 +37,8 @@ from app.schemas.provider import (
     ProviderConfigCreate,
     ProviderConfigListResponse,
     ProviderConfigResponse,
+    ProviderInfo,
+    ProviderRegistryResponse,
     ProviderSelection,
     ProviderTestError,
     ProviderTestResponse,
@@ -88,6 +91,18 @@ def get_optional_encryptor(settings: AppSettings) -> EnvelopeEncryptor | None:
 OptionalEncryptor = Annotated[EnvelopeEncryptor | None, Depends(get_optional_encryptor)]
 LLM = Annotated[LLMClient, Depends(get_llm_client)]
 Catalog = Annotated[ModelCatalog, Depends(get_model_catalog)]
+
+
+@router.get("", response_model=ProviderRegistryResponse)
+def list_supported_providers(
+    user: AuthenticatedUser, settings: AppSettings
+) -> ProviderRegistryResponse:
+    return ProviderRegistryResponse(
+        key_storage_mode=settings.key_storage_mode,
+        providers=[
+            ProviderInfo.model_validate(spec, from_attributes=True) for spec in list_providers()
+        ],
+    )
 
 
 @router.get("/configs", response_model=ProviderConfigListResponse)

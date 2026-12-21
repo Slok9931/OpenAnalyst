@@ -1,20 +1,15 @@
-import { ChartColumn, Database, MessageSquare, PanelLeft, Settings } from 'lucide-react';
-import { Link, NavLink, Outlet } from 'react-router';
+import { ChartColumn, PanelLeft } from 'lucide-react';
+import { Link, Outlet } from 'react-router';
 
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 
+import { type Theme, useThemeStore } from '../store/themeStore';
 import { useUiStore } from '../store/uiStore';
-
-const NAV = [
-  { to: '/datasets', label: 'Datasets', icon: Database },
-  { to: '/chat', label: 'Chat', icon: MessageSquare },
-  { to: '/settings', label: 'Settings', icon: Settings },
-];
+import { Sidebar } from './Sidebar';
 
 export function RootLayout() {
-  const sidebarOpen = useUiStore((state) => state.sidebarOpen);
-  const toggleSidebar = useUiStore((state) => state.toggleSidebar);
+  const { sidebarOpen, toggleSidebar } = useUiStore();
+  const { theme, setTheme } = useThemeStore();
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -33,27 +28,19 @@ export function RootLayout() {
           <ChartColumn className="size-5" />
           OpenAnalyst
         </Link>
+        <select
+          aria-label="Theme"
+          className="border-input bg-background ml-auto h-8 rounded-md border px-2 text-sm"
+          value={theme}
+          onChange={(event) => setTheme(event.target.value as Theme)}
+        >
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+          <option value="system">System</option>
+        </select>
       </header>
       <div className="flex flex-1">
-        <aside id="sidebar" hidden={!sidebarOpen} className="bg-muted/40 w-48 shrink-0 border-r p-3">
-          <nav aria-label="Main" className="flex flex-col gap-1">
-            {NAV.map(({ to, label, icon: Icon }) => (
-              <NavLink key={to} to={to}>
-                {({ isActive }) => (
-                  <span
-                    className={cn(
-                      'hover:bg-accent flex items-center gap-2 rounded-md px-3 py-2 text-sm',
-                      isActive && 'bg-accent font-medium',
-                    )}
-                  >
-                    <Icon className="size-4" />
-                    {label}
-                  </span>
-                )}
-              </NavLink>
-            ))}
-          </nav>
-        </aside>
+        <Sidebar />
         <main className="min-w-0 flex-1 p-4 sm:p-8">
           <Outlet />
         </main>

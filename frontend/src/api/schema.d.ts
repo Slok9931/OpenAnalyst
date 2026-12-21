@@ -211,6 +211,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Supported Providers */
+        get: operations["list_supported_providers_api_v1_providers_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/providers/configs": {
         parameters: {
             query?: never;
@@ -842,6 +859,33 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** ProviderInfo */
+        ProviderInfo: {
+            /** Id */
+            id: string;
+            /** Display Name */
+            display_name: string;
+            /** Requires Api Key */
+            requires_api_key: boolean;
+            /** Supports Api Base */
+            supports_api_base: boolean;
+            /** Requires Api Base */
+            requires_api_base: boolean;
+            /** Default Api Base */
+            default_api_base: string | null;
+            /** Runs Locally */
+            runs_locally: boolean;
+        };
+        /** ProviderRegistryResponse */
+        ProviderRegistryResponse: {
+            /**
+             * Key Storage Mode
+             * @enum {string}
+             */
+            key_storage_mode: "browser" | "server";
+            /** Providers */
+            providers: components["schemas"]["ProviderInfo"][];
         };
         /** ProviderSelection */
         ProviderSelection: {
@@ -1493,6 +1537,26 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+        };
+    };
+    list_supported_providers_api_v1_providers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderRegistryResponse"];
                 };
             };
         };
