@@ -1,4 +1,5 @@
 from datetime import datetime
+from typing import Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, SecretStr, model_validator
@@ -7,6 +8,21 @@ from app.llm.diagnostics import DiagnosisCode
 from app.llm.types import Usage
 from app.llm.usage import CostEstimate
 from app.models import ProviderConfig
+
+
+class ProviderInfo(BaseModel):
+    id: str
+    display_name: str
+    requires_api_key: bool
+    supports_api_base: bool
+    requires_api_base: bool
+    default_api_base: str | None
+    runs_locally: bool
+
+
+class ProviderRegistryResponse(BaseModel):
+    key_storage_mode: Literal["browser", "server"]
+    providers: list[ProviderInfo]
 
 
 class ProviderSelection(BaseModel):

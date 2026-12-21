@@ -135,7 +135,7 @@ openanalyst/
 
 ### Prerequisites
 - Python 3.11+
-- Node.js 20+
+- Node.js 22.12+
 - Docker (recommended, required for the sandbox)
 - An API key from any supported provider, **or** [Ollama](https://ollama.com) for local models
 
@@ -167,6 +167,8 @@ cp .env.example .env               # set VITE_API_URL=http://localhost:8000
 npm run dev
 ```
 App: http://localhost:5173
+
+API types in `src/api/schema.d.ts` are generated from the backend. After changing a route or schema, run `npm run api:generate` in `frontend/` with the backend virtual environment activated, and commit the result.
 
 ### 4. Or run everything with Docker
 ```bash

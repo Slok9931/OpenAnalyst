@@ -3,7 +3,43 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "scripts": {"dev": "vite", "build": "tsc -b && vite build", "lint": "tsc --noEmit && eslint .", "test": "vitest"},
-  "dependencies": {"@vitejs/plugin-react": "latest", "vite": "latest", "react": "latest", "react-dom": "latest"},
-  "devDependencies": {"typescript": "latest", "eslint": "latest", "typescript-eslint": "latest", "vitest": "latest", "@types/react": "latest", "@types/react-dom": "latest"}
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "tsc --noEmit && eslint .",
+    "test": "vitest",
+    "api:schema": "cd ../backend && python -m scripts.export_openapi ../frontend/openapi.json",
+    "api:types": "npx --yes -p typescript@5.9.3 -p openapi-typescript@7.13.0 openapi-typescript openapi.json -o src/api/schema.d.ts",
+    "api:generate": "npm run api:schema && npm run api:types"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.108.9",
+    "@tanstack/react-virtual": "^3.15.4",
+    "@vitejs/plugin-react": "latest",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "echarts": "^6.1.0",
+    "lucide-react": "^1.94.0",
+    "openapi-fetch": "^0.17.0",
+    "radix-ui": "^1.9.1",
+    "react": "latest",
+    "react-dom": "latest",
+    "react-router": "^7.18.8",
+    "tailwind-merge": "^3.7.3",
+    "vite": "latest",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "latest",
+    "@types/react-dom": "latest",
+    "eslint": "latest",
+    "jsdom": "^27.4.0",
+    "tailwindcss": "^4.3.5",
+    "typescript": "latest",
+    "typescript-eslint": "latest",
+    "vitest": "latest"
+  }
 }

@@ -128,19 +128,19 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 **Goal:** a usable shell with auth, upload, and data exploration. (Can overlap with Phase 3.)
 
 ### Tasks
-- [ ] Project setup: React + TypeScript + Vite, Tailwind, React Router
-- [ ] State: TanStack Query for server data, Zustand for UI state
-- [ ] Typed API client (generate from FastAPI's OpenAPI schema)
-- [ ] Pages: Login/Register, Datasets, Dataset Detail, Chat, Settings
-- [ ] Drag-and-drop upload with progress and error states
-- [ ] Data table with pagination (virtualized for large previews)
-- [ ] **Profile view using ECharts:** missing-value bar chart, histograms, category bar charts, correlation heatmap
-- [ ] **Provider settings UI:** add key, choose model, test connection, show status; clear explanation of where the key is stored
-- [ ] Layout: sidebar (datasets/conversations), responsive design, dark mode
-- [ ] Component tests (Vitest + Testing Library)
+- [x] Project setup: React + TypeScript + Vite, Tailwind, React Router
+- [x] State: TanStack Query for server data, Zustand for UI state
+- [x] Typed API client (generate from FastAPI's OpenAPI schema)
+- [x] Pages: Login/Register, Datasets, Dataset Detail, Chat, Settings
+- [x] Drag-and-drop upload with progress and error states
+- [x] Data table with pagination (virtualized for large previews)
+- [x] **Profile view using ECharts:** missing-value bar chart, histograms, category bar charts, correlation heatmap
+- [x] **Provider settings UI:** add key, choose model, test connection, show status; clear explanation of where the key is stored
+- [x] Layout: sidebar (datasets/conversations), responsive design, dark mode
+- [x] Component tests (Vitest + Testing Library)
 
 ### Done when
-- [ ] A user can sign up, upload a file, see its profile and charts, and save a provider key
+- [x] A user can sign up, upload a file, see its profile and charts, and save a provider key
 
 ---
 
