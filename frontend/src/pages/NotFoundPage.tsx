@@ -1,12 +1,15 @@
 import { Link } from 'react-router';
 
+import { Button } from '@/components/ui/button';
+
+import { Page } from '../components/Page';
+
 export function NotFoundPage() {
   return (
-    <section className="space-y-3">
-      <h1 className="text-2xl font-bold">Page not found</h1>
-      <Link to="/" className="underline">
-        Back to home
-      </Link>
-    </section>
+    <Page title="Page not found">
+      <Button asChild>
+        <Link to="/">Back to home</Link>
+      </Button>
+    </Page>
   );
 }

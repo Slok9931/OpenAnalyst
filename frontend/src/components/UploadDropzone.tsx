@@ -1,5 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { CloudUpload } from 'lucide-react';
 import { useEffect, useState } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+import { cn } from '@/lib/utils';
 
 import { ACCEPTED, type Upload, useUploadStore } from '../store/uploadStore';
 
@@ -31,7 +36,10 @@ export function UploadDropzone() {
   return (
     <div className="space-y-2">
       <label
-        className={`block cursor-pointer rounded border-2 border-dashed p-6 text-center focus-within:border-slate-900 ${dragging ? 'border-slate-900 bg-slate-100' : 'border-slate-300'}`}
+        className={cn(
+          'focus-within:ring-ring/50 hover:bg-accent/50 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed p-8 text-center focus-within:ring-[3px]',
+          dragging && 'border-primary bg-accent',
+        )}
         onDragOver={(event) => {
           event.preventDefault();
           setDragging(true);
@@ -45,8 +53,9 @@ export function UploadDropzone() {
           add(event.dataTransfer.files);
         }}
       >
-        Drop files here or click to choose
-        <span className="block text-sm text-slate-600">{ACCEPTED.join(', ')}</span>
+        <CloudUpload className="text-muted-foreground size-8" />
+        <span className="font-medium">Drop files here or click to choose</span>
+        <span className="text-muted-foreground text-sm">{ACCEPTED.join(', ')}</span>
         <input
           type="file"
           multiple
@@ -61,23 +70,28 @@ export function UploadDropzone() {
       </label>
       <ul className="space-y-2" aria-live="polite">
         {uploads.map((upload) => (
-          <li key={upload.id} className="rounded border border-slate-200 p-2 text-sm">
-            <span className="font-medium">{upload.name}</span>{' '}
-            <span className={upload.status === 'error' ? 'text-red-700' : 'text-slate-600'}>
-              {statusText(upload)}
-            </span>
+          <li key={upload.id} className="bg-card space-y-2 rounded-lg border p-3 text-sm">
+            <div className="flex items-center gap-2">
+              <span className="min-w-0 flex-1 truncate font-medium">{upload.name}</span>
+              <span
+                className={
+                  upload.status === 'error' ? 'text-destructive' : 'text-muted-foreground'
+                }
+              >
+                {statusText(upload)}
+              </span>
+              {upload.status !== 'uploading' && (
+                <Button variant="ghost" size="sm" onClick={() => dismiss(upload.id)}>
+                  {upload.status === 'queued' ? 'Cancel' : 'Dismiss'}
+                </Button>
+              )}
+            </div>
             {upload.status === 'uploading' && (
-              <progress
-                className="block w-full"
+              <Progress
                 aria-label={`Upload progress for ${upload.name}`}
-                max={100}
-                value={upload.progress < 100 ? upload.progress : undefined}
+                className={cn(upload.progress === 100 && 'animate-pulse')}
+                value={upload.progress}
               />
-            )}
-            {upload.status !== 'uploading' && (
-              <button type="button" className="ml-2 underline" onClick={() => dismiss(upload.id)}>
-                {upload.status === 'queued' ? 'Cancel' : 'Dismiss'}
-              </button>
             )}
           </li>
         ))}

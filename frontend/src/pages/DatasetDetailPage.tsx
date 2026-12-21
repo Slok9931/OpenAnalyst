@@ -1,23 +1,45 @@
-import { useParams } from 'react-router';
+import { ArrowLeft } from 'lucide-react';
+import { Link, useParams } from 'react-router';
+
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
 
 import { errorMessage } from '../api/errors';
+import { ErrorAlert, Page } from '../components/Page';
 import { useDataset } from '../hooks/useDatasets';
 
 export function DatasetDetailPage() {
   const { datasetId = '' } = useParams();
   const dataset = useDataset(datasetId);
 
-  if (dataset.isPending) return <p role="status">Loading…</p>;
-  if (dataset.isError) return <p role="alert">{errorMessage(dataset.error)}</p>;
+  if (dataset.isPending) return <Skeleton role="status" aria-label="Loading" className="h-32" />;
+  if (dataset.isError) return <ErrorAlert message={errorMessage(dataset.error)} />;
+
+  const stats = [
+    { label: 'Rows', value: dataset.data.row_count.toLocaleString() },
+    { label: 'Columns', value: dataset.data.column_count.toLocaleString() },
+  ];
 
   return (
-    <section className="space-y-3">
-      <h1 className="text-2xl font-bold">{dataset.data.name}</h1>
-      <p>
-        {dataset.data.original_filename} · {dataset.data.row_count.toLocaleString()} rows ·{' '}
-        {dataset.data.column_count} columns
+    <Page title={dataset.data.name} description={dataset.data.original_filename}>
+      <Button variant="outline" size="sm" asChild>
+        <Link to="/datasets">
+          <ArrowLeft />
+          All datasets
+        </Link>
+      </Button>
+      <dl className="grid grid-cols-2 gap-4">
+        {stats.map(({ label, value }) => (
+          <Card key={label} className="gap-1 px-6">
+            <dt className="text-muted-foreground text-sm">{label}</dt>
+            <dd className="text-3xl font-semibold">{value}</dd>
+          </Card>
+        ))}
+      </dl>
+      <p className="text-muted-foreground text-sm">
+        Data preview and profile charts are coming soon.
       </p>
-      <p className="text-sm text-slate-600">Data preview and profile charts are coming soon.</p>
-    </section>
+    </Page>
   );
 }

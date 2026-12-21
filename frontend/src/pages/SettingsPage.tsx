@@ -1,6 +1,19 @@
 import { useQuery } from '@tanstack/react-query';
+import { LogOut } from 'lucide-react';
+
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 
 import { api } from '../api/client';
+import { Page } from '../components/Page';
 import { useHealth } from '../hooks/useHealth';
 import { useAuthStore } from '../store/authStore';
 
@@ -22,22 +35,32 @@ export function SettingsPage() {
   }
 
   return (
-    <section className="space-y-3">
-      <h1 className="text-2xl font-bold">Settings</h1>
-      <p>Signed in as {me.data?.email ?? '…'}</p>
-      <p role="status" className="text-sm text-slate-600">
-        {health.isPending && 'Checking the API…'}
-        {health.isError && 'Cannot reach the API.'}
-        {health.isSuccess && `API status: ${health.data.status}`}
-      </p>
-      <p className="text-sm text-slate-600">Provider settings are coming soon.</p>
-      <button
-        type="button"
-        onClick={signOut}
-        className="rounded border border-slate-300 px-3 py-1 hover:bg-slate-100"
-      >
-        Sign out
-      </button>
-    </section>
+    <Page title="Settings">
+      <Card>
+        <CardHeader>
+          <CardTitle>Account</CardTitle>
+          <CardDescription>Signed in as {me.data?.email ?? '…'}</CardDescription>
+        </CardHeader>
+        <CardFooter>
+          <Button variant="outline" onClick={signOut}>
+            <LogOut />
+            Sign out
+          </Button>
+        </CardFooter>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Providers</CardTitle>
+          <CardDescription>Provider settings are coming soon.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Badge role="status" variant={health.isError ? 'destructive' : 'secondary'}>
+            {health.isPending && 'Checking the API…'}
+            {health.isError && 'Cannot reach the API.'}
+            {health.isSuccess && `API status: ${health.data.status}`}
+          </Badge>
+        </CardContent>
+      </Card>
+    </Page>
   );
 }

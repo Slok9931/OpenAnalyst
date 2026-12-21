@@ -2,8 +2,14 @@ import { useMutation } from '@tanstack/react-query';
 import type { FormEvent } from 'react';
 import { Link, useLocation } from 'react-router';
 
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+
 import { api } from '../api/client';
 import { errorMessage } from '../api/errors';
+import { ErrorAlert } from '../components/Page';
 import { useAuthStore } from '../store/authStore';
 
 function AuthForm({ mode }: { mode: 'login' | 'register' }) {
@@ -30,44 +36,46 @@ function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   }
 
   const title = isLogin ? 'Sign in' : 'Create account';
-  const input = 'mt-1 w-full rounded border border-slate-300 px-3 py-2';
 
   return (
-    <main className="mx-auto max-w-sm space-y-4 p-6">
-      <h1 className="text-2xl font-bold">{title}</h1>
-      <form className="space-y-3" onSubmit={onSubmit}>
-        <label className="block text-sm">
-          Email
-          <input className={input} name="email" type="email" autoComplete="email" required />
-        </label>
-        <label className="block text-sm">
-          Password
-          <input
-            className={input}
-            name="password"
-            type="password"
-            autoComplete={isLogin ? 'current-password' : 'new-password'}
-            minLength={8}
-            maxLength={72}
-            required
-          />
-        </label>
-        {submit.isError && (
-          <p role="alert" className="text-sm text-red-700">
-            {errorMessage(submit.error)}
-          </p>
-        )}
-        <button
-          type="submit"
-          disabled={submit.isPending}
-          className="w-full rounded bg-slate-900 px-3 py-2 text-white disabled:opacity-50"
-        >
-          {title}
-        </button>
-      </form>
-      <Link to={isLogin ? '/register' : '/login'} state={state} className="text-sm underline">
-        {isLogin ? 'Create an account' : 'I already have an account'}
-      </Link>
+    <main className="bg-muted/40 flex min-h-screen items-center justify-center p-4">
+      <Card className="w-full max-w-sm">
+        <CardHeader>
+          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+          <CardDescription>OpenAnalyst, your AI data analyst.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form className="space-y-4" onSubmit={onSubmit}>
+            <div className="space-y-2">
+              <Label htmlFor="email">Email</Label>
+              <Input id="email" name="email" type="email" autoComplete="email" required />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="password">Password</Label>
+              <Input
+                id="password"
+                name="password"
+                type="password"
+                autoComplete={isLogin ? 'current-password' : 'new-password'}
+                minLength={8}
+                maxLength={72}
+                required
+              />
+            </div>
+            {submit.isError && <ErrorAlert message={errorMessage(submit.error)} />}
+            <Button type="submit" className="w-full" disabled={submit.isPending}>
+              {title}
+            </Button>
+          </form>
+        </CardContent>
+        <CardFooter className="justify-center">
+          <Button variant="link" asChild>
+            <Link to={isLogin ? '/register' : '/login'} state={state}>
+              {isLogin ? 'Create an account' : 'I already have an account'}
+            </Link>
+          </Button>
+        </CardFooter>
+      </Card>
     </main>
   );
 }
