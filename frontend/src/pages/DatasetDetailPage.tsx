@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { errorMessage } from '../api/errors';
+import { DataTable } from '../components/DataTable';
 import { ErrorAlert, Page } from '../components/Page';
 import { useDataset } from '../hooks/useDatasets';
 
@@ -37,9 +38,8 @@ export function DatasetDetailPage() {
           </Card>
         ))}
       </dl>
-      <p className="text-muted-foreground text-sm">
-        Data preview and profile charts are coming soon.
-      </p>
+      <DataTable key={datasetId} datasetId={datasetId} />
+      <p className="text-muted-foreground text-sm">Profile charts are coming soon.</p>
     </Page>
   );
 }

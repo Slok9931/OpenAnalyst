@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { api } from '../api/client';
 
@@ -17,5 +17,17 @@ export function useDataset(datasetId: string) {
       const params = { path: { dataset_id: datasetId } };
       return (await api.GET('/api/v1/datasets/{dataset_id}', { params, signal })).data!;
     },
+  });
+}
+
+export function useDatasetPreview(datasetId: string, limit: number, offset: number) {
+  return useQuery({
+    queryKey: ['datasets', datasetId, 'preview', limit, offset],
+    queryFn: async ({ signal }) => {
+      const params = { path: { dataset_id: datasetId }, query: { limit, offset } };
+      return (await api.GET('/api/v1/datasets/{dataset_id}/preview', { params, signal })).data!;
+    },
+    // Keep the current page on screen while the next one loads.
+    placeholderData: keepPreviousData,
   });
 }
