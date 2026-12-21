@@ -134,7 +134,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Pages: Login/Register, Datasets, Dataset Detail, Chat, Settings
 - [x] Drag-and-drop upload with progress and error states
 - [x] Data table with pagination (virtualized for large previews)
-- [ ] **Profile view using ECharts:** missing-value bar chart, histograms, category bar charts, correlation heatmap
+- [x] **Profile view using ECharts:** missing-value bar chart, histograms, category bar charts, correlation heatmap
 - [ ] **Provider settings UI:** add key, choose model, test connection, show status; clear explanation of where the key is stored
 - [ ] Layout: sidebar (datasets/conversations), responsive design, dark mode
 - [ ] Component tests (Vitest + Testing Library)

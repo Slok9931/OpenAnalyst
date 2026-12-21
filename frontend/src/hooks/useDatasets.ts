@@ -31,3 +31,23 @@ export function useDatasetPreview(datasetId: string, limit: number, offset: numb
     placeholderData: keepPreviousData,
   });
 }
+
+export function useDatasetProfile(datasetId: string) {
+  return useQuery({
+    queryKey: ['datasets', datasetId, 'profile'],
+    queryFn: async ({ signal }) => {
+      const params = { path: { dataset_id: datasetId } };
+      return (await api.GET('/api/v1/datasets/{dataset_id}/profile', { params, signal })).data!;
+    },
+  });
+}
+
+export function useDatasetCharts(datasetId: string) {
+  return useQuery({
+    queryKey: ['datasets', datasetId, 'charts'],
+    queryFn: async ({ signal }) => {
+      const params = { path: { dataset_id: datasetId } };
+      return (await api.GET('/api/v1/datasets/{dataset_id}/charts', { params, signal })).data!;
+    },
+  });
+}

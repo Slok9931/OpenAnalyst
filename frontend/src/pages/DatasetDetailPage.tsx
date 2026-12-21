@@ -1,14 +1,19 @@
 import { ArrowLeft } from 'lucide-react';
+import { lazy, Suspense } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 import { errorMessage } from '../api/errors';
 import { DataTable } from '../components/DataTable';
 import { ErrorAlert, Page } from '../components/Page';
 import { useDataset } from '../hooks/useDatasets';
+
+// Loaded on demand, because ECharts is large.
+const ProfileView = lazy(() => import('../components/ProfileView'));
 
 export function DatasetDetailPage() {
   const { datasetId = '' } = useParams();
@@ -38,8 +43,20 @@ export function DatasetDetailPage() {
           </Card>
         ))}
       </dl>
-      <DataTable key={datasetId} datasetId={datasetId} />
-      <p className="text-muted-foreground text-sm">Profile charts are coming soon.</p>
+      <Tabs defaultValue="data" key={datasetId}>
+        <TabsList>
+          <TabsTrigger value="data">Data</TabsTrigger>
+          <TabsTrigger value="profile">Profile</TabsTrigger>
+        </TabsList>
+        <TabsContent value="data">
+          <DataTable datasetId={datasetId} />
+        </TabsContent>
+        <TabsContent value="profile">
+          <Suspense fallback={<Skeleton className="h-64" />}>
+            <ProfileView datasetId={datasetId} />
+          </Suspense>
+        </TabsContent>
+      </Tabs>
     </Page>
   );
 }

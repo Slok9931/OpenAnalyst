@@ -20,6 +20,7 @@ from sqlalchemy.orm import Session
 from app.api.v1.auth import get_current_user
 from app.core.config import get_settings
 from app.core.database import get_db
+from app.data.chart_data import build_chart_data
 from app.data.csv_loader import CsvLoadError, detect_encoding
 from app.data.dataset_checks import build_profile_with_checks
 from app.data.duckdb_store import DatasetConversionError, convert_to_parquet
@@ -36,6 +37,7 @@ from app.schemas.dataset import (
     DatasetSummaryItem,
     DatasetUploadResponse,
 )
+from app.schemas.dataset_charts import DatasetChartsResponse
 from app.schemas.dataset_checks import DatasetChecks
 from app.schemas.profile import DatasetProfile, SemanticType
 
@@ -378,6 +380,27 @@ def preview_dataset(
         )
     finally:
         connection.close()
+
+
+@router.get("/{dataset_id}/charts", response_model=DatasetChartsResponse)
+def get_dataset_charts(
+    dataset_id: UUID,
+    db: DatabaseSession,
+    user: AuthenticatedUser,
+) -> DatasetChartsResponse:
+    dataset = _get_owned_dataset(db, dataset_id, user)
+    parquet_path = Path(dataset.storage_path)
+    if not parquet_path.exists():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Dataset file not found")
+    ids = {
+        column["name"]
+        for column in (dataset.profile or {}).get("columns", [])
+        if column.get("semantic_type") == "id"
+    }
+    histograms, correlation, omitted = build_chart_data(parquet_path, ids)
+    return DatasetChartsResponse(
+        histograms=histograms, correlation=correlation, omitted_columns=omitted
+    )
 
 
 @router.get("/{dataset_id}/profile", response_model=DatasetProfileResponse)

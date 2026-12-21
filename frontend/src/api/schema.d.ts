@@ -142,6 +142,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/datasets/{dataset_id}/charts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Dataset Charts */
+        get: operations["get_dataset_charts_api_v1_datasets__dataset_id__charts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/datasets/{dataset_id}/profile": {
         parameters: {
             query?: never;
@@ -373,6 +390,13 @@ export interface components {
             /** Value */
             value: string | number | boolean | null;
         };
+        /** Correlation */
+        Correlation: {
+            /** Columns */
+            columns: string[];
+            /** Matrix */
+            matrix: (number | null)[][];
+        };
         /** CostEstimate */
         CostEstimate: {
             /** Amount Usd */
@@ -413,6 +437,14 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** DatasetChartsResponse */
+        DatasetChartsResponse: {
+            /** Histograms */
+            histograms: components["schemas"]["Histogram"][];
+            correlation: components["schemas"]["Correlation"] | null;
+            /** Omitted Columns */
+            omitted_columns: number;
         };
         /** DatasetChecks */
         DatasetChecks: {
@@ -664,6 +696,22 @@ export interface components {
              * @description Distinct values as a share of non-null values
              */
             distinct_pct: number;
+        };
+        /** Histogram */
+        Histogram: {
+            /** Name */
+            name: string;
+            /** Bins */
+            bins: components["schemas"]["HistogramBin"][];
+        };
+        /** HistogramBin */
+        HistogramBin: {
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
+            /** Count */
+            count: number;
         };
         /** MixedTypeColumn */
         MixedTypeColumn: {
@@ -1286,6 +1334,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DatasetPreviewResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_dataset_charts_api_v1_datasets__dataset_id__charts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetChartsResponse"];
                 };
             };
             /** @description Validation Error */
