@@ -119,3 +119,12 @@ def run_query(
                 raise QueryMemoryError("The query needs too much memory") from error
             raise QueryExecutionError(str(error)) from error
     return QueryResult(columns=columns, rows=[[json_value(v) for v in row] for row in rows])
+
+
+def read_column_types(parquet_path: Path) -> dict[str, str]:
+    """Each column of the file with its DuckDB type, as `validate_sql` needs it."""
+    with duckdb.connect() as connection:
+        rows = connection.execute(
+            "DESCRIBE SELECT * FROM read_parquet(?)", [str(parquet_path.resolve())]
+        ).fetchall()
+    return {str(row[0]): str(row[1]) for row in rows}

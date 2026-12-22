@@ -154,7 +154,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Execute against DuckDB in read-only mode with a timeout
 - [x] **Result → visualization:** deterministic rules choose a chart type from the result shape (1 category + 1 number → bar; date + number → line; 2 numbers → scatter; 1 number → KPI card) and build an **ECharts option JSON** on the backend
 - [x] Explanation step: the LLM receives the question + SQL + *the actual result rows* and writes a short plain-English answer (it must only reference numbers present in the result)
-- [ ] Streaming responses (SSE): stages "Planning → Writing SQL → Running → Explaining"
+- [x] Streaming responses (SSE): stages "Planning → Writing SQL → Running → Explaining"
 - [ ] Conversation memory: pass the last N turns + previous SQL for follow-ups
 - [ ] Chat UI: message list, code panel (SQL with copy/edit/re-run), result table, ECharts chart, token/cost badge, error states
 - [ ] "Chart editing by chat" (change chart type, top N, colors) via a small chart-spec modifier

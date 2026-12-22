@@ -1,0 +1,143 @@
+import json
+from collections.abc import Iterator
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.core.config import Settings, get_settings
+from app.llm import CompletionRequest, CompletionResponse, LLMAuthenticationError, Usage
+from app.llm.factory import get_llm_client
+from app.main import app
+
+CSV = b"region,amount\nnorth,10\nsouth,30\nnorth,5\n"
+SQL = 'SELECT "region", SUM("amount") AS total FROM dataset GROUP BY "region" ORDER BY total DESC'
+PROVIDER = {"provider": "groq", "model": "test-model", "api_key": "gsk_askTestKey1234567890abcdef"}
+
+
+class FakeClient:
+    def __init__(self) -> None:
+        self.replies: list[str | Exception] = []
+        self.requests: list[CompletionRequest] = []
+
+    async def complete(self, request: CompletionRequest) -> CompletionResponse:
+        self.requests.append(request)
+        reply = self.replies.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        usage = Usage(prompt_tokens=10, completion_tokens=5, total_tokens=15)
+        return CompletionResponse(content=reply, model="m", finish_reason="stop", usage=usage)
+
+
+@pytest.fixture
+def fake(client: TestClient) -> Iterator[FakeClient]:
+    instance = FakeClient()
+    settings = Settings(_env_file=None, key_storage_mode="browser")
+    app.dependency_overrides[get_llm_client] = lambda: instance
+    app.dependency_overrides[get_settings] = lambda: settings
+    yield instance
+    app.dependency_overrides.pop(get_llm_client, None)
+    app.dependency_overrides.pop(get_settings, None)
+
+
+def sign_up(client: TestClient, email: str) -> dict[str, str]:
+    response = client.post(
+        "/api/v1/auth/register", json={"email": email, "password": "a-strong-password"}
+    )
+    return {"Authorization": f"Bearer {response.json()['access_token']}"}
+
+
+def upload(client: TestClient, headers: dict[str, str]) -> str:
+    response = client.post(
+        "/api/v1/datasets", headers=headers, files={"file": ("s.csv", CSV, "text/csv")}
+    )
+    assert response.status_code == 201, response.text
+    return str(response.json()["id"])
+
+
+def ask(
+    client: TestClient, headers: dict[str, str], dataset_id: str
+) -> list[tuple[str, dict[str, Any]]]:
+    response = client.post(
+        f"/api/v1/datasets/{dataset_id}/ask",
+        headers=headers,
+        json={"question": "Total by region?", "provider": PROVIDER},
+    )
+    assert response.status_code == 200, response.text
+    assert response.headers["content-type"].startswith("text/event-stream")
+    events = []
+    for block in response.text.strip().split("\n\n"):
+        name, data = block.split("\n", 1)
+        events.append((name.removeprefix("event: "), json.loads(data.removeprefix("data: "))))
+    return events
+
+
+def test_streams_every_step_and_records_usage(client: TestClient, fake: FakeClient) -> None:
+    headers = sign_up(client, "a@example.com")
+    dataset_id = upload(client, headers)
+    fake.replies = [f"```sql\n{SQL}\n```", "North has 15 and south has 30."]
+
+    events = ask(client, headers, dataset_id)
+
+    assert [data.get("stage", name) for name, data in events] == [
+        "planning",
+        "writing_sql",
+        "sql",
+        "running",
+        "result",
+        "chart",
+        "explaining",
+        "answer",
+        "done",
+    ]
+    by_name = dict(events)
+    assert by_name["result"]["rows"] == [["south", 30], ["north", 15]]
+    assert by_name["chart"]["kind"] == "bar"
+    assert by_name["answer"]["from_model"] is True
+    assert by_name["done"]["total_tokens"] == 30
+    assert client.get("/api/v1/usage/summary", headers=headers).json()["totals"]["calls"] == 2
+
+
+@pytest.mark.parametrize(
+    ("reply", "code"),
+    [
+        ("```sql\nSELECT * FROM read_csv('/etc/passwd')\n```", "invalid_sql"),
+        ("I am not sure.", "no_sql"),
+        (RuntimeError("secret detail"), "internal_error"),
+    ],
+)
+def test_ends_with_a_safe_error(
+    client: TestClient, fake: FakeClient, reply: str | Exception, code: str
+) -> None:
+    headers = sign_up(client, "a@example.com")
+    dataset_id = upload(client, headers)
+    fake.replies = [reply]
+
+    name, data = ask(client, headers, dataset_id)[-1]
+
+    assert (name, data["code"]) == ("error", code)
+    assert "secret detail" not in data["message"]
+
+
+def test_reports_a_provider_failure(client: TestClient, fake: FakeClient) -> None:
+    headers = sign_up(client, "a@example.com")
+    dataset_id = upload(client, headers)
+    fake.replies = [LLMAuthenticationError()]
+
+    events = ask(client, headers, dataset_id)
+
+    assert events[-1][0] == "error"
+    assert PROVIDER["api_key"] not in json.dumps(events)
+
+
+def test_other_users_cannot_ask(client: TestClient, fake: FakeClient) -> None:
+    dataset_id = upload(client, sign_up(client, "a@example.com"))
+
+    response = client.post(
+        f"/api/v1/datasets/{dataset_id}/ask",
+        headers=sign_up(client, "b@example.com"),
+        json={"question": "Total?", "provider": PROVIDER},
+    )
+
+    assert response.status_code == 404
+    assert not fake.requests
