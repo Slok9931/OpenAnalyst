@@ -37,7 +37,7 @@ export function UploadDropzone() {
     <div className="space-y-2">
       <label
         className={cn(
-          'focus-within:ring-ring/50 hover:bg-accent/50 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed p-8 text-center focus-within:ring-[3px]',
+          'focus-within:ring-ring/50 hover:bg-accent/50 flex cursor-pointer flex-col items-center gap-2 bg-card rounded-lg border border-dashed p-8 text-center focus-within:ring-[3px]',
           dragging && 'border-primary bg-accent',
         )}
         onDragOver={(event) => {
@@ -53,7 +53,7 @@ export function UploadDropzone() {
           add(event.dataTransfer.files);
         }}
       >
-        <CloudUpload className="text-muted-foreground size-8" />
+        <CloudUpload className="text-primary size-8" />
         <span className="font-medium">Drop files here or click to choose</span>
         <span className="text-muted-foreground text-sm">{ACCEPTED.join(', ')}</span>
         <input

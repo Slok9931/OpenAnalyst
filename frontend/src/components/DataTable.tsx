@@ -62,7 +62,7 @@ export function DataTable({ datasetId }: { datasetId: string }) {
         aria-label="Data preview"
         aria-busy={preview.isFetching}
         tabIndex={0}
-        className="max-h-[60vh] overflow-auto rounded-lg border"
+        className="max-h-[60vh] bg-card overflow-auto rounded-lg border"
       >
         <table className="w-full table-fixed text-sm" aria-rowcount={total + 1}>
           <colgroup>

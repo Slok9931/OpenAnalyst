@@ -1,4 +1,4 @@
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ChartColumn, Columns3, Rows3, Table2 } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { Link, useParams } from 'react-router';
 
@@ -23,8 +23,8 @@ export function DatasetDetailPage() {
   if (dataset.isError) return <ErrorAlert message={errorMessage(dataset.error)} />;
 
   const stats = [
-    { label: 'Rows', value: dataset.data.row_count.toLocaleString() },
-    { label: 'Columns', value: dataset.data.column_count.toLocaleString() },
+    { label: 'Rows', icon: Rows3, value: dataset.data.row_count.toLocaleString() },
+    { label: 'Columns', icon: Columns3, value: dataset.data.column_count.toLocaleString() },
   ];
 
   return (
@@ -36,17 +36,26 @@ export function DatasetDetailPage() {
         </Link>
       </Button>
       <dl className="grid grid-cols-2 gap-4">
-        {stats.map(({ label, value }) => (
+        {stats.map(({ label, value, icon: Icon }) => (
           <Card key={label} className="gap-1 px-6">
-            <dt className="text-muted-foreground text-sm">{label}</dt>
+            <dt className="text-muted-foreground flex items-center gap-2 text-sm">
+              <Icon className="size-4" />
+              {label}
+            </dt>
             <dd className="text-3xl font-semibold">{value}</dd>
           </Card>
         ))}
       </dl>
       <Tabs defaultValue="data" key={datasetId}>
         <TabsList>
-          <TabsTrigger value="data">Data</TabsTrigger>
-          <TabsTrigger value="profile">Profile</TabsTrigger>
+          <TabsTrigger value="data">
+            <Table2 />
+            Data
+          </TabsTrigger>
+          <TabsTrigger value="profile">
+            <ChartColumn />
+            Profile
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="data">
           <DataTable datasetId={datasetId} />
