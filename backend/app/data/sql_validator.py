@@ -18,19 +18,113 @@ MAX_SQL_CHARS = 10_000
 # sqlglot class names, or lower-case names for functions it does not know.
 # Anything not listed is rejected, which covers file readers and environment access.
 ALLOWED_FUNCTIONS = frozenset(
-    """
-    Abs And ArgMax ArgMin Avg Case Cast Ceil Coalesce Concat ConcatWs Contains Corr Count CountIf
-    CurrentDate CurrentTimestamp DateAdd DateDiff DateSub DateTrunc Day DayOfMonth DayOfWeek
-    DayOfYear Dayname DenseRank Exists Exp Extract First FirstValue Floor Greatest GroupConcat
-    Hour If Initcap Lag Last LastValue Lead Least Left Length Ln Log Lower Max Median Min Minute
-    Mod Mode Month Monthname NthValue Ntile Nullif Or PercentRank PercentileCont PercentileDisc
-    Pow Quantile Quarter Rank RegexpExtract RegexpLike RegexpReplace Replace Right Round
-    RowNumber Second Sign SplitPart Sqrt StartsWith Stddev StddevPop StddevSamp StrPosition
-    StrToDate StrToTime Substring Sum TimeToStr TimestampTrunc Trim TryCast Upper VarPop Variance
-    Week Year Xor
-    datepart date_part ends_with isodow month_name strptime try_strptime
-    """.split()
-)  # noqa: SIM905
+    {
+        "Abs",
+        "And",
+        "ArgMax",
+        "ArgMin",
+        "Avg",
+        "Case",
+        "Cast",
+        "Ceil",
+        "Coalesce",
+        "Concat",
+        "ConcatWs",
+        "Contains",
+        "Corr",
+        "Count",
+        "CountIf",
+        "CurrentDate",
+        "CurrentTimestamp",
+        "DateAdd",
+        "DateDiff",
+        "DateSub",
+        "DateTrunc",
+        "Day",
+        "DayOfMonth",
+        "DayOfWeek",
+        "DayOfYear",
+        "Dayname",
+        "DenseRank",
+        "Exists",
+        "Exp",
+        "Extract",
+        "First",
+        "FirstValue",
+        "Floor",
+        "Greatest",
+        "GroupConcat",
+        "Hour",
+        "If",
+        "Initcap",
+        "Lag",
+        "Last",
+        "LastValue",
+        "Lead",
+        "Least",
+        "Left",
+        "Length",
+        "Ln",
+        "Log",
+        "Lower",
+        "Max",
+        "Median",
+        "Min",
+        "Minute",
+        "Mod",
+        "Mode",
+        "Month",
+        "Monthname",
+        "NthValue",
+        "Ntile",
+        "Nullif",
+        "Or",
+        "PercentRank",
+        "PercentileCont",
+        "PercentileDisc",
+        "Pow",
+        "Quantile",
+        "Quarter",
+        "Rank",
+        "RegexpExtract",
+        "RegexpLike",
+        "RegexpReplace",
+        "Replace",
+        "Right",
+        "Round",
+        "RowNumber",
+        "Second",
+        "Sign",
+        "SplitPart",
+        "Sqrt",
+        "StartsWith",
+        "Stddev",
+        "StddevPop",
+        "StddevSamp",
+        "StrPosition",
+        "StrToDate",
+        "StrToTime",
+        "Substring",
+        "Sum",
+        "TimeToStr",
+        "TimestampTrunc",
+        "Trim",
+        "TryCast",
+        "Upper",
+        "VarPop",
+        "Variance",
+        "Week",
+        "Year",
+        "Xor",
+        "datepart",
+        "date_part",
+        "ends_with",
+        "isodow",
+        "month_name",
+        "strptime",
+        "try_strptime",
+    }
+)
 
 
 class SQLValidationError(Exception):
@@ -42,6 +136,39 @@ def _check_functions(tree: exp.Expression) -> None:
         name = node.name.lower() if isinstance(node, exp.Anonymous) else type(node).__name__
         if name not in ALLOWED_FUNCTIONS:
             raise SQLValidationError(f"Function is not allowed: {name}")
+
+
+def _rewrite_duckdb_unsupported_functions(tree: exp.Expression) -> None:
+    """Rewrite safe analytical functions that DuckDB does not implement natively."""
+    for bucket in list(tree.find_all(exp.WidthBucket)):
+        value = bucket.this.copy()
+        minimum = bucket.args["min_value"].copy()
+        maximum = bucket.args["max_value"].copy()
+        count = bucket.args["num_buckets"].copy()
+        scaled_value = exp.Div(
+            this=exp.Mul(
+                this=exp.Paren(this=exp.Sub(this=value.copy(), expression=minimum.copy())),
+                expression=count.copy(),
+            ),
+            expression=exp.Paren(this=exp.Sub(this=maximum.copy(), expression=minimum.copy())),
+        )
+        bucket.replace(
+            exp.Case(
+                ifs=[
+                    exp.If(
+                        this=exp.LT(this=value.copy(), expression=minimum.copy()),
+                        true=exp.Literal.number(0),
+                    ),
+                    exp.If(
+                        this=exp.GTE(this=value.copy(), expression=maximum.copy()),
+                        true=exp.Add(this=count.copy(), expression=exp.Literal.number(1)),
+                    ),
+                ],
+                default=exp.Add(
+                    this=exp.Floor(this=scaled_value), expression=exp.Literal.number(1)
+                ),
+            )
+        )
 
 
 def _check_tables(tree: exp.Query, table_name: str) -> None:
@@ -119,6 +246,7 @@ def validate_sql(
         # exp.Query is not a subclass of these, so any match is a write or a command.
         raise SQLValidationError("Only SELECT queries are allowed")
 
+    _rewrite_duckdb_unsupported_functions(tree)
     _check_functions(tree)
     _check_tables(tree, table_name)
     safe = _apply_row_limit(tree, max_rows).sql(dialect="duckdb", comments=False)

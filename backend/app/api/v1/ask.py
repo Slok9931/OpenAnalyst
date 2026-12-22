@@ -63,7 +63,7 @@ from app.llm.text_to_sql import TABLE_NAME, SQLGenerationError, generate_sql
 from app.llm.types import CompletionRequest, CompletionResponse, Usage
 from app.llm.usage import estimate_cost
 from app.models import Dataset
-from app.schemas.ask import AskRequest
+from app.schemas.ask import AskRequest, QueryRequest, QueryResponse
 
 logger = logging.getLogger(__name__)
 
@@ -335,3 +335,26 @@ async def ask_dataset(
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
+
+
+@router.post("/{dataset_id}/query", response_model=QueryResponse)
+def run_edited_sql(
+    dataset_id: UUID, body: QueryRequest, db: DatabaseSession, user: AuthenticatedUser
+) -> QueryResponse:
+    """Run SQL the user edited. It passes the same checks as model-written SQL."""
+    dataset = db.get(Dataset, dataset_id)
+    if dataset is None or dataset.owner_id != user.id:
+        raise HTTPException(status_code=404, detail="Dataset not found")
+    path = Path(dataset.storage_path)
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Dataset file not found")
+    try:
+        sql = validate_sql(body.sql, read_column_types(path), table_name=TABLE_NAME)
+        result = _run(sql, path)
+    except (SQLValidationError, QueryTimeoutError, QueryMemoryError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from None
+    except QueryExecutionError:
+        raise HTTPException(status_code=422, detail="The query could not be run") from None
+    except _ServerBusy:
+        raise HTTPException(status_code=503, detail="The server is busy") from None
+    return QueryResponse(sql=sql, result=result, chart=visualize(result))

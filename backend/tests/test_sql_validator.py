@@ -27,6 +27,18 @@ def test_accepts_analytical_queries_and_they_run(sql: str) -> None:
         connection.execute(safe).fetchall()
 
 
+def test_width_bucket_is_rewritten_for_duckdb_and_preserves_bucket_edges() -> None:
+    safe = validate_sql("SELECT WIDTH_BUCKET(amount, 0, 100, 5) AS bucket FROM dataset", COLUMNS)
+
+    with duckdb.connect() as connection:
+        connection.execute('CREATE TABLE dataset (region VARCHAR, amount DOUBLE, "sold on" DATE)')
+        connection.execute(
+            "INSERT INTO dataset VALUES ('low', -1, NULL), ('a', 1, NULL), ('b', 20, NULL), "
+            "('c', 99, NULL), ('high', 100, NULL), ('null', NULL, NULL)"
+        )
+        assert [row[0] for row in connection.execute(safe).fetchall()] == [0, 1, 2, 5, 6, None]
+
+
 @pytest.mark.parametrize(
     "sql",
     [

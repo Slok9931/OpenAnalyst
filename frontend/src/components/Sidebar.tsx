@@ -72,13 +72,7 @@ export function Sidebar() {
             {datasets.data?.total === 0 && <p className="px-3 text-sm">Nothing uploaded yet.</p>}
             {datasets.isError && <p className="px-3 text-sm">Could not load datasets.</p>}
           </div>
-          <div className="space-y-1">
-            <h2 className="text-muted-foreground px-3 text-xs font-medium">
-              Conversations
-            </h2>
-            <p className="px-3 text-sm">None yet. Chat is not available yet.</p>
-          </div>
-        </nav>
+</nav>
       </aside>
     </>
   );

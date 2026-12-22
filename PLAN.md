@@ -156,7 +156,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Explanation step: the LLM receives the question + SQL + *the actual result rows* and writes a short plain-English answer (it must only reference numbers present in the result)
 - [x] Streaming responses (SSE): stages "Planning → Writing SQL → Running → Explaining"
 - [x] Conversation memory: pass the last N turns + previous SQL for follow-ups
-- [ ] Chat UI: message list, code panel (SQL with copy/edit/re-run), result table, ECharts chart, token/cost badge, error states
+- [x] Chat UI: message list, code panel (SQL with copy/edit/re-run), result table, ECharts chart, token/cost badge, error states
 - [ ] "Chart editing by chat" (change chart type, top N, colors) via a small chart-spec modifier
 - [ ] Save conversations and messages
 
