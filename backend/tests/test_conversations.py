@@ -45,6 +45,7 @@ def test_failed_turns_are_saved_but_not_repeated_to_the_model(
     url = f"/api/v1/conversations/{conversation_id}"
     first_reply = client.get(url, headers=headers).json()["messages"][1]
     assert first_reply["result_metadata"]["error"] == "invalid_sql"
+    assert "trace" not in first_reply["result_metadata"]
     assert len(first_reply["result_metadata"]["attempts"]) == 3
 
 

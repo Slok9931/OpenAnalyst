@@ -181,7 +181,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Router agent: decides SQL vs Python vs "needs clarification"
 - [x] Clarifying questions for ambiguous requests ("revenue by what period?")
 - [x] Guardrails: refuse destructive operations, detect prompt injection in data values (cell contents are *data*, never instructions)
-- [ ] Observability: per-request trace (prompts, attempts, timings, token counts), with secrets redacted
+- [x] Observability: per-request trace (prompts, attempts, timings, token counts), with secrets redacted
 - [ ] Tests, including **adversarial ones**: malicious SQL, `os.system` attempts, infinite loops, memory bombs, prompt injection in a CSV cell
 
 ### Done when

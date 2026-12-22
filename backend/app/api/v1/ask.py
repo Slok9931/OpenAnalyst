@@ -71,6 +71,7 @@ from app.llm.repair import Attempt, Outcome, write_and_run
 from app.llm.resolver import ResolvedProvider, resolve_llm_target
 from app.llm.router import choose_route
 from app.llm.text_to_sql import MAX_QUESTION_CHARS, TABLE_NAME, SQLGenerationError
+from app.llm.trace import Trace
 from app.llm.types import CompletionRequest, CompletionResponse, Usage
 from app.llm.usage import estimate_cost
 from app.models import Dataset
@@ -106,6 +107,7 @@ class _RecordingClient:
         owner_id: UUID,
         catalog: ModelCatalog,
         conversation_id: UUID,
+        trace: Trace,
         is_disconnected: Callable[[], Awaitable[bool]],
     ) -> None:
         self.client = client
@@ -114,6 +116,7 @@ class _RecordingClient:
         self.owner_id = owner_id
         self.catalog = catalog
         self.conversation_id = conversation_id
+        self.trace = trace
         self.is_disconnected = is_disconnected
         self.purpose = "sql_generation"
         self.total_tokens = 0
@@ -127,9 +130,27 @@ class _RecordingClient:
             raise
         except LLMError as exc:
             self._record(Usage(), started, error_code=type(exc).__name__)
+            self._trace(request, started, error=type(exc).__name__)
             raise
         self._record(response.usage, started)
+        self._trace(request, started, response=response)
         return response
+
+    def _trace(
+        self,
+        request: CompletionRequest,
+        started: float,
+        response: CompletionResponse | None = None,
+        error: str | None = None,
+    ) -> None:
+        self.trace.call(
+            self.purpose,
+            self.target.model,
+            request,
+            latency_ms=round((time.perf_counter() - started) * 1000),
+            response=response,
+            error=error,
+        )
 
     def _record(self, usage: Usage, started: float, error_code: str | None = None) -> None:
         cost = estimate_cost(self.target.spec, self.target.model, usage, self.catalog)
@@ -257,6 +278,8 @@ async def ask_dataset(
     saved_id = conversation_id
     add_message(db, saved_id, role="user", content=typed)
 
+    key = target.config.api_key
+    trace = Trace((key.get_secret_value(),) if key else ())
     client = _RecordingClient(
         llm,
         target,
@@ -264,6 +287,7 @@ async def ask_dataset(
         owner_id=user.id,
         catalog=catalog,
         conversation_id=saved_id,
+        trace=trace,
         is_disconnected=http_request.is_disconnected,
     )
     model_client = cast(LLMClient, client)
@@ -271,6 +295,7 @@ async def ask_dataset(
     def save(content: str, sql: str | None, metadata: dict[str, Any]) -> None:
         if pending:
             metadata = {**metadata, "full_question": question}
+        metadata = {**metadata, "trace": trace.export()}
         try:
             add_message(db, saved_id, role="assistant", content=content, sql=sql, metadata=metadata)
         except SQLAlchemyError:
@@ -280,12 +305,22 @@ async def ask_dataset(
     attempts: list[Attempt] = []
 
     def tried() -> list[dict[str, Any]]:
-        return [attempt.model_dump() for attempt in attempts]
+        return [
+            {
+                key: trace.clean(value) if isinstance(value, str) else value
+                for key, value in attempt.model_dump().items()
+            }
+            for attempt in attempts
+        ]
 
     def fail(code: str, message: str, sql: str | None = None) -> str:
         sql = sql or (attempts[-1].sql if attempts else None)
         save(message, sql, {"error": code, "attempts": tried()})
         return _event("error", {"code": code, "message": message, "sql": sql})
+
+    def stage(name: str) -> str:
+        trace.stage(name)
+        return _event("stage", {"stage": name})
 
     async def events() -> AsyncIterator[str]:
         sql: str | None = None
@@ -296,7 +331,7 @@ async def ask_dataset(
                 yield _event("answer", {"text": DESTRUCTIVE_REFUSAL, "from_model": False})
                 yield _event("done", client.summary())
                 return
-            yield _event("stage", {"stage": "planning"})
+            yield stage("planning")
             schema, columns, hidden = await asyncio.to_thread(
                 _schema_and_columns, path, profile, question, descriptions, metrics
             )
@@ -323,12 +358,12 @@ async def ask_dataset(
 
             if route.kind == "python":
                 client.purpose = "python_generation"
-                yield _event("stage", {"stage": "writing_code"})
+                yield stage("writing_code")
                 code = await generate_python(
                     model_client, target.config, schema_text=schema, question=question
                 )
                 yield _event("code", {"code": code})
-                yield _event("stage", {"stage": "running"})
+                yield stage("running")
                 output = await asyncio.to_thread(_run_code, code, path)
                 if output.error:
                     save(output.error, None, {"error": "python_error", "code": code})
@@ -345,7 +380,7 @@ async def ask_dataset(
                 return
 
             client.purpose = "sql_generation"
-            yield _event("stage", {"stage": "writing_sql"})
+            yield stage("writing_sql")
 
             async def execute(candidate: str) -> tuple[str, QueryResult]:
                 safe = await asyncio.to_thread(
@@ -369,7 +404,7 @@ async def ask_dataset(
                 else:
                     if step == "fixing":
                         client.purpose = "sql_repair"
-                    yield _event("stage", {"stage": step})
+                    yield stage(step)
             logger.info(
                 "SQL attempts",
                 extra={"attempts": len(attempts), "answered": outcome.result is not None},
@@ -387,7 +422,7 @@ async def ask_dataset(
             chart = visualize(result).model_dump()
             yield _event("chart", chart)
 
-            yield _event("stage", {"stage": "explaining"})
+            yield stage("explaining")
             client.purpose = "explanation"
             answer = await explain_result(
                 model_client, target.config, question=question, sql=sql, result=result
