@@ -10,7 +10,7 @@ import { ErrorAlert } from './Page';
 // Loaded on demand, because ECharts is large.
 const EChart = lazy(() => import('./EChart').then((m) => ({ default: m.EChart })));
 const STAGES: Record<string, string> = {
-  planning: 'Planning', writing_sql: 'Writing SQL', running: 'Running', explaining: 'Explaining',
+  planning: 'Planning', writing_sql: 'Writing SQL', fixing: 'Fixing the query', running: 'Running', explaining: 'Explaining',
 };
 
 export function AnswerCard({ turn, onRun }: { turn: Turn; onRun: (sql: string) => void }) {

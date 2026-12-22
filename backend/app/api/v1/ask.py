@@ -1,7 +1,7 @@
 """Ask a question about a dataset. The answer is streamed as server-sent events.
 
 Events, in order: `conversation`, `stage` (planning, writing_sql, running, explaining), `sql`, `result`,
-`chart`, `answer`, `done`. A failure ends the stream with `error` instead of `done`.
+`chart`, `answer`, `done`. The `fixing` stage means a failed or empty query is being retried. A failure ends the stream with `error` instead of `done`.
 The question is saved at the start and the reply at the end.
 """
 
@@ -58,8 +58,9 @@ from app.llm.errors import (
     LLMError,
 )
 from app.llm.explanation import explain_result
+from app.llm.repair import Attempt, Outcome, write_and_run
 from app.llm.resolver import ResolvedProvider, resolve_llm_target
-from app.llm.text_to_sql import TABLE_NAME, SQLGenerationError, generate_sql
+from app.llm.text_to_sql import TABLE_NAME, SQLGenerationError
 from app.llm.types import CompletionRequest, CompletionResponse, Usage
 from app.llm.usage import estimate_cost
 from app.models import Dataset
@@ -246,8 +247,14 @@ async def ask_dataset(
             db.rollback()
             logger.warning("Could not save the reply")
 
+    attempts: list[Attempt] = []
+
+    def tried() -> list[dict[str, Any]]:
+        return [attempt.model_dump() for attempt in attempts]
+
     def fail(code: str, message: str, sql: str | None = None) -> str:
-        save(message, sql, {"error": code})
+        sql = sql or (attempts[-1].sql if attempts else None)
+        save(message, sql, {"error": code, "attempts": tried()})
         return _event("error", {"code": code, "message": message, "sql": sql})
 
     async def events() -> AsyncIterator[str]:
@@ -260,24 +267,43 @@ async def ask_dataset(
             )
 
             yield _event("stage", {"stage": "writing_sql"})
-            generation = await generate_sql(
+
+            async def execute(candidate: str) -> tuple[str, QueryResult]:
+                safe = await asyncio.to_thread(
+                    validate_sql, candidate, columns, table_name=TABLE_NAME
+                )
+                return safe, await asyncio.to_thread(_run, safe, path)
+
+            outcome = Outcome()
+            async for step in write_and_run(
                 model_client,
                 target.config,
                 schema_text=schema,
                 question=question,
                 history=history,
+                execute=execute,
+                attempts=attempts,
+                hidden=(str(path.resolve()), str(path)),
+            ):
+                if isinstance(step, Outcome):
+                    outcome = step
+                else:
+                    if step == "fixing":
+                        client.purpose = "sql_repair"
+                    yield _event("stage", {"stage": step})
+            logger.info(
+                "SQL attempts",
+                extra={"attempts": len(attempts), "answered": outcome.result is not None},
             )
-            if generation.sql is None:
-                save(generation.refusal or "", None, {"from_model": True})
-                yield _event("answer", {"text": generation.refusal, "from_model": True})
+
+            if outcome.sql is None or outcome.result is None:
+                save(outcome.refusal or "", None, {"from_model": True, "attempts": tried()})
+                yield _event("answer", {"text": outcome.refusal, "from_model": True})
                 yield _event("done", client.summary())
                 return
-            sql = generation.sql
-            sql = await asyncio.to_thread(validate_sql, sql, columns, table_name=TABLE_NAME)
+            sql, result = outcome.sql, outcome.result
             yield _event("sql", {"sql": sql})
 
-            yield _event("stage", {"stage": "running"})
-            result = await asyncio.to_thread(_run, sql, path)
             yield _event("result", result.model_dump())
             chart = visualize(result).model_dump()
             yield _event("chart", chart)
@@ -298,6 +324,7 @@ async def ask_dataset(
                     "chart": chart,
                     "from_model": answer.from_model,
                     "usage": client.summary(),
+                    "attempts": tried(),
                 },
             )
             yield _event("answer", {"text": answer.text, "from_model": answer.from_model})

@@ -90,8 +90,8 @@ def test_streams_every_step_and_records_usage(client: TestClient, fake: FakeClie
         "conversation",
         "planning",
         "writing_sql",
-        "sql",
         "running",
+        "sql",
         "result",
         "chart",
         "explaining",
@@ -119,7 +119,7 @@ def test_ends_with_a_safe_error(
 ) -> None:
     headers = sign_up(client, "a@example.com")
     dataset_id = upload(client, headers)
-    fake.replies = [reply]
+    fake.replies = [reply] * 3  # The first try and two retries.
 
     name, data = ask(client, headers, dataset_id)[-1]
 
@@ -149,3 +149,33 @@ def test_other_users_cannot_ask(client: TestClient, fake: FakeClient) -> None:
 
     assert response.status_code == 404
     assert not fake.requests
+
+
+def test_repairs_a_failed_query(client: TestClient, fake: FakeClient) -> None:
+    headers = sign_up(client, "a@example.com")
+    dataset_id = upload(client, headers)
+    bad = "```sql\nSELECT regin FROM dataset\n```"
+    fake.replies = [bad, f"```sql\n{SQL}\n```", "South has 30."]
+
+    events = ask(client, headers, dataset_id)
+
+    assert "fixing" in [data.get("stage") for _, data in events]
+    assert events[-1][0] == "done"
+    assert "regin" in fake.requests[1].messages[-1].content
+    assert client.get("/api/v1/usage/summary", headers=headers).json()["totals"]["calls"] == 3
+
+
+@pytest.mark.parametrize("second", ["same", "broken"])
+def test_keeps_an_empty_result_after_one_retry(
+    client: TestClient, fake: FakeClient, second: str
+) -> None:
+    headers = sign_up(client, "a@example.com")
+    dataset_id = upload(client, headers)
+    empty = "```sql\nSELECT region FROM dataset WHERE region = 'west'\n```"
+    fake.replies = [empty, empty if second == "same" else "no query"]
+
+    by_name = dict(ask(client, headers, dataset_id))
+
+    assert by_name["result"]["rows"] == []
+    assert by_name["answer"]["text"] == "No rows matched this question."
+    assert len(fake.requests) == 2
