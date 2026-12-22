@@ -1,3 +1,4 @@
+import { ChartColumn } from 'lucide-react';
 import { type ReactNode, useMemo } from 'react';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,7 +15,10 @@ function ChartCard({ title, children }: { title: string; children: ReactNode }) 
   return (
     <Card className="min-w-0 gap-2">
       <CardHeader>
-        <CardTitle className="truncate">{title}</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <ChartColumn className="text-muted-foreground size-4 shrink-0" />
+          <span className="truncate">{title}</span>
+        </CardTitle>
       </CardHeader>
       <CardContent>{children}</CardContent>
     </Card>

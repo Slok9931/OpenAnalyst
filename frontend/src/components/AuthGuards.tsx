@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router';
 
+import { LandingPage } from '../pages/LandingPage';
 import { useAuthStore } from '../store/authStore';
 
 export function RequireAuth() {
@@ -15,4 +16,11 @@ export function PublicOnly() {
   const from = (useLocation().state as { from?: string } | null)?.from ?? '/datasets';
 
   return signedIn ? <Navigate to={from} replace /> : <Outlet />;
+}
+
+/** The public landing page at "/". Signed-in users go straight to their datasets. */
+export function Home() {
+  const signedIn = useAuthStore((state) => state.tokens !== null);
+
+  return signedIn ? <Navigate to="/datasets" replace /> : <LandingPage />;
 }

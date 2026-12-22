@@ -1,21 +1,30 @@
 import { useMutation } from '@tanstack/react-query';
-import type { FormEvent } from 'react';
+import { ChartColumn, Eye, EyeOff, FileUp, LoaderCircle, Lock, Mail, Table2 } from 'lucide-react';
+import { type FormEvent, useState } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
 import { api } from '../api/client';
 import { errorMessage } from '../api/errors';
+import { Brand } from '../components/Brand';
 import { ErrorAlert } from '../components/Page';
 import { useAuthStore } from '../store/authStore';
+
+const ICON = 'text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2';
+const POINTS = [
+  { icon: FileUp, text: 'Upload spreadsheets and delimited files.' },
+  { icon: Table2, text: 'Browse rows with column types.' },
+  { icon: ChartColumn, text: 'See missing values, distributions and correlations.' },
+];
 
 function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const setTokens = useAuthStore((state) => state.setTokens);
   const { state } = useLocation();
   const isLogin = mode === 'login';
+  const [show, setShow] = useState(false);
 
   const submit = useMutation({
     mutationFn: async (body: { email: string; password: string }) => {
@@ -38,44 +47,74 @@ function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const title = isLogin ? 'Sign in' : 'Create account';
 
   return (
-    <main className="bg-muted/40 flex min-h-screen items-center justify-center p-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader>
-          <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-          <CardDescription>OpenAnalyst, your AI data analyst.</CardDescription>
-        </CardHeader>
-        <CardContent>
+    <main className="grid min-h-screen lg:grid-cols-2">
+      <aside className="bg-[#14324f] hidden flex-col justify-between p-12 text-white lg:flex">
+        <Brand />
+        <ul className="max-w-sm space-y-6">
+          {POINTS.map(({ icon: Icon, text }) => (
+            <li key={text} className="flex gap-3">
+              <Icon className="mt-0.5 size-5 shrink-0" />
+              {text}
+            </li>
+          ))}
+        </ul>
+        <p className="text-sm text-white/70">Your AI data analyst.</p>
+      </aside>
+      <div className="flex items-center justify-center p-6">
+        <div className="w-full max-w-sm space-y-6">
+          <div className="lg:hidden"><Brand /></div>
+          <header className="space-y-1">
+            <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+            <p className="text-muted-foreground text-sm">
+              {isLogin ? 'Enter your email and password.' : 'Use 8 to 72 characters for your password.'}
+            </p>
+          </header>
           <form className="space-y-4" onSubmit={onSubmit}>
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" type="email" autoComplete="email" required />
+              <div className="relative">
+                <Mail className={ICON} />
+                <Input id="email" name="email" type="email" autoComplete="email" className="bg-card h-10 pl-9" required />
+              </div>
             </div>
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
-              <Input
-                id="password"
-                name="password"
-                type="password"
-                autoComplete={isLogin ? 'current-password' : 'new-password'}
-                minLength={8}
-                maxLength={72}
-                required
-              />
+              <div className="relative">
+                <Lock className={ICON} />
+                <Input
+                  id="password"
+                  name="password"
+                  type={show ? 'text' : 'password'}
+                  autoComplete={isLogin ? 'current-password' : 'new-password'}
+                  className="bg-card h-10 px-9"
+                  minLength={8}
+                  maxLength={72}
+                  required
+                />
+                <button
+                  type="button"
+                  aria-label="Show password"
+                  aria-pressed={show}
+                  className="text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2"
+                  onClick={() => setShow(!show)}
+                >
+                  {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                </button>
+              </div>
             </div>
             {submit.isError && <ErrorAlert message={errorMessage(submit.error)} />}
-            <Button type="submit" className="w-full" disabled={submit.isPending}>
+            <Button type="submit" size="lg" className="w-full" disabled={submit.isPending}>
+              {submit.isPending && <LoaderCircle className="animate-spin" />}
               {title}
             </Button>
           </form>
-        </CardContent>
-        <CardFooter className="justify-center">
-          <Button variant="link" asChild>
+          <Button variant="link" className="px-0" asChild>
             <Link to={isLogin ? '/register' : '/login'} state={state}>
               {isLogin ? 'Create an account' : 'I already have an account'}
             </Link>
           </Button>
-        </CardFooter>
-      </Card>
+        </div>
+      </div>
     </main>
   );
 }

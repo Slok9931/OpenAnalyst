@@ -3,46 +3,46 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(.145 0 0);
+  --radius: 0.375rem;
+  --background: #f7f8fa;
+  --foreground: #172033;
   --card: oklch(1 0 0);
   --card-foreground: oklch(.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(.145 0 0);
-  --primary: oklch(.205 0 0);
-  --primary-foreground: oklch(.985 0 0);
-  --secondary: oklch(.97 0 0);
+  --primary: #1f4e79;
+  --primary-foreground: #ffffff;
+  --secondary: #eef1f5;
   --secondary-foreground: oklch(.205 0 0);
-  --muted: oklch(.97 0 0);
-  --muted-foreground: oklch(.5 0 0);
-  --accent: oklch(.97 0 0);
-  --accent-foreground: oklch(.205 0 0);
+  --muted: #eef1f5;
+  --muted-foreground: #566174;
+  --accent: #e6edf5;
+  --accent-foreground: #173a5c;
   --destructive: oklch(.577 .245 27.3);
-  --border: oklch(.922 0 0);
-  --input: oklch(.922 0 0);
-  --ring: oklch(.708 0 0);
+  --border: #dce1e8;
+  --input: #c5ccd7;
+  --ring: #1f4e79;
 }
 
 .dark {
-  --background: oklch(.145 0 0);
-  --foreground: oklch(.985 0 0);
-  --card: oklch(.205 0 0);
+  --background: #10151d;
+  --foreground: #e8ecf2;
+  --card: #171e29;
   --card-foreground: oklch(.985 0 0);
   --popover: oklch(.205 0 0);
   --popover-foreground: oklch(.985 0 0);
-  --primary: oklch(.922 0 0);
-  --primary-foreground: oklch(.205 0 0);
-  --secondary: oklch(.269 0 0);
+  --primary: #8ab8e6;
+  --primary-foreground: #0d1a28;
+  --secondary: #222b38;
   --secondary-foreground: oklch(.985 0 0);
-  --muted: oklch(.269 0 0);
-  --muted-foreground: oklch(.708 0 0);
-  --accent: oklch(.269 0 0);
-  --accent-foreground: oklch(.985 0 0);
+  --muted: #222b38;
+  --muted-foreground: #9ca8ba;
+  --accent: #233246;
+  --accent-foreground: #d5e6f8;
   --destructive: oklch(.704 .191 22.2);
-  --border: oklch(.3 0 0);
-  --input: oklch(.35 0 0);
-  --ring: oklch(.556 0 0);
+  --border: #2a3443;
+  --input: #3a4658;
+  --ring: #8ab8e6;
 }
 
 @theme inline {
@@ -75,6 +75,8 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground antialiased;
+    font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
   }
 }

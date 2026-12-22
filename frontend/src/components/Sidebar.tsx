@@ -1,4 +1,4 @@
-import { Database, MessageSquare, Settings } from 'lucide-react';
+import { Database, FileSpreadsheet, MessageSquare, Settings } from 'lucide-react';
 import { useEffect } from 'react';
 import { NavLink } from 'react-router';
 
@@ -16,7 +16,7 @@ const NAV = [
 const link = ({ isActive }: { isActive: boolean }) =>
   cn(
     'hover:bg-accent flex items-center gap-2 rounded-md px-3 py-2 text-sm',
-    isActive && 'bg-accent font-medium',
+    isActive && 'bg-accent text-accent-foreground font-medium',
   );
 
 export function Sidebar() {
@@ -48,7 +48,7 @@ export function Sidebar() {
       <aside
         id="sidebar"
         hidden={!sidebarOpen}
-        className="bg-background fixed top-14 bottom-0 left-0 z-20 w-64 overflow-y-auto border-r p-3 md:static md:w-56 md:shrink-0"
+        className="bg-card fixed top-14 bottom-0 left-0 z-20 w-64 overflow-y-auto border-r p-3 md:static md:w-56 md:shrink-0"
       >
         <nav aria-label="Main" className="space-y-4" onClick={closeIfSmall}>
           <div className="space-y-1">
@@ -60,11 +60,12 @@ export function Sidebar() {
             ))}
           </div>
           <div className="space-y-1">
-            <h2 className="text-muted-foreground px-3 text-xs font-medium uppercase">
+            <h2 className="text-muted-foreground px-3 text-xs font-medium">
               Your datasets
             </h2>
             {datasets.data?.items.map((dataset) => (
               <NavLink key={dataset.id} to={`/datasets/${dataset.id}`} className={link}>
+                <FileSpreadsheet className="text-muted-foreground size-4 shrink-0" />
                 <span className="truncate">{dataset.name}</span>
               </NavLink>
             ))}
@@ -72,7 +73,7 @@ export function Sidebar() {
             {datasets.isError && <p className="px-3 text-sm">Could not load datasets.</p>}
           </div>
           <div className="space-y-1">
-            <h2 className="text-muted-foreground px-3 text-xs font-medium uppercase">
+            <h2 className="text-muted-foreground px-3 text-xs font-medium">
               Conversations
             </h2>
             <p className="px-3 text-sm">None yet. Chat is not available yet.</p>
