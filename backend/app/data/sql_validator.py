@@ -1,0 +1,126 @@
+"""Check model-written SQL before it runs.
+
+`sqlglot` enforces the safety rules: one SELECT, one table, listed functions, a row limit.
+DuckDB then binds the query against an empty copy of the table, which catches unknown
+columns and type errors without reading any data.
+"""
+
+from collections.abc import Mapping
+
+import duckdb
+import sqlglot
+from sqlglot import exp
+from sqlglot.errors import SqlglotError
+
+DEFAULT_MAX_ROWS = 1000
+MAX_SQL_CHARS = 10_000
+
+# sqlglot class names, or lower-case names for functions it does not know.
+# Anything not listed is rejected, which covers file readers and environment access.
+ALLOWED_FUNCTIONS = frozenset(
+    """
+    Abs And ArgMax ArgMin Avg Case Cast Ceil Coalesce Concat ConcatWs Contains Corr Count CountIf
+    CurrentDate CurrentTimestamp DateAdd DateDiff DateSub DateTrunc Day DayOfMonth DayOfWeek
+    DayOfYear Dayname DenseRank Exists Exp Extract First FirstValue Floor Greatest GroupConcat
+    Hour If Initcap Lag Last LastValue Lead Least Left Length Ln Log Lower Max Median Min Minute
+    Mod Mode Month Monthname NthValue Ntile Nullif Or PercentRank PercentileCont PercentileDisc
+    Pow Quantile Quarter Rank RegexpExtract RegexpLike RegexpReplace Replace Right Round
+    RowNumber Second Sign SplitPart Sqrt StartsWith Stddev StddevPop StddevSamp StrPosition
+    StrToDate StrToTime Substring Sum TimeToStr TimestampTrunc Trim TryCast Upper VarPop Variance
+    Week Year Xor
+    datepart date_part ends_with isodow month_name strptime try_strptime
+    """.split()
+)  # noqa: SIM905
+
+
+class SQLValidationError(Exception):
+    """The query is not allowed or does not fit the table."""
+
+
+def _check_functions(tree: exp.Expression) -> None:
+    for node in tree.find_all(exp.Func):
+        name = node.name.lower() if isinstance(node, exp.Anonymous) else type(node).__name__
+        if name not in ALLOWED_FUNCTIONS:
+            raise SQLValidationError(f"Function is not allowed: {name}")
+
+
+def _check_tables(tree: exp.Query, table_name: str) -> None:
+    """Allow only the dataset table and CTEs defined earlier in the top-level WITH."""
+    with_ = tree.args.get("with_") or tree.args.get("with")
+    if len(list(tree.find_all(exp.With))) > (1 if with_ else 0):
+        raise SQLValidationError("WITH is only allowed at the start of the query")
+    if with_ is not None and with_.args.get("recursive"):
+        raise SQLValidationError("Recursive queries are not allowed")
+
+    allowed = {table_name.lower()}
+    checked: set[int] = set()
+
+    def check(node: exp.Expr) -> None:
+        for table in node.find_all(exp.Table):
+            if id(table) in checked:
+                continue
+            checked.add(id(table))
+            if not isinstance(table.this, exp.Identifier):
+                raise SQLValidationError("Table functions are not allowed")
+            if table.db or table.catalog or table.name.lower() not in allowed:
+                raise SQLValidationError(f"Unknown table: {table.sql(dialect='duckdb')}")
+
+    for cte in with_.expressions if with_ else []:
+        check(cte.this)
+        allowed.add(cte.alias.lower())
+    check(tree)
+
+
+def _apply_row_limit(tree: exp.Query, max_rows: int) -> exp.Query:
+    limit = tree.args.get("limit")
+    if isinstance(limit, exp.Limit) and not limit.args.get("limit_options"):
+        value = limit.expression
+        if isinstance(value, exp.Literal) and value.is_int and int(value.this) <= max_rows:
+            return tree
+    return tree.limit(max_rows)
+
+
+def _bind(sql: str, columns: Mapping[str, str], table_name: str) -> None:
+    def quote(name: str) -> str:
+        return '"' + name.replace('"', '""') + '"'
+
+    fields = ", ".join(f"{quote(name)} {dtype}" for name, dtype in columns.items())
+    with duckdb.connect(config={"enable_external_access": False}) as connection:
+        connection.execute(f"CREATE TABLE {quote(table_name)} ({fields})")
+        try:
+            connection.execute(f"EXPLAIN {sql}")
+        except duckdb.Error as error:
+            raise SQLValidationError(str(error)) from error
+
+
+def validate_sql(
+    sql: str,
+    columns: Mapping[str, str],
+    *,
+    table_name: str = "dataset",
+    max_rows: int = DEFAULT_MAX_ROWS,
+) -> str:
+    """Return the query to execute, rewritten from its parse tree.
+
+    `columns` maps each column name of the table to its DuckDB type.
+    """
+    if len(sql) > MAX_SQL_CHARS:
+        raise SQLValidationError("The query is too long")
+    try:
+        statements = [s for s in sqlglot.parse(sql, read="duckdb") if s is not None]
+    except (SqlglotError, RecursionError) as error:
+        raise SQLValidationError("The query could not be parsed") from error
+    if len(statements) != 1:
+        raise SQLValidationError("Exactly one query is allowed")
+    tree = statements[0]
+    if not isinstance(tree, (exp.Select, exp.SetOperation)):
+        raise SQLValidationError("Only SELECT queries are allowed")
+    if tree.find(exp.DML, exp.DDL, exp.Command, exp.Into, exp.Lock):
+        # exp.Query is not a subclass of these, so any match is a write or a command.
+        raise SQLValidationError("Only SELECT queries are allowed")
+
+    _check_functions(tree)
+    _check_tables(tree, table_name)
+    safe = _apply_row_limit(tree, max_rows).sql(dialect="duckdb", comments=False)
+    _bind(safe, columns, table_name)
+    return safe
