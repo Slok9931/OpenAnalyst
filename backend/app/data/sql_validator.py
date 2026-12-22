@@ -131,6 +131,25 @@ class SQLValidationError(Exception):
     """The query is not allowed or does not fit the table."""
 
 
+class DestructiveSQLError(SQLValidationError):
+    pass
+
+
+_WRITES = (
+    exp.DML,
+    exp.DDL,
+    exp.Command,
+    exp.Into,
+    exp.Drop,
+    exp.Alter,
+    exp.TruncateTable,
+    exp.Attach,
+    exp.Detach,
+    exp.Pragma,
+    exp.Set,
+)
+
+
 def _check_functions(tree: exp.Expression) -> None:
     for node in tree.find_all(exp.Func):
         name = node.name.lower() if isinstance(node, exp.Anonymous) else type(node).__name__
@@ -237,6 +256,8 @@ def validate_sql(
         statements = [s for s in sqlglot.parse(sql, read="duckdb") if s is not None]
     except (SqlglotError, RecursionError) as error:
         raise SQLValidationError("The query could not be parsed") from error
+    if any(statement.find(*_WRITES) for statement in statements):
+        raise DestructiveSQLError("Only SELECT queries are allowed")
     if len(statements) != 1:
         raise SQLValidationError("Exactly one query is allowed")
     tree = statements[0]

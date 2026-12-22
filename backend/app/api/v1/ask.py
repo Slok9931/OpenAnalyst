@@ -46,7 +46,7 @@ from app.data.query_runner import (
     run_query,
 )
 from app.data.schema_summary import build_schema_text
-from app.data.sql_validator import SQLValidationError, validate_sql
+from app.data.sql_validator import DestructiveSQLError, SQLValidationError, validate_sql
 from app.data.visualization import visualize
 from app.llm.call_log import record_llm_call
 from app.llm.cancellation import run_cancellable
@@ -60,6 +60,12 @@ from app.llm.errors import (
     LLMError,
 )
 from app.llm.explanation import explain_result
+from app.llm.guardrails import (
+    DESTRUCTIVE_REFUSAL,
+    HIDDEN_VALUES_WARNING,
+    hide_instructions,
+    is_destructive_request,
+)
 from app.llm.python_analysis import PythonGenerationError, generate_python
 from app.llm.repair import Attempt, Outcome, write_and_run
 from app.llm.resolver import ResolvedProvider, resolve_llm_target
@@ -164,10 +170,12 @@ def _schema_and_columns(
     question: str,
     descriptions: dict[str, str] | None,
     metrics: dict[str, str] | None,
-) -> tuple[str, dict[str, str]]:
+) -> tuple[str, dict[str, str], int]:
     profile = profile or build_profile_with_checks(path)
     if profile is None:
         raise QueryExecutionError("The dataset could not be profiled")
+    columns = read_column_types(path)
+    profile, hidden = hide_instructions(profile, keep=columns)
     schema = build_schema_text(
         profile,
         table_name=TABLE_NAME,
@@ -175,7 +183,7 @@ def _schema_and_columns(
         column_descriptions=descriptions,
         metrics=metrics,
     )
-    return schema, read_column_types(path)
+    return schema, columns, hidden
 
 
 def _run(sql: str, path: Path) -> QueryResult:
@@ -283,10 +291,19 @@ async def ask_dataset(
         sql: str | None = None
         try:
             yield _event("conversation", {"id": str(saved_id)})
+            if is_destructive_request(typed):
+                save(DESTRUCTIVE_REFUSAL, None, {"from_model": False})
+                yield _event("answer", {"text": DESTRUCTIVE_REFUSAL, "from_model": False})
+                yield _event("done", client.summary())
+                return
             yield _event("stage", {"stage": "planning"})
-            schema, columns = await asyncio.to_thread(
+            schema, columns, hidden = await asyncio.to_thread(
                 _schema_and_columns, path, profile, question, descriptions, metrics
             )
+
+            if hidden:
+                logger.warning("Instruction-like values hidden", extra={"count": hidden})
+                yield _event("warning", {"message": HIDDEN_VALUES_WARNING})
 
             client.purpose = "routing"
             route = await choose_route(
@@ -405,6 +422,8 @@ async def ask_dataset(
             yield fail("python_error", str(exc))
         except SQLGenerationError as exc:
             yield fail("no_sql", f"{exc}. Try rephrasing the question.")
+        except DestructiveSQLError:
+            yield fail("refused", DESTRUCTIVE_REFUSAL)
         except SQLValidationError as exc:
             yield fail("invalid_sql", str(exc), sql)
         except QueryTimeoutError as exc:

@@ -26,6 +26,7 @@ export interface Turn {
   chart?: Chart;
   answer?: string;
   error?: string;
+  warning?: string;
   usage?: { total_tokens: number; cost_usd: number | null };
 }
 
@@ -42,6 +43,7 @@ export async function request(path: string, body?: unknown, signal?: AbortSignal
 
 export function toPatch(event: string, data: any): Partial<Turn> {
   if (event === 'stage') return { stage: data.stage };
+  if (event === 'warning') return { warning: data.message };
   if (event === 'sql') return { sql: data.sql };
   if (event === 'code') return { code: data.code };
   if (event === 'python') return { python: data };

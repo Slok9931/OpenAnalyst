@@ -10,8 +10,9 @@ from typing import Literal
 from pydantic import BaseModel
 
 from app.data.query_runner import QueryExecutionError, QueryResult
-from app.data.sql_validator import SQLValidationError
+from app.data.sql_validator import DestructiveSQLError, SQLValidationError
 from app.llm.client import LLMClient
+from app.llm.guardrails import looks_like_instruction
 from app.llm.text_to_sql import SQLGenerationError, generate_sql
 from app.llm.types import LLMConfig, Message
 
@@ -90,12 +91,17 @@ async def write_and_run(
             sql = generation.sql
             yield "running"
             safe_sql, result = await execute(sql)
+        except DestructiveSQLError as exc:
+            attempts.append(Attempt(sql=sql, outcome="error", error=str(exc)))
+            raise
         except (SQLGenerationError, SQLValidationError, QueryExecutionError) as exc:
             problem = str(exc)
             for value in hidden:
                 problem = problem.replace(value, "dataset")
             problem = problem[:MAX_ERROR_CHARS]
             attempts.append(Attempt(sql=sql, outcome="error", error=problem))
+            if looks_like_instruction(problem):
+                problem = "The query failed. Check column types and values."
             if number == MAX_RETRIES or empty:
                 if empty:
                     yield empty

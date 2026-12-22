@@ -12,6 +12,7 @@ from pydantic import BaseModel
 
 from app.data.query_runner import QueryResult
 from app.llm.client import LLMClient
+from app.llm.guardrails import PLACEHOLDER, looks_like_instruction
 from app.llm.types import CompletionRequest, CompletionResponse, LLMConfig, Message
 
 MAX_PROMPT_ROWS = 50
@@ -81,7 +82,8 @@ def unsupported_numbers(answer: str, result: QueryResult, question: str, sql: st
 def build_messages(result: QueryResult, question: str, sql: str) -> list[Message]:
     def clip(value: object) -> object:
         if isinstance(value, str | list | dict):
-            return str(value)[:MAX_CELL_CHARS]
+            text = str(value)
+            return PLACEHOLDER if looks_like_instruction(text) else text[:MAX_CELL_CHARS]
         return value
 
     shown = result.rows[:MAX_PROMPT_ROWS]

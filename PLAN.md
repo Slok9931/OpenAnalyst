@@ -179,8 +179,8 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
   - Allow-list of libraries (pandas, numpy, scipy, statsmodels, scikit-learn)
   - Returns structured output (tables, ECharts options, text), not arbitrary files
 - [x] Router agent: decides SQL vs Python vs "needs clarification"
-- [ ] Clarifying questions for ambiguous requests ("revenue by what period?")
-- [ ] Guardrails: refuse destructive operations, detect prompt injection in data values (cell contents are *data*, never instructions)
+- [x] Clarifying questions for ambiguous requests ("revenue by what period?")
+- [x] Guardrails: refuse destructive operations, detect prompt injection in data values (cell contents are *data*, never instructions)
 - [ ] Observability: per-request trace (prompts, attempts, timings, token counts), with secrets redacted
 - [ ] Tests, including **adversarial ones**: malicious SQL, `os.system` attempts, infinite loops, memory bombs, prompt injection in a CSV cell
 

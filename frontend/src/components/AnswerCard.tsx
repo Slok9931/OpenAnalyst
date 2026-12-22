@@ -28,6 +28,7 @@ export function AnswerCard({ turn, onRun }: { turn: Turn; onRun: (sql: string) =
             {STAGES[turn.stage]}
           </p>
         )}
+        {turn.warning && <p className="text-muted-foreground text-sm">{turn.warning}</p>}
         {turn.answer && <p className="whitespace-pre-line">{turn.answer}</p>}
         {turn.python?.charts.map((option, i) => (
           <Suspense key={i} fallback={null}>
