@@ -1,0 +1,64 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- event payloads and ECharts options are untyped JSON */
+import { authFetch } from './authFetch';
+import { API_URL } from './config';
+
+export interface Result {
+  columns: { name: string; dtype: string }[];
+  rows: unknown[][];
+}
+export interface Chart {
+  kind: 'bar' | 'line' | 'scatter' | 'pie' | 'kpi' | 'table';
+  option: Record<string, any> | null;
+  kpi: { label: string; value: number } | null;
+  note: string | null;
+}
+export interface Turn {
+  question: string;
+  stage?: string;
+  sql?: string | null;
+  result?: Result;
+  chart?: Chart;
+  answer?: string;
+  error?: string;
+  usage?: { total_tokens: number; cost_usd: number | null };
+}
+
+export async function request(path: string, body?: unknown, signal?: AbortSignal) {
+  return authFetch(
+    new Request(`${API_URL}/api/v1/${path}`, {
+      method: body ? 'POST' : 'GET',
+      headers: body ? { 'Content-Type': 'application/json' } : {},
+      body: body ? JSON.stringify(body) : undefined,
+      signal,
+    }),
+  );
+}
+
+export function toPatch(event: string, data: any): Partial<Turn> {
+  if (event === 'stage') return { stage: data.stage };
+  if (event === 'sql') return { sql: data.sql };
+  if (event === 'result') return { result: data };
+  if (event === 'chart') return { chart: data };
+  if (event === 'answer') return { answer: data.text };
+  if (event === 'error') return { error: data.message, sql: data.sql, stage: undefined };
+  if (event === 'done') return { usage: data, stage: undefined };
+  return {};
+}
+
+/** Read a server-sent event stream, calling `onEvent` for each complete event. */
+export async function readEvents(response: Response, onEvent: (name: string, data: any) => void) {
+  const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = '';
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) return;
+    buffer += value;
+    const blocks = buffer.split('\n\n');
+    buffer = blocks.pop()!;
+    for (const block of blocks) {
+      const name = /^event: (.*)$/m.exec(block)?.[1];
+      const data = /^data: (.*)$/m.exec(block)?.[1];
+      if (name && data) onEvent(name, JSON.parse(data));
+    }
+  }
+}

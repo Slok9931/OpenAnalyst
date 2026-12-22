@@ -1,4 +1,4 @@
-import { BarChart, HeatmapChart } from 'echarts/charts';
+import { BarChart, HeatmapChart, LineChart, PieChart, ScatterChart } from 'echarts/charts';
 import {
   AriaComponent,
   GridComponent,
@@ -14,6 +14,9 @@ import { useThemeStore } from '../store/themeStore';
 use([
   BarChart,
   HeatmapChart,
+  LineChart,
+  PieChart,
+  ScatterChart,
   AriaComponent,
   GridComponent,
   TooltipComponent,

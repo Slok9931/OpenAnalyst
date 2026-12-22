@@ -1,14 +1,11 @@
 import codecs
 import logging
-import math
 import os
 import tempfile
 import zipfile
 from collections.abc import Mapping
-from datetime import date, time, timedelta
-from decimal import Decimal
 from pathlib import Path
-from typing import Annotated, Any
+from typing import Annotated
 from uuid import UUID, uuid4
 
 import duckdb
@@ -24,6 +21,7 @@ from app.data.chart_data import build_chart_data
 from app.data.csv_loader import CsvLoadError, detect_encoding
 from app.data.dataset_checks import build_profile_with_checks
 from app.data.duckdb_store import DatasetConversionError, convert_to_parquet
+from app.data.json_values import json_value
 from app.models import Dataset, User
 from app.schemas.dataset import (
     DatasetColumnItem,
@@ -277,27 +275,6 @@ def _merge_annotations(
     return merged
 
 
-def _json_preview_value(value: object) -> Any:
-    if value is None or isinstance(value, bool | int | str):
-        return value
-    if isinstance(value, float | Decimal):
-        number = float(value)
-        return number if math.isfinite(number) else None
-    if isinstance(value, date | time):
-        return value.isoformat()
-    if isinstance(value, timedelta):
-        return value.total_seconds()
-    if isinstance(value, UUID):
-        return str(value)
-    if isinstance(value, bytes | bytearray):
-        return bytes(value).decode("utf-8", errors="replace")
-    if isinstance(value, list | tuple):
-        return [_json_preview_value(item) for item in value]
-    if isinstance(value, Mapping):
-        return {str(key): _json_preview_value(item) for key, item in value.items()}
-    return str(value)
-
-
 @router.get("/{dataset_id}", response_model=DatasetDetailResponse)
 def get_dataset(
     dataset_id: UUID,
@@ -364,10 +341,7 @@ def preview_dataset(
             [resolved_path, limit, offset],
         ).fetchall()
         rows = [
-            {
-                name: _json_preview_value(value)
-                for name, value in zip(column_names, row, strict=True)
-            }
+            {name: json_value(value) for name, value in zip(column_names, row, strict=True)}
             for row in raw_rows
         ]
         return DatasetPreviewResponse(
