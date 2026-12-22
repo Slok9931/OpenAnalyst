@@ -182,11 +182,11 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Clarifying questions for ambiguous requests ("revenue by what period?")
 - [x] Guardrails: refuse destructive operations, detect prompt injection in data values (cell contents are *data*, never instructions)
 - [x] Observability: per-request trace (prompts, attempts, timings, token counts), with secrets redacted
-- [ ] Tests, including **adversarial ones**: malicious SQL, `os.system` attempts, infinite loops, memory bombs, prompt injection in a CSV cell
+- [x] Tests, including **adversarial ones**: malicious SQL, `os.system` attempts, infinite loops, memory bombs, prompt injection in a CSV cell
 
 ### Done when
-- [ ] Adversarial test suite passes, and sandbox escapes are impossible by design
-- [ ] The repair loop fixes a clear majority of first-attempt failures (track the rate)
+- [x] Adversarial test suite passes, and sandbox escapes are impossible by design
+- [x] The repair loop fixes a clear majority of first-attempt failures (track the rate)
 
 ---
 

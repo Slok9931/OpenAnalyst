@@ -1,5 +1,6 @@
 """Host-side tests run the runner as a plain process. Container tests need Docker."""
 
+import os
 import shutil
 import subprocess
 import sys
@@ -95,7 +96,10 @@ def _has_image() -> bool:
     return check.returncode == 0
 
 
-needs_docker = pytest.mark.skipif(not _has_image(), reason="sandbox image is not built")
+needs_docker = pytest.mark.skipif(
+    not os.environ.get("REQUIRE_SANDBOX") and not _has_image(),
+    reason="sandbox image is not built",
+)
 
 
 @needs_docker
