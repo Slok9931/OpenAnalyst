@@ -1,0 +1,76 @@
+import asyncio
+from typing import Any, cast
+
+import pytest
+
+from app.llm.client import LLMClient
+from app.llm.text_to_sql import (
+    MAX_QUESTION_CHARS,
+    SQLGenerationError,
+    build_messages,
+    generate_sql,
+    parse_reply,
+)
+from app.llm.types import CompletionRequest, CompletionResponse, LLMConfig
+
+
+class StubClient:
+    def __init__(self, content: str, finish_reason: str = "stop") -> None:
+        self.reply = CompletionResponse(content=content, model="m", finish_reason=finish_reason)
+        self.requests: list[CompletionRequest] = []
+
+    async def complete(self, request: CompletionRequest) -> CompletionResponse:
+        self.requests.append(request)
+        return self.reply
+
+
+def run(stub: StubClient) -> Any:
+    return asyncio.run(
+        generate_sql(
+            cast(LLMClient, stub),
+            LLMConfig(model="m"),
+            schema_text="Table: dataset (3 rows, 1 cols)",
+            question="How many rows?",
+        )
+    )
+
+
+def test_sends_schema_and_question_and_returns_sql() -> None:
+    stub = StubClient('```sql\nSELECT COUNT(*) AS "rows" FROM dataset;\n```')
+
+    result = run(stub)
+
+    assert result.sql == 'SELECT COUNT(*) AS "rows" FROM dataset'
+    assert result.refusal is None
+    system, user = stub.requests[0].messages
+    assert system.role == "system" and "DuckDB" in system.content
+    assert "Table: dataset" in user.content and "How many rows?" in user.content
+
+
+@pytest.mark.parametrize(
+    "reply",
+    ["SELECT 1", "<think>SELECT 2</think>\n```\nSELECT 1\n```", "Here:\n```SQL\nSELECT 1;\n```"],
+)
+def test_accepts_common_reply_shapes(reply: str) -> None:
+    assert parse_reply(reply) == ("SELECT 1", None)
+
+
+def test_reports_a_refusal() -> None:
+    assert parse_reply("CANNOT_ANSWER: no date column") == (None, "no date column")
+
+
+@pytest.mark.parametrize("reply", ["", "I am not sure.", "```sql\nDROP TABLE dataset\n```"])
+def test_rejects_replies_without_a_select(reply: str) -> None:
+    with pytest.raises(SQLGenerationError):
+        parse_reply(reply)
+
+
+def test_rejects_a_cut_off_reply() -> None:
+    with pytest.raises(SQLGenerationError):
+        run(StubClient("SELECT 1", finish_reason="length"))
+
+
+@pytest.mark.parametrize("question", ["  ", "x" * (MAX_QUESTION_CHARS + 1)])
+def test_rejects_bad_questions(question: str) -> None:
+    with pytest.raises(ValueError):
+        build_messages("schema", question)

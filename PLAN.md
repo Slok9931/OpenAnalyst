@@ -149,7 +149,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 **Goal:** the first end-to-end "ask a question, get a trustworthy answer" flow.
 
 ### Tasks
-- [ ] Prompt v1: system prompt + schema summary + user question → **DuckDB SQL**
+- [x] Prompt v1: system prompt + schema summary + user question → **DuckDB SQL**
 - [ ] **SQL validation** with `sqlglot`: parse, allow only `SELECT`, verify tables/columns exist, add a row limit
 - [ ] Execute against DuckDB in read-only mode with a timeout
 - [ ] **Result → visualization:** deterministic rules choose a chart type from the result shape (1 category + 1 number → bar; date + number → line; 2 numbers → scatter; 1 number → KPI card) and build an **ECharts option JSON** on the backend
