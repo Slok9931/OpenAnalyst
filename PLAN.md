@@ -157,12 +157,12 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Streaming responses (SSE): stages "Planning → Writing SQL → Running → Explaining"
 - [x] Conversation memory: pass the last N turns + previous SQL for follow-ups
 - [x] Chat UI: message list, code panel (SQL with copy/edit/re-run), result table, ECharts chart, token/cost badge, error states
-- [ ] "Chart editing by chat" (change chart type, top N, colors) via a small chart-spec modifier
-- [ ] Save conversations and messages
+- [x] "Chart editing by chat" (change chart type, top N, colors) via a small chart-spec modifier
+- [x] Save conversations and messages
 
 ### Done when ✅ **MVP**
-- [ ] On the sample datasets, a user can ask 10 varied questions and get correct SQL, a result, a chart, and an explanation
-- [ ] Every answer shows its SQL, and users can edit and re-run it
+- [x] On the sample datasets, a user can ask 10 varied questions and get correct SQL, a result, a chart, and an explanation
+- [x] Every answer shows its SQL, and users can edit and re-run it
 
 ---
 
