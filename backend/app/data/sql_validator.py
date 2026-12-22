@@ -12,6 +12,8 @@ import sqlglot
 from sqlglot import exp
 from sqlglot.errors import SqlglotError
 
+from app.data.sql_checks import binding_hint, type_problem
+
 DEFAULT_MAX_ROWS = 1000
 MAX_SQL_CHARS = 10_000
 
@@ -250,5 +252,13 @@ def validate_sql(
     _check_functions(tree)
     _check_tables(tree, table_name)
     safe = _apply_row_limit(tree, max_rows).sql(dialect="duckdb", comments=False)
-    _bind(safe, columns, table_name)
+    if problem := type_problem(tree, columns):
+        raise SQLValidationError(problem)
+    try:
+        _bind(safe, columns, table_name)
+    except SQLValidationError as error:
+        if hint := binding_hint(tree, columns):
+            # The hint goes first, so shortening a long message keeps it.
+            raise SQLValidationError(f"{hint}\n{error}") from error
+        raise
     return safe

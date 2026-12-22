@@ -171,8 +171,8 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 **Goal:** make failures recoverable and execution safe.
 
 ### Tasks
-- [ ] **Repair loop:** on SQL error or empty/suspicious result, send the error + previous attempt back; max 2–3 retries; record each attempt for debugging
-- [ ] Pre-execution checks: column-name fuzzy matching ("Did you mean `avg_rating`?"), type compatibility
+- [x] **Repair loop:** on SQL error or empty/suspicious result, send the error + previous attempt back; max 2–3 retries; record each attempt for debugging
+- [x] Pre-execution checks: column-name fuzzy matching ("Did you mean `avg_rating`?"), type compatibility
 - [ ] Python analysis path (for stats, forecasting, custom plots) **only** inside the sandbox:
   - No network access, no filesystem access beyond a scratch dir
   - CPU, memory, and wall-time limits; output size limits
