@@ -152,7 +152,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Prompt v1: system prompt + schema summary + user question → **DuckDB SQL**
 - [x] **SQL validation** with `sqlglot`: parse, allow only `SELECT`, verify tables/columns exist, add a row limit
 - [x] Execute against DuckDB in read-only mode with a timeout
-- [ ] **Result → visualization:** deterministic rules choose a chart type from the result shape (1 category + 1 number → bar; date + number → line; 2 numbers → scatter; 1 number → KPI card) and build an **ECharts option JSON** on the backend
+- [x] **Result → visualization:** deterministic rules choose a chart type from the result shape (1 category + 1 number → bar; date + number → line; 2 numbers → scatter; 1 number → KPI card) and build an **ECharts option JSON** on the backend
 - [ ] Explanation step: the LLM receives the question + SQL + *the actual result rows* and writes a short plain-English answer (it must only reference numbers present in the result)
 - [ ] Streaming responses (SSE): stages "Planning → Writing SQL → Running → Explaining"
 - [ ] Conversation memory: pass the last N turns + previous SQL for follow-ups
