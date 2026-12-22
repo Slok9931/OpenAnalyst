@@ -10,7 +10,7 @@ import { ErrorAlert } from './Page';
 // Loaded on demand, because ECharts is large.
 const EChart = lazy(() => import('./EChart').then((m) => ({ default: m.EChart })));
 const STAGES: Record<string, string> = {
-  planning: 'Planning', writing_sql: 'Writing SQL', fixing: 'Fixing the query', running: 'Running', explaining: 'Explaining',
+  planning: 'Planning', writing_code: 'Writing Python', writing_sql: 'Writing SQL', fixing: 'Fixing the query', running: 'Running', explaining: 'Explaining',
 };
 
 export function AnswerCard({ turn, onRun }: { turn: Turn; onRun: (sql: string) => void }) {
@@ -28,7 +28,34 @@ export function AnswerCard({ turn, onRun }: { turn: Turn; onRun: (sql: string) =
             {STAGES[turn.stage]}
           </p>
         )}
-        {turn.answer && <p>{turn.answer}</p>}
+        {turn.answer && <p className="whitespace-pre-line">{turn.answer}</p>}
+        {turn.python?.charts.map((option, i) => (
+          <Suspense key={i} fallback={null}>
+            <EChart option={option} label={`Chart ${i + 1} for: ${turn.question}`} height={300} />
+          </Suspense>
+        ))}
+        {turn.python?.tables.map((table, i) => (
+          <div key={i} className="max-h-64 overflow-auto rounded-md border">
+            <table className="w-full text-sm">
+              <thead className="bg-muted">
+                <tr>{table.columns.map((name, j) => <th key={j} className="px-3 py-2 text-left">{name}</th>)}</tr>
+              </thead>
+              <tbody>
+                {table.rows.slice(0, 50).map((row, j) => (
+                  <tr key={j} className="border-t">
+                    {row.map((value, k) => <td key={k} className="px-3 py-1.5">{String(value ?? 'null')}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ))}
+        {turn.code && (
+          <details>
+            <summary className="cursor-pointer text-sm font-medium">Python code</summary>
+            <pre className="bg-muted mt-2 overflow-auto rounded-md p-3 text-sm">{turn.code}</pre>
+          </details>
+        )}
         {turn.error && <ErrorAlert message={turn.error} />}
         {chart?.kpi && (
           <p className="text-3xl font-semibold">

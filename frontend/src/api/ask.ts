@@ -17,6 +17,12 @@ export interface Turn {
   stage?: string;
   sql?: string | null;
   result?: Result;
+  code?: string;
+  python?: {
+    tables: { columns: string[]; rows: unknown[][] }[];
+    charts: Record<string, any>[];
+    texts: string[];
+  };
   chart?: Chart;
   answer?: string;
   error?: string;
@@ -37,6 +43,8 @@ export async function request(path: string, body?: unknown, signal?: AbortSignal
 export function toPatch(event: string, data: any): Partial<Turn> {
   if (event === 'stage') return { stage: data.stage };
   if (event === 'sql') return { sql: data.sql };
+  if (event === 'code') return { code: data.code };
+  if (event === 'python') return { python: data };
   if (event === 'result') return { result: data };
   if (event === 'chart') return { chart: data };
   if (event === 'answer') return { answer: data.text };

@@ -67,7 +67,7 @@ export function ChatPage() {
       else if (loaded.length) {
         const meta = m.result_metadata ?? {};
         Object.assign(loaded.at(-1)!, {
-          sql: m.sql_query, result: meta.result, chart: meta.chart, usage: meta.usage,
+          sql: m.sql_query, code: meta.code, python: meta.python, result: meta.result, chart: meta.chart, usage: meta.usage,
           [meta.error ? 'error' : 'answer']: m.content,
         });
       }

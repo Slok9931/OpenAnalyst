@@ -19,13 +19,18 @@ class FakeClient:
     def __init__(self) -> None:
         self.replies: list[str | Exception] = []
         self.requests: list[CompletionRequest] = []
+        self.route = "SQL"
+        self.routing: list[CompletionRequest] = []
 
     async def complete(self, request: CompletionRequest) -> CompletionResponse:
+        usage = Usage(prompt_tokens=10, completion_tokens=5, total_tokens=15)
+        if request.messages[0].content.startswith("Choose how to answer"):
+            self.routing.append(request)
+            return CompletionResponse(content=self.route, model="m", usage=usage)
         self.requests.append(request)
         reply = self.replies.pop(0)
         if isinstance(reply, Exception):
             raise reply
-        usage = Usage(prompt_tokens=10, completion_tokens=5, total_tokens=15)
         return CompletionResponse(content=reply, model="m", finish_reason="stop", usage=usage)
 
 
@@ -102,8 +107,8 @@ def test_streams_every_step_and_records_usage(client: TestClient, fake: FakeClie
     assert by_name["result"]["rows"] == [["south", 30], ["north", 15]]
     assert by_name["chart"]["kind"] == "bar"
     assert by_name["answer"]["from_model"] is True
-    assert by_name["done"]["total_tokens"] == 30
-    assert client.get("/api/v1/usage/summary", headers=headers).json()["totals"]["calls"] == 2
+    assert by_name["done"]["total_tokens"] == 45
+    assert client.get("/api/v1/usage/summary", headers=headers).json()["totals"]["calls"] == 3
 
 
 @pytest.mark.parametrize(
@@ -162,7 +167,7 @@ def test_repairs_a_failed_query(client: TestClient, fake: FakeClient) -> None:
     assert "fixing" in [data.get("stage") for _, data in events]
     assert events[-1][0] == "done"
     assert "regin" in fake.requests[1].messages[-1].content
-    assert client.get("/api/v1/usage/summary", headers=headers).json()["totals"]["calls"] == 3
+    assert client.get("/api/v1/usage/summary", headers=headers).json()["totals"]["calls"] == 4
 
 
 @pytest.mark.parametrize("second", ["same", "broken"])

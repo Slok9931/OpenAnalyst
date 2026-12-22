@@ -61,4 +61,4 @@ def test_conversations_are_private_and_can_be_deleted(client: TestClient, fake: 
     assert client.get("/api/v1/conversations", headers=other).json()["total"] == 0
     assert client.delete(url, headers=owner).status_code == 204
     assert client.get(url, headers=owner).status_code == 404
-    assert client.get("/api/v1/usage/summary", headers=owner).json()["totals"]["calls"] == 2
+    assert client.get("/api/v1/usage/summary", headers=owner).json()["totals"]["calls"] == 3

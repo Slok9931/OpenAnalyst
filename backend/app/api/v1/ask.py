@@ -1,7 +1,8 @@
 """Ask a question about a dataset. The answer is streamed as server-sent events.
 
 Events, in order: `conversation`, `stage` (planning, writing_sql, running, explaining), `sql`, `result`,
-`chart`, `answer`, `done`. The `fixing` stage means a failed or empty query is being retried. A failure ends the stream with `error` instead of `done`.
+`chart`, `answer`, `done`. The `fixing` stage means a failed or empty query is being retried.
+Python analysis sends `code` and `python` in place of `sql`, `result` and `chart`. A failure ends the stream with `error` instead of `done`.
 The question is saved at the start and the reply at the end.
 """
 
@@ -32,6 +33,7 @@ from app.data.conversations import (
     add_message,
     create_conversation,
     get_owned_conversation,
+    pending_clarification,
     recent_turns,
 )
 from app.data.dataset_checks import build_profile_with_checks
@@ -58,12 +60,15 @@ from app.llm.errors import (
     LLMError,
 )
 from app.llm.explanation import explain_result
+from app.llm.python_analysis import PythonGenerationError, generate_python
 from app.llm.repair import Attempt, Outcome, write_and_run
 from app.llm.resolver import ResolvedProvider, resolve_llm_target
-from app.llm.text_to_sql import TABLE_NAME, SQLGenerationError
+from app.llm.router import choose_route
+from app.llm.text_to_sql import MAX_QUESTION_CHARS, TABLE_NAME, SQLGenerationError
 from app.llm.types import CompletionRequest, CompletionResponse, Usage
 from app.llm.usage import estimate_cost
 from app.models import Dataset
+from app.sandbox.executor import SandboxError, SandboxOutput, run_python
 from app.schemas.ask import AskRequest, QueryRequest, QueryResponse
 
 logger = logging.getLogger(__name__)
@@ -74,6 +79,9 @@ MAX_RUNNING_QUERIES = 4
 QUEUE_TIMEOUT_SECONDS = 10.0
 MAX_SAVED_ROWS = 200
 _query_slots = threading.BoundedSemaphore(MAX_RUNNING_QUERIES)
+
+
+_sandbox_slots = threading.BoundedSemaphore(2)
 
 
 class _ServerBusy(Exception):
@@ -179,6 +187,15 @@ def _run(sql: str, path: Path) -> QueryResult:
         _query_slots.release()
 
 
+def _run_code(code: str, path: Path) -> SandboxOutput:
+    if not _sandbox_slots.acquire(timeout=QUEUE_TIMEOUT_SECONDS):
+        raise _ServerBusy
+    try:
+        return run_python(code, path)
+    finally:
+        _sandbox_slots.release()
+
+
 @router.post("/{dataset_id}/ask", response_class=StreamingResponse)
 async def ask_dataset(
     dataset_id: UUID,
@@ -218,6 +235,11 @@ async def ask_dataset(
         if conversation is None or conversation.dataset_id != dataset_id:
             raise HTTPException(status_code=404, detail="Conversation not found")
         history = recent_turns(db, conversation_id)
+    pending = pending_clarification(db, conversation_id) if conversation_id else None
+    typed = question
+    if pending:
+        asked_about, asked = pending
+        question = f"{asked_about}\nYou asked: {asked}\nAnswer: {typed}"[:MAX_QUESTION_CHARS]
 
     profile, descriptions, metrics = dataset.profile, dataset.column_descriptions, dataset.metrics
     if conversation_id is None:
@@ -225,7 +247,7 @@ async def ask_dataset(
             db, owner_id=user.id, dataset_id=dataset_id, title=question
         )
     saved_id = conversation_id
-    add_message(db, saved_id, role="user", content=question)
+    add_message(db, saved_id, role="user", content=typed)
 
     client = _RecordingClient(
         llm,
@@ -239,6 +261,8 @@ async def ask_dataset(
     model_client = cast(LLMClient, client)
 
     def save(content: str, sql: str | None, metadata: dict[str, Any]) -> None:
+        if pending:
+            metadata = {**metadata, "full_question": question}
         try:
             add_message(db, saved_id, role="assistant", content=content, sql=sql, metadata=metadata)
         except SQLAlchemyError:
@@ -264,6 +288,46 @@ async def ask_dataset(
                 _schema_and_columns, path, profile, question, descriptions, metrics
             )
 
+            client.purpose = "routing"
+            route = await choose_route(
+                model_client,
+                target.config,
+                schema_text=schema,
+                question=question,
+                history=history,
+                allow_python=settings.python_analysis_enabled,
+                allow_clarify=pending is None,  # Never ask twice in a row.
+            )
+            if route.kind == "clarify":
+                save(route.question, None, {"clarification": True, "full_question": question})
+                yield _event("answer", {"text": route.question, "from_model": True})
+                yield _event("done", client.summary())
+                return
+
+            if route.kind == "python":
+                client.purpose = "python_generation"
+                yield _event("stage", {"stage": "writing_code"})
+                code = await generate_python(
+                    model_client, target.config, schema_text=schema, question=question
+                )
+                yield _event("code", {"code": code})
+                yield _event("stage", {"stage": "running"})
+                output = await asyncio.to_thread(_run_code, code, path)
+                if output.error:
+                    save(output.error, None, {"error": "python_error", "code": code})
+                    yield _event("error", {"code": "python_error", "message": output.error})
+                    return
+                python = output.model_dump()
+                for table in python["tables"]:
+                    table["rows"] = table["rows"][:MAX_SAVED_ROWS]
+                text = "\n".join(output.texts) or "The results are shown below."
+                yield _event("python", python)
+                save(text, None, {"code": code, "python": python, "usage": client.summary()})
+                yield _event("answer", {"text": text, "from_model": True})
+                yield _event("done", client.summary())
+                return
+
+            client.purpose = "sql_generation"
             yield _event("stage", {"stage": "writing_sql"})
 
             async def execute(candidate: str) -> tuple[str, QueryResult]:
@@ -337,6 +401,8 @@ async def ask_dataset(
                 timeout_seconds=target.config.timeout_seconds,
             )
             yield fail(diagnosis.code, diagnosis.message)
+        except (PythonGenerationError, SandboxError) as exc:
+            yield fail("python_error", str(exc))
         except SQLGenerationError as exc:
             yield fail("no_sql", f"{exc}. Try rephrasing the question.")
         except SQLValidationError as exc:

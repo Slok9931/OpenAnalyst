@@ -173,12 +173,12 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 ### Tasks
 - [x] **Repair loop:** on SQL error or empty/suspicious result, send the error + previous attempt back; max 2–3 retries; record each attempt for debugging
 - [x] Pre-execution checks: column-name fuzzy matching ("Did you mean `avg_rating`?"), type compatibility
-- [ ] Python analysis path (for stats, forecasting, custom plots) **only** inside the sandbox:
+- [x] Python analysis path (for stats, forecasting, custom plots) **only** inside the sandbox:
   - No network access, no filesystem access beyond a scratch dir
   - CPU, memory, and wall-time limits; output size limits
   - Allow-list of libraries (pandas, numpy, scipy, statsmodels, scikit-learn)
   - Returns structured output (tables, ECharts options, text), not arbitrary files
-- [ ] Router agent: decides SQL vs Python vs "needs clarification"
+- [x] Router agent: decides SQL vs Python vs "needs clarification"
 - [ ] Clarifying questions for ambiguous requests ("revenue by what period?")
 - [ ] Guardrails: refuse destructive operations, detect prompt injection in data values (cell contents are *data*, never instructions)
 - [ ] Observability: per-request trace (prompts, attempts, timings, token counts), with secrets redacted
