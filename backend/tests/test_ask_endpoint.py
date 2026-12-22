@@ -56,12 +56,19 @@ def upload(client: TestClient, headers: dict[str, str]) -> str:
 
 
 def ask(
-    client: TestClient, headers: dict[str, str], dataset_id: str
+    client: TestClient,
+    headers: dict[str, str],
+    dataset_id: str,
+    conversation_id: str | None = None,
 ) -> list[tuple[str, dict[str, Any]]]:
     response = client.post(
         f"/api/v1/datasets/{dataset_id}/ask",
         headers=headers,
-        json={"question": "Total by region?", "provider": PROVIDER},
+        json={
+            "question": "Total by region?",
+            "provider": PROVIDER,
+            "conversation_id": conversation_id,
+        },
     )
     assert response.status_code == 200, response.text
     assert response.headers["content-type"].startswith("text/event-stream")
@@ -80,6 +87,7 @@ def test_streams_every_step_and_records_usage(client: TestClient, fake: FakeClie
     events = ask(client, headers, dataset_id)
 
     assert [data.get("stage", name) for name, data in events] == [
+        "conversation",
         "planning",
         "writing_sql",
         "sql",

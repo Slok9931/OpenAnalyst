@@ -1,7 +1,8 @@
 """Ask a question about a dataset. The answer is streamed as server-sent events.
 
-Events, in order: `stage` (planning, writing_sql, running, explaining), `sql`, `result`,
+Events, in order: `conversation`, `stage` (planning, writing_sql, running, explaining), `sql`, `result`,
 `chart`, `answer`, `done`. A failure ends the stream with `error` instead of `done`.
+The question is saved at the start and the reply at the end.
 """
 
 import asyncio
@@ -26,6 +27,12 @@ from app.api.v1.providers import (
     Catalog,
     DatabaseSession,
     OptionalEncryptor,
+)
+from app.data.conversations import (
+    add_message,
+    create_conversation,
+    get_owned_conversation,
+    recent_turns,
 )
 from app.data.dataset_checks import build_profile_with_checks
 from app.data.query_runner import (
@@ -64,6 +71,7 @@ router = APIRouter(prefix="/datasets", tags=["ask"])
 
 MAX_RUNNING_QUERIES = 4
 QUEUE_TIMEOUT_SECONDS = 10.0
+MAX_SAVED_ROWS = 200  # Enough to redraw an answer. Re-running the SQL gives the rest.
 _query_slots = threading.BoundedSemaphore(MAX_RUNNING_QUERIES)
 
 
@@ -82,6 +90,7 @@ class _RecordingClient:
         db: Session,
         owner_id: UUID,
         catalog: ModelCatalog,
+        conversation_id: UUID,
         is_disconnected: Callable[[], Awaitable[bool]],
     ) -> None:
         self.client = client
@@ -89,6 +98,7 @@ class _RecordingClient:
         self.db = db
         self.owner_id = owner_id
         self.catalog = catalog
+        self.conversation_id = conversation_id
         self.is_disconnected = is_disconnected
         self.purpose = "sql_generation"
         self.total_tokens = 0
@@ -118,6 +128,7 @@ class _RecordingClient:
                 provider=self.target.spec.id,
                 model=self.target.model,
                 purpose=self.purpose,
+                conversation_id=self.conversation_id,
                 usage=usage,
                 cost=cost,
                 latency_ms=round((time.perf_counter() - started) * 1000),
@@ -200,21 +211,49 @@ async def ask_dataset(
     except LLMConfigurationError as exc:
         raise HTTPException(status_code=422, detail=exc.message) from None
 
+    question = body.question.strip()
+    history: list[tuple[str, str]] = []
+    conversation_id = body.conversation_id
+    if conversation_id is not None:
+        conversation = get_owned_conversation(db, conversation_id, user.id)
+        if conversation is None or conversation.dataset_id != dataset_id:
+            raise HTTPException(status_code=404, detail="Conversation not found")
+        history = recent_turns(db, conversation_id)
+
     profile, descriptions, metrics = dataset.profile, dataset.column_descriptions, dataset.metrics
+    if conversation_id is None:
+        conversation_id = create_conversation(
+            db, owner_id=user.id, dataset_id=dataset_id, title=question
+        )
+    saved_id = conversation_id
+    add_message(db, saved_id, role="user", content=question)
+
     client = _RecordingClient(
         llm,
         target,
         db=db,
         owner_id=user.id,
         catalog=catalog,
+        conversation_id=saved_id,
         is_disconnected=http_request.is_disconnected,
     )
     model_client = cast(LLMClient, client)  # Both steps only call `complete`.
-    question = body.question.strip()
+
+    def save(content: str, sql: str | None, metadata: dict[str, Any]) -> None:
+        try:
+            add_message(db, saved_id, role="assistant", content=content, sql=sql, metadata=metadata)
+        except SQLAlchemyError:
+            db.rollback()
+            logger.warning("Could not save the reply")
+
+    def fail(code: str, message: str, sql: str | None = None) -> str:
+        save(message, sql, {"error": code})
+        return _event("error", {"code": code, "message": message, "sql": sql})
 
     async def events() -> AsyncIterator[str]:
         sql: str | None = None
         try:
+            yield _event("conversation", {"id": str(saved_id)})
             yield _event("stage", {"stage": "planning"})
             schema, columns = await asyncio.to_thread(
                 _schema_and_columns, path, profile, question, descriptions, metrics
@@ -222,9 +261,14 @@ async def ask_dataset(
 
             yield _event("stage", {"stage": "writing_sql"})
             generation = await generate_sql(
-                model_client, target.config, schema_text=schema, question=question
+                model_client,
+                target.config,
+                schema_text=schema,
+                question=question,
+                history=history,
             )
             if generation.sql is None:
+                save(generation.refusal or "", None, {"from_model": True})
                 yield _event("answer", {"text": generation.refusal, "from_model": True})
                 yield _event("done", client.summary())
                 return
@@ -235,12 +279,26 @@ async def ask_dataset(
             yield _event("stage", {"stage": "running"})
             result = await asyncio.to_thread(_run, sql, path)
             yield _event("result", result.model_dump())
-            yield _event("chart", visualize(result).model_dump())
+            chart = visualize(result).model_dump()
+            yield _event("chart", chart)
 
             yield _event("stage", {"stage": "explaining"})
             client.purpose = "explanation"
             answer = await explain_result(
                 model_client, target.config, question=question, sql=sql, result=result
+            )
+            saved = result.model_dump()
+            saved["rows"] = saved["rows"][:MAX_SAVED_ROWS]
+            save(
+                answer.text,
+                sql,
+                {
+                    "result": saved,
+                    "row_count": len(result.rows),
+                    "chart": chart,
+                    "from_model": answer.from_model,
+                    "usage": client.summary(),
+                },
             )
             yield _event("answer", {"text": answer.text, "from_model": answer.from_model})
             yield _event("done", client.summary())
@@ -253,31 +311,27 @@ async def ask_dataset(
                 model=target.model,
                 timeout_seconds=target.config.timeout_seconds,
             )
-            yield _error(diagnosis.code, diagnosis.message)
+            yield fail(diagnosis.code, diagnosis.message)
         except SQLGenerationError as exc:
-            yield _error("no_sql", f"{exc}. Try rephrasing the question.")
+            yield fail("no_sql", f"{exc}. Try rephrasing the question.")
         except SQLValidationError as exc:
-            yield _error("invalid_sql", str(exc), sql)
+            yield fail("invalid_sql", str(exc), sql)
         except QueryTimeoutError as exc:
-            yield _error("query_timeout", str(exc), sql)
+            yield fail("query_timeout", str(exc), sql)
         except QueryMemoryError as exc:
-            yield _error("query_memory", str(exc), sql)
+            yield fail("query_memory", str(exc), sql)
         except QueryExecutionError:
             # The database message can name server paths, so it is not sent.
             logger.warning("Query failed", exc_info=True)
-            yield _error("query_failed", "The query could not be run", sql)
+            yield fail("query_failed", "The query could not be run", sql)
         except _ServerBusy:
-            yield _error("busy", "The server is busy. Try again shortly.", sql)
+            yield fail("busy", "The server is busy. Try again shortly.", sql)
         except Exception:
             logger.exception("Ask failed")
-            yield _error("internal_error", "An internal error occurred")
+            yield fail("internal_error", "An internal error occurred")
 
     return StreamingResponse(
         events(),
         media_type="text/event-stream",
         headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
-
-
-def _error(code: str, message: str, sql: str | None = None) -> str:
-    return _event("error", {"code": code, "message": message, "sql": sql})

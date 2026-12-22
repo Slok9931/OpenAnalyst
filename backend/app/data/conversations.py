@@ -1,0 +1,77 @@
+"""Store conversations and read back the turns a follow-up question needs."""
+
+from datetime import UTC, datetime
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.models import Conversation, Message
+
+MAX_HISTORY_TURNS = 3
+MAX_TITLE_CHARS = 80
+
+
+def create_conversation(db: Session, *, owner_id: UUID, dataset_id: UUID, title: str) -> UUID:
+    title = " ".join(title.split())[:MAX_TITLE_CHARS]
+    conversation = Conversation(owner_id=owner_id, dataset_id=dataset_id, title=title)
+    db.add(conversation)
+    db.commit()
+    return conversation.id
+
+
+def get_owned_conversation(
+    db: Session, conversation_id: UUID, owner_id: UUID
+) -> Conversation | None:
+    conversation = db.get(Conversation, conversation_id)
+    if conversation is None or conversation.owner_id != owner_id:
+        return None
+    return conversation
+
+
+def add_message(
+    db: Session,
+    conversation_id: UUID,
+    *,
+    role: str,
+    content: str,
+    sql: str | None = None,
+    metadata: dict[str, Any] | None = None,
+) -> None:
+    # Set here, because the database default is too coarse to order a fast exchange.
+    now = datetime.now(UTC)
+    db.add(
+        Message(
+            conversation_id=conversation_id,
+            role=role,
+            content=content,
+            sql_query=sql,
+            result_metadata=metadata,
+            created_at=now,
+        )
+    )
+    conversation = db.get(Conversation, conversation_id)
+    if conversation is not None:
+        conversation.updated_at = now
+    db.commit()
+
+
+def recent_turns(db: Session, conversation_id: UUID) -> list[tuple[str, str]]:
+    """The last questions that were answered with SQL, oldest first, as (question, sql)."""
+    messages = db.scalars(
+        select(Message)
+        .where(Message.conversation_id == conversation_id)
+        .order_by(Message.created_at)
+    ).all()
+    turns: list[tuple[str, str]] = []
+    question: str | None = None
+    for message in messages:
+        if message.role == "user":
+            question = message.content
+            continue
+        failed = (message.result_metadata or {}).get("error")
+        if question is not None and message.sql_query and not failed:
+            turns.append((question, message.sql_query))
+        question = None
+    return turns[-MAX_HISTORY_TURNS:]
