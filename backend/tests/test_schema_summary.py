@@ -172,7 +172,6 @@ def test_progressive_compaction_prefers_keeping_all_columns_before_dropping() ->
     profile = DatasetProfile(version=1, row_count=100, column_count=12, columns=columns)
 
     full_text = build_schema_text(profile, max_chars=None)
-    # Pick a budget smaller than full text, large enough to keep all 12 columns in compact/minimal.
     tight_budget = len(full_text) - 80
     summary = build_schema_summary(profile, max_chars=tight_budget, output_format="text")
 
@@ -265,14 +264,12 @@ def test_wide_table_truncation_prioritizes_relevant_and_informative_columns() ->
     assert summary.included_column_count == 6
     assert summary.omitted_column_count == 58
     retained_names = [col.name for col in summary.columns]
-    # Must retain focused, question-matched, and described high-value columns, never empty/constant.
     assert "internal_code" in retained_names
     assert "order_date" in retained_names
     assert "revenue_usd" in retained_names
     assert "customer_tier" in retained_names
     assert "empty_notes" not in retained_names
     assert "constant_flag" not in retained_names
-    # Original column ordering is preserved among retained columns.
     positions = {col.name: col.position for col in columns}
     assert [positions[name] for name in retained_names] == sorted(
         positions[name] for name in retained_names

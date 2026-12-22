@@ -14,7 +14,7 @@ class AskRequest(BaseModel):
 
     question: str = Field(min_length=1, max_length=MAX_QUESTION_CHARS, pattern=r"\S")
     provider: ProviderSelection
-    conversation_id: UUID | None = None  # Omit to start a new conversation.
+    conversation_id: UUID | None = None
 
 
 class QueryRequest(BaseModel):

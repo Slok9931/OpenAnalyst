@@ -50,7 +50,6 @@ def test_list_datasets_returns_only_owned_datasets_newest_first(client: TestClie
     second = upload_csv(client, owner_token, "second.csv", "id,val\n1,10\n2,20\n")
     upload_csv(client, other_token, "secret.csv", "id,val\n9,99\n")
 
-    # Ensure distinct created_at timestamps to verify newest-first ordering deterministically.
     session = next(app.dependency_overrides[get_db]())
     try:
         d1 = session.get(Dataset, UUID(str(first["id"])))

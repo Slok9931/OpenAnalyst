@@ -35,7 +35,6 @@ class ColumnProfile(BaseModel):
     median: float | None = None
     q75: float | None = None
 
-    # String columns only.
     min_length: int | None = None
     max_length: int | None = None
     avg_length: float | None = None

@@ -96,6 +96,6 @@ def configure_logging(level: int = logging.INFO) -> None:
     )
     if handler is None:
         handler = logging.StreamHandler(sys.stdout)
-        handler._openanalyst_json = True  # type: ignore[attr-defined]
+        handler._openanalyst_json = True
         root_logger.addHandler(handler)
     handler.setFormatter(JsonRedactingFormatter())

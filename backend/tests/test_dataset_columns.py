@@ -76,7 +76,6 @@ def test_patch_and_get_column_descriptions_and_metrics(client: TestClient) -> No
         "avg_order_qty": "AVG(quantity)",
     }
 
-    # Partial update: only touch quantity, remove region via empty string and avg_order_qty via null.
     second_patch = client.patch(
         f"/api/v1/datasets/{dataset_id}/columns",
         headers=headers,
@@ -109,7 +108,6 @@ def test_patch_and_get_column_descriptions_and_metrics(client: TestClient) -> No
         "order_count": "COUNT(*)",
     }
 
-    # Verify DB persistence and integration with schema summary builder.
     session = next(app.dependency_overrides[get_db]())
     try:
         dataset = session.get(Dataset, UUID(dataset_id))

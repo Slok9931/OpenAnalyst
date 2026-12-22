@@ -14,7 +14,7 @@ from app.llm.types import CompletionRequest, CompletionResponse, LLMConfig, Mess
 PROMPT_VERSION = 2
 TABLE_NAME = "dataset"
 MAX_QUESTION_CHARS = 2000
-MAX_OUTPUT_TOKENS = 2000  # Leaves room for models that reason before answering.
+MAX_OUTPUT_TOKENS = 2000
 CANNOT_ANSWER = "CANNOT_ANSWER:"
 
 SYSTEM_PROMPT = f"""You translate a question about one table into a DuckDB SQL query.

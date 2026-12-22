@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 
 from tests.test_ask_endpoint import SQL, FakeClient, ask, fake, sign_up, upload
 
-__all__ = ["fake"]  # The fixture is shared with the ask tests.
+__all__ = ["fake"]
 
 REPLY = f"```sql\n{SQL}\n```"
 

@@ -39,7 +39,6 @@ def add_message(
     sql: str | None = None,
     metadata: dict[str, Any] | None = None,
 ) -> None:
-    # Set here, because the database default is too coarse to order a fast exchange.
     now = datetime.now(UTC)
     db.add(
         Message(

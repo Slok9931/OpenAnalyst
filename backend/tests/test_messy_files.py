@@ -68,12 +68,10 @@ def test_upload_handles_corrupted_utf8_bytes_via_fallback_and_rejects_binary_gar
     token = register_user(client, "bad-bytes@example.com")
     headers = {"Authorization": f"Bearer {token}"}
 
-    # Corrupted single-byte sequence (invalid in UTF-8 and undefined in cp1252) falls back safely.
     messy_csv = b"name,note\nAlice,ok\nBob,bad\x81byte\n"
     uploaded = upload_file(client, token, "corrupted.csv", messy_csv, "text/csv")
     assert uploaded["row_count"] == 2
 
-    # Actual binary payload (PNG header with control bytes) disguised as .csv is rejected.
     fake_csv = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
     rejected = client.post(
         "/api/v1/datasets",
@@ -193,7 +191,6 @@ def test_empty_columns_in_csv_and_xlsx_are_preserved_and_flagged(client: TestCli
     token = register_user(client, "empty-cols@example.com")
     headers = {"Authorization": f"Bearer {token}"}
 
-    # CSV with both a named empty column and an unnamed blank column header.
     csv_bytes = b"id,empty_notes,,amount\n1,,,10.5\n2,,,20.0\n"
     csv_uploaded = upload_file(client, token, "empty_cols.csv", csv_bytes, "text/csv")
     csv_profile = client.get(
@@ -207,7 +204,6 @@ def test_empty_columns_in_csv_and_xlsx_are_preserved_and_flagged(client: TestCli
     ]
     assert csv_profile["checks"]["empty_columns"] == ["empty_notes", "column_3"]
 
-    # XLSX with an empty middle column and trailing blank cell padding.
     wb = Workbook()
     ws = wb.active
     ws.append(["id", "blank_col", "score"])
@@ -252,10 +248,8 @@ def test_all_sample_datasets_upload_and_profile_quickly(client: TestClient) -> N
 def test_large_100mb_plus_csv_uploads_profiles_and_previews_without_crashing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Build a >100 MB CSV (>1M rows so approximate distinct counting is also exercised).
     csv_path = tmp_path / "huge.csv"
     row_template = "1234567890,NorthAmericaRegion,ElectronicsCategory,199.95,2025-01-15T12:00:00Z\n"
-    # 76 bytes per row -> 1,400,000 rows ≈ 106.4 MB
     block = row_template * 10_000
     with csv_path.open("w", encoding="utf-8") as output:
         output.write("order_id,region,category,amount,created_at\n")
@@ -271,7 +265,6 @@ def test_large_100mb_plus_csv_uploads_profiles_and_previews_without_crashing(
     large_app.dependency_overrides[get_upload_storage_dir] = lambda: tmp_path / "large_uploads"
     large_app.dependency_overrides[get_max_upload_bytes] = lambda: 200 * 1024 * 1024
 
-    # Ensure tables exist on the fresh engine from conftest? Use a dedicated in-memory engine cleanly.
     from sqlalchemy import create_engine
     from sqlalchemy.orm import sessionmaker
     from sqlalchemy.pool import StaticPool

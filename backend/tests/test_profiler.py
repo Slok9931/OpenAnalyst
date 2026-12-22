@@ -341,7 +341,7 @@ def test_upload_stores_profile_on_dataset(client: TestClient) -> None:
     assert profile is not None
     assert profile["row_count"] == 3
     assert profile["column_count"] == 4
-    columns = {item["name"]: item for item in profile["columns"]}  # type: ignore[attr-defined]
+    columns = {item["name"]: item for item in profile["columns"]}
     assert columns["order_date"]["semantic_type"] == "datetime"
     assert columns["region"]["top_values"][0] == {"value": "North", "count": 2, "pct": 66.67}
     assert columns["quantity"]["null_count"] == 1

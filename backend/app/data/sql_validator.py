@@ -17,8 +17,6 @@ from app.data.sql_checks import binding_hint, type_problem
 DEFAULT_MAX_ROWS = 1000
 MAX_SQL_CHARS = 10_000
 
-# sqlglot class names, or lower-case names for functions it does not know.
-# Anything not listed is rejected, which covers file readers and environment access.
 ALLOWED_FUNCTIONS = frozenset(
     {
         "Abs",
@@ -245,7 +243,6 @@ def validate_sql(
     if not isinstance(tree, (exp.Select, exp.SetOperation)):
         raise SQLValidationError("Only SELECT queries are allowed")
     if tree.find(exp.DML, exp.DDL, exp.Command, exp.Into, exp.Lock):
-        # exp.Query is not a subclass of these, so any match is a write or a command.
         raise SQLValidationError("Only SELECT queries are allowed")
 
     _rewrite_duckdb_unsupported_functions(tree)
@@ -258,7 +255,6 @@ def validate_sql(
         _bind(safe, columns, table_name)
     except SQLValidationError as error:
         if hint := binding_hint(tree, columns):
-            # The hint goes first, so shortening a long message keeps it.
             raise SQLValidationError(f"{hint}\n{error}") from error
         raise
     return safe

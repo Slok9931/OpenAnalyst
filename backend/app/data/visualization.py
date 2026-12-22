@@ -33,7 +33,6 @@ _NUMBER_TYPES = frozenset(
         "DECIMAL",
     }
 )
-# Whole numbers with these names are positions in time, not quantities.
 _PERIOD_NAMES = frozenset({"year", "quarter", "month", "week", "day", "hour"})
 
 
@@ -44,14 +43,14 @@ class KPI(BaseModel):
 
 class Visualization(BaseModel):
     kind: Literal["bar", "line", "scatter", "kpi", "table"]
-    option: dict[str, Any] | None = None  # Set for bar, line and scatter.
+    option: dict[str, Any] | None = None
     kpi: KPI | None = None
     note: str | None = None
 
 
 def column_kind(name: str, dtype: str) -> ColumnKind:
     base = dtype.upper().split("(")[0].strip()
-    if dtype.endswith("]"):  # Lists, such as INTEGER[].
+    if dtype.endswith("]"):
         return "other"
     if base in _NUMBER_TYPES:
         is_period = name.lower() in _PERIOD_NAMES and "INT" in base
@@ -97,7 +96,7 @@ def _bar(labels: list[str], values: list[Any], name: str) -> Visualization:
             "yAxis": {
                 "type": "category",
                 "data": labels[:MAX_BARS],
-                "inverse": True,  # Keeps the order of the query, top to bottom.
+                "inverse": True,
                 "axisLabel": {"width": 140, "overflow": "truncate"},
             },
             "series": [
@@ -126,7 +125,7 @@ def _line(x: list[Any], y: list[Any], x_name: str, y_name: str, is_date: bool) -
         "itemStyle": {"color": LINE_COLOR},
         "lineStyle": {"color": LINE_COLOR},
     }
-    if is_date:  # A time axis spaces uneven dates correctly.
+    if is_date:
         x_axis: dict[str, Any] = {"type": "time"}
         series["data"] = [[a, b] for a, b in points]
     else:
@@ -174,7 +173,6 @@ def visualize(result: QueryResult) -> Visualization:
 
     y = kinds.index("number")
     x = 1 - y
-    # Repeated x values mean the rows hold more than one series.
     if len(set(values[x])) != len(values[x]):
         return table
     if kinds[x] == "time":

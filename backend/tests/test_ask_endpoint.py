@@ -119,7 +119,7 @@ def test_ends_with_a_safe_error(
 ) -> None:
     headers = sign_up(client, "a@example.com")
     dataset_id = upload(client, headers)
-    fake.replies = [reply] * 3  # The first try and two retries.
+    fake.replies = [reply] * 3
 
     name, data = ask(client, headers, dataset_id)[-1]
 

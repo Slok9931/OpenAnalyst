@@ -72,7 +72,7 @@ router = APIRouter(prefix="/datasets", tags=["ask"])
 
 MAX_RUNNING_QUERIES = 4
 QUEUE_TIMEOUT_SECONDS = 10.0
-MAX_SAVED_ROWS = 200  # Enough to redraw an answer. Re-running the SQL gives the rest.
+MAX_SAVED_ROWS = 200
 _query_slots = threading.BoundedSemaphore(MAX_RUNNING_QUERIES)
 
 
@@ -142,7 +142,6 @@ class _RecordingClient:
 
     def summary(self) -> dict[str, Any]:
         known = [cost for cost in self.costs if cost is not None]
-        # The cost is unknown if it is unknown for any call.
         cost_usd = sum(known) if len(known) == len(self.costs) else None
         return {"total_tokens": self.total_tokens, "cost_usd": cost_usd}
 
@@ -192,7 +191,6 @@ async def ask_dataset(
     llm: LLM,
     catalog: Catalog,
 ) -> StreamingResponse:
-    # Problems found here get a normal HTTP status, before the stream starts.
     dataset = db.get(Dataset, dataset_id)
     if dataset is None or dataset.owner_id != user.id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Dataset not found")
@@ -238,7 +236,7 @@ async def ask_dataset(
         conversation_id=saved_id,
         is_disconnected=http_request.is_disconnected,
     )
-    model_client = cast(LLMClient, client)  # Both steps only call `complete`.
+    model_client = cast(LLMClient, client)
 
     def save(content: str, sql: str | None, metadata: dict[str, Any]) -> None:
         try:
@@ -348,7 +346,6 @@ async def ask_dataset(
         except QueryMemoryError as exc:
             yield fail("query_memory", str(exc), sql)
         except QueryExecutionError:
-            # The database message can name server paths, so it is not sent.
             logger.warning("Query failed", exc_info=True)
             yield fail("query_failed", "The query could not be run", sql)
         except _ServerBusy:

@@ -18,7 +18,7 @@ from app.llm.types import LLMConfig, Message
 MAX_RETRIES = 2
 MAX_ERROR_CHARS = 500
 
-Execute = Callable[[str], Awaitable[tuple[str, QueryResult]]]  # SQL -> (safe SQL, result)
+Execute = Callable[[str], Awaitable[tuple[str, QueryResult]]]
 
 
 class Attempt(BaseModel):
@@ -68,7 +68,7 @@ async def write_and_run(
     Strings in `hidden`, such as file paths, are removed from errors.
     """
     corrections: list[Message] = []
-    empty: Outcome | None = None  # An empty result can be the right answer.
+    empty: Outcome | None = None
 
     for number in range(MAX_RETRIES + 1):
         if number:
@@ -108,7 +108,6 @@ async def write_and_run(
         outcome = Outcome(sql=safe_sql, result=result)
         blank = is_empty(result)
         attempts.append(Attempt(sql=safe_sql, outcome="empty" if blank else "ok"))
-        # Question an empty result once. A second one is accepted.
         if not blank or empty or number == MAX_RETRIES:
             yield outcome
             return
