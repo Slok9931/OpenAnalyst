@@ -1,0 +1,72 @@
+from collections import Counter
+from functools import cache
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from app.data.duckdb_store import convert_to_parquet
+from app.data.query_runner import read_column_types, run_query
+from app.data.sql_validator import validate_sql
+from benchmarks.suite import Difficulty, Question, dataset_path, load_suite, rows_match
+
+SUITE = load_suite()
+ANSWERABLE = [question for question in SUITE.questions if not question.expects_clarification]
+
+
+@pytest.fixture(scope="module")
+def parquet_for(tmp_path_factory: pytest.TempPathFactory):
+    directory = tmp_path_factory.mktemp("benchmarks")
+
+    @cache
+    def convert(name: str) -> Path:
+        target = directory / f"{name}.parquet"
+        return convert_to_parquet(dataset_path(name), "csv", target).path
+
+    return convert
+
+
+def test_suite_has_the_planned_size_and_coverage() -> None:
+    assert 50 <= len(SUITE.questions) <= 100
+    assert 4 <= len({question.dataset for question in SUITE.questions}) <= 5
+    counts = Counter(question.difficulty for question in SUITE.questions)
+    assert set(counts) == set(Difficulty)
+    assert min(counts.values()) >= 5
+
+
+def test_question_texts_are_unique_per_dataset() -> None:
+    texts = [(question.dataset, question.question.casefold()) for question in SUITE.questions]
+    assert len(texts) == len(set(texts))
+
+
+@pytest.mark.parametrize("question", ANSWERABLE, ids=lambda question: question.id)
+def test_expected_rows_match_the_reference_sql(question: Question, parquet_for) -> None:
+    parquet = parquet_for(question.dataset)
+    sql = validate_sql(question.sql, read_column_types(parquet))
+
+    result = run_query(sql, parquet)
+
+    assert rows_match(question.rows, result.rows, ordered=question.ordered), result.rows
+
+
+def test_rows_match_respects_order_only_when_asked() -> None:
+    assert rows_match([["a", 1], ["b", 2]], [["b", 2], ["a", 1]], ordered=False)
+    assert not rows_match([["a", 1], ["b", 2]], [["b", 2], ["a", 1]], ordered=True)
+
+
+def test_rows_match_tolerates_float_noise_but_not_wrong_values() -> None:
+    assert rows_match([[0.3, None]], [[0.1 + 0.2, None]], ordered=True)
+    assert not rows_match([[0.3]], [[0.31]], ordered=True)
+    assert not rows_match([[1], [1]], [[1], [2]], ordered=False)
+    assert not rows_match([[1]], [[1, 2]], ordered=False)
+
+
+def test_an_answerable_question_needs_expected_rows() -> None:
+    with pytest.raises(ValidationError):
+        Question(
+            id="x",
+            dataset="orders",
+            difficulty=Difficulty.AGGREGATION,
+            question="?",
+            sql="SELECT 1",
+        )

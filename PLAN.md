@@ -195,7 +195,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 **Goal:** make cheap and local models genuinely usable. This is your differentiator.
 
 ### Tasks
-- [ ] **Build the benchmark first:** 50–100 questions across 4–5 sample datasets, each with a verified expected result (and difficulty tags: simple filter, aggregation, join, time series, window function, ambiguous)
+- [x] **Build the benchmark first:** 50–100 questions across 4–5 sample datasets, each with a verified expected result (and difficulty tags: simple filter, aggregation, join, time series, window function, ambiguous)
 - [ ] Benchmark runner: executes the pipeline per model, compares **executed results** (not SQL text), reports accuracy, retry count, latency, and cost
 - [ ] Record a **baseline** for 3–4 models (e.g., one large hosted, one small hosted, one local 7–8B)
 - [ ] Improve one thing at a time and re-run the benchmark:
