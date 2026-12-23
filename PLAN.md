@@ -208,7 +208,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
   - [x] **Tiered fallback:** small model first, escalate to a larger one if validation fails or confidence is low
   - [x] Lower temperature, explicit "use only these columns" rules
 - [x] Per-model profiles: automatically choose strategy (spec mode vs SQL mode) from its size and provider (spec mode is available but off, because it lowered the score)
-- [ ] Publish benchmark results in `docs/benchmarks.md`
+- [x] Publish benchmark results in `docs/benchmarks.md`
 
 ### Done when
 - [ ] A small/local model reaches an accuracy you consider acceptable on the benchmark, and you can show before/after numbers
