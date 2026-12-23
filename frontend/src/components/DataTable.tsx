@@ -1,9 +1,12 @@
+'use client';
+import { Dropdown } from '@/components/dropdown';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 import { errorMessage } from '../api/errors';
@@ -45,6 +48,7 @@ export function DataTable({ datasetId }: { datasetId: string }) {
   }
   if (!preview.data) return <ErrorAlert message={errorMessage(preview.error)} />;
 
+  const isNumber = (dtype: string) => /INT|DOUBLE|FLOAT|DECIMAL|REAL/i.test(dtype);
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const spacer = (height: number) =>
     height > 0 && (
@@ -62,7 +66,7 @@ export function DataTable({ datasetId }: { datasetId: string }) {
         aria-label="Data preview"
         aria-busy={preview.isFetching}
         tabIndex={0}
-        className="max-h-[60vh] bg-card overflow-auto rounded-lg border"
+        className="bg-card max-h-[62vh] overflow-auto rounded-xl border shadow-(--surface-shadow)"
       >
         <table className="w-full table-fixed text-sm" aria-rowcount={total + 1}>
           <colgroup>
@@ -73,10 +77,10 @@ export function DataTable({ datasetId }: { datasetId: string }) {
           <TableHeader className="bg-muted sticky top-0">
             <TableRow aria-rowindex={1}>
               {columns.map((column) => (
-                <TableHead key={column.name} className="truncate" title={column.name}>
+                <TableHead key={column.name} className={cn('truncate px-3', isNumber(column.dtype) && 'text-right')} title={`${column.name} (${column.dtype})`}>
                   {column.name}
                   <span className="text-muted-foreground ml-2 text-xs font-normal">
-                    {column.dtype}
+                    {column.dtype.toLowerCase()}
                   </span>
                 </TableHead>
               ))}
@@ -96,7 +100,7 @@ export function DataTable({ datasetId }: { datasetId: string }) {
                     <TableCell
                       key={column.name}
                       title={format(value)}
-                      className={value === null ? 'text-muted-foreground italic' : 'truncate'}
+                      className={cn('truncate px-3', value === null && 'text-muted-foreground italic', isNumber(column.dtype) && 'text-right tabular-nums')}
                     >
                       {format(value)}
                     </TableCell>
@@ -116,21 +120,11 @@ export function DataTable({ datasetId }: { datasetId: string }) {
             : `Rows ${(offset + 1).toLocaleString()}–${(offset + rows.length).toLocaleString()} of ${total.toLocaleString()}`}
         </p>
         <div className="flex items-center gap-2">
-          <label className="flex items-center gap-2">
+          <div className="flex items-center gap-2">
             Rows per page
-            <select
-              className="border-input bg-background h-8 rounded-md border px-2"
-              value={pageSize}
-              onChange={(event) => {
-                setPageSize(Number(event.target.value));
-                setPage(0);
-              }}
-            >
-              {PAGE_SIZES.map((size) => (
-                <option key={size}>{size}</option>
-              ))}
-            </select>
-          </label>
+            <Dropdown up label="Rows per page" className="w-24" value={String(pageSize)} options={PAGE_SIZES.map((n) => ({ value: String(n), label: String(n) }))}
+              onChange={(v) => { setPageSize(Number(v)); setPage(0); }} />
+          </div>
           <Button
             variant="outline"
             size="icon"

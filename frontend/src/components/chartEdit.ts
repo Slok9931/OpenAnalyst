@@ -15,8 +15,7 @@ export function editChart(chart: Chart, text: string): Chart | null {
   if (!option) return null;
   const color = COLORS[COLOR.exec(text)?.[1].toLowerCase() ?? ''];
   if (color) {
-    const series = option.series.map((s: any) => ({ ...s, itemStyle: { color }, lineStyle: { color } }));
-    return { ...chart, option: { ...option, series } };
+    return { ...chart, option: { ...option, userColor: color } };
   }
   const type = TYPE.exec(text)?.[1].toLowerCase() as 'bar' | 'line' | 'pie' | undefined;
   const top = Number(TOP.exec(text)?.[1] ?? 0);

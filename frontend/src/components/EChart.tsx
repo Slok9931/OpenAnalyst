@@ -1,3 +1,4 @@
+'use client';
 import { BarChart, HeatmapChart, LineChart, PieChart, ScatterChart } from 'echarts/charts';
 import {
   AriaComponent,
@@ -7,9 +8,11 @@ import {
 } from 'echarts/components';
 import { type EChartsCoreOption, init, use } from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-import { useThemeStore } from '../store/themeStore';
+import { resolveCssColor, watchTheme } from '@/kit/shader/colour';
+
+import { type ChartColors, themeOption } from './chartTheme';
 
 use([
   BarChart,
@@ -30,26 +33,37 @@ export interface EChartProps {
   height?: number;
 }
 
+function readColors(host: HTMLElement): ChartColors {
+  const read = (token: string) => `rgb(${resolveCssColor(host, `var(--${token})`).map((v) => Math.round(v * 255)).join(', ')})`;
+  return { primary: read('primary'), card: read('card'), text: read('foreground'), muted: read('muted-foreground'), border: read('border') };
+}
+
 export function EChart({ option, label, height = 260 }: EChartProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const dark = useThemeStore((state) => state.dark);
+  const [colors, setColors] = useState<ChartColors>();
+
+  // Follows the selected theme: preset, imported CSS and light or dark.
+  useEffect(() => {
+    const update = () => {
+      const next = readColors(ref.current!);
+      setColors((old) => (JSON.stringify(old) === JSON.stringify(next) ? old : next));
+    };
+    update();
+    return watchTheme(update);
+  }, []);
 
   useEffect(() => {
+    if (!colors) return;
     const element = ref.current!;
-    const chart = init(element, dark ? 'dark' : undefined);
-    // richText tooltips keep values from the file from being read as HTML.
-    chart.setOption({
-      backgroundColor: 'transparent',
-      ...option,
-      tooltip: { renderMode: 'richText', ...(option.tooltip as object) },
-    });
+    const chart = init(element);
+    chart.setOption({ textStyle: { fontFamily: getComputedStyle(element).fontFamily }, ...themeOption(option, colors) });
     const observer = new ResizeObserver(() => chart.resize());
     observer.observe(element);
     return () => {
       observer.disconnect();
       chart.dispose();
     };
-  }, [option, height, dark]);
+  }, [option, height, colors]);
 
   return <div ref={ref} role="img" aria-label={label} style={{ height }} />;
 }

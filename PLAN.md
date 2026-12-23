@@ -238,7 +238,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 
 ### BYOK differentiators
 - [ ] **Side-by-side model comparison** for one question (SQL, result, cost, latency)
-- [ ] Usage & cost dashboard per provider/model
+- [x] Usage & cost dashboard per provider/model
 - [ ] **PII masking mode:** detect and mask emails, phones, names in samples sent to models
 - [ ] Local-first mode guide (Ollama setup wizard)
 
