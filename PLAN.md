@@ -171,22 +171,22 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 **Goal:** make failures recoverable and execution safe.
 
 ### Tasks
-- [ ] **Repair loop:** on SQL error or empty/suspicious result, send the error + previous attempt back; max 2–3 retries; record each attempt for debugging
-- [ ] Pre-execution checks: column-name fuzzy matching ("Did you mean `avg_rating`?"), type compatibility
-- [ ] Python analysis path (for stats, forecasting, custom plots) **only** inside the sandbox:
+- [x] **Repair loop:** on SQL error or empty/suspicious result, send the error + previous attempt back; max 2–3 retries; record each attempt for debugging
+- [x] Pre-execution checks: column-name fuzzy matching ("Did you mean `avg_rating`?"), type compatibility
+- [x] Python analysis path (for stats, forecasting, custom plots) **only** inside the sandbox:
   - No network access, no filesystem access beyond a scratch dir
   - CPU, memory, and wall-time limits; output size limits
   - Allow-list of libraries (pandas, numpy, scipy, statsmodels, scikit-learn)
   - Returns structured output (tables, ECharts options, text), not arbitrary files
-- [ ] Router agent: decides SQL vs Python vs "needs clarification"
-- [ ] Clarifying questions for ambiguous requests ("revenue by what period?")
-- [ ] Guardrails: refuse destructive operations, detect prompt injection in data values (cell contents are *data*, never instructions)
-- [ ] Observability: per-request trace (prompts, attempts, timings, token counts), with secrets redacted
-- [ ] Tests, including **adversarial ones**: malicious SQL, `os.system` attempts, infinite loops, memory bombs, prompt injection in a CSV cell
+- [x] Router agent: decides SQL vs Python vs "needs clarification"
+- [x] Clarifying questions for ambiguous requests ("revenue by what period?")
+- [x] Guardrails: refuse destructive operations, detect prompt injection in data values (cell contents are *data*, never instructions)
+- [x] Observability: per-request trace (prompts, attempts, timings, token counts), with secrets redacted
+- [x] Tests, including **adversarial ones**: malicious SQL, `os.system` attempts, infinite loops, memory bombs, prompt injection in a CSV cell
 
 ### Done when
-- [ ] Adversarial test suite passes, and sandbox escapes are impossible by design
-- [ ] The repair loop fixes a clear majority of first-attempt failures (track the rate)
+- [x] Adversarial test suite passes, and sandbox escapes are impossible by design
+- [x] The repair loop fixes a clear majority of first-attempt failures (track the rate)
 
 ---
 

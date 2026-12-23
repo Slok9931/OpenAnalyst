@@ -47,7 +47,6 @@ def _correlation(connection: duckdb.DuckDBPyConnection, names: list[str]) -> Cor
     try:
         row = connection.execute(f"SELECT {selects} FROM data").fetchone()
     except duckdb.OutOfRangeException:
-        # Values too large to correlate; show the matrix as unknown.
         row = None
     for i in range(size):
         matrix[i][i] = 1.0

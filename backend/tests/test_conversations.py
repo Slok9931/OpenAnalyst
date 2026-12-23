@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 
 from tests.test_ask_endpoint import SQL, FakeClient, ask, fake, sign_up, upload
 
-__all__ = ["fake"]  # The fixture is shared with the ask tests.
+__all__ = ["fake"]
 
 REPLY = f"```sql\n{SQL}\n```"
 
@@ -35,15 +35,18 @@ def test_failed_turns_are_saved_but_not_repeated_to_the_model(
 ) -> None:
     headers = sign_up(client, "a@example.com")
     dataset_id = upload(client, headers)
-    fake.replies = ["```sql\nSELECT missing FROM dataset\n```", REPLY, "South has 30."]
+    bad = "```sql\nSELECT missing FROM dataset\n```"
+    fake.replies = [bad, bad, bad, REPLY, "South has 30."]
 
     conversation_id = ask(client, headers, dataset_id)[0][1]["id"]
     ask(client, headers, dataset_id, conversation_id)
 
-    assert len(fake.requests[1].messages) == 2
+    assert len(fake.requests[3].messages) == 2
     url = f"/api/v1/conversations/{conversation_id}"
     first_reply = client.get(url, headers=headers).json()["messages"][1]
-    assert first_reply["result_metadata"] == {"error": "invalid_sql"}
+    assert first_reply["result_metadata"]["error"] == "invalid_sql"
+    assert "trace" not in first_reply["result_metadata"]
+    assert len(first_reply["result_metadata"]["attempts"]) == 3
 
 
 def test_conversations_are_private_and_can_be_deleted(client: TestClient, fake: FakeClient) -> None:
@@ -59,4 +62,4 @@ def test_conversations_are_private_and_can_be_deleted(client: TestClient, fake: 
     assert client.get("/api/v1/conversations", headers=other).json()["total"] == 0
     assert client.delete(url, headers=owner).status_code == 204
     assert client.get(url, headers=owner).status_code == 404
-    assert client.get("/api/v1/usage/summary", headers=owner).json()["totals"]["calls"] == 2
+    assert client.get("/api/v1/usage/summary", headers=owner).json()["totals"]["calls"] == 3

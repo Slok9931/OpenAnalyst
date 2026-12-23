@@ -175,7 +175,7 @@ def _write_excel_rows(directory: Path, rows: Iterable[Iterable[object]]) -> Path
 
 
 def _xlsx_to_csv(source: Path, directory: Path) -> Path:
-    from openpyxl import load_workbook  # type: ignore[import-untyped]
+    from openpyxl import load_workbook
 
     workbook = load_workbook(source, read_only=True, data_only=True)
     try:
@@ -186,7 +186,7 @@ def _xlsx_to_csv(source: Path, directory: Path) -> Path:
 
 
 def _xls_to_csv(source: Path, directory: Path) -> Path:
-    import xlrd  # type: ignore[import-untyped]
+    import xlrd
 
     workbook = xlrd.open_workbook(source, on_demand=True)
     try:

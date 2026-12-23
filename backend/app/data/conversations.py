@@ -39,7 +39,6 @@ def add_message(
     sql: str | None = None,
     metadata: dict[str, Any] | None = None,
 ) -> None:
-    # Set here, because the database default is too coarse to order a fast exchange.
     now = datetime.now(UTC)
     db.add(
         Message(
@@ -70,8 +69,24 @@ def recent_turns(db: Session, conversation_id: UUID) -> list[tuple[str, str]]:
         if message.role == "user":
             question = message.content
             continue
+        # After a clarification, the reply carries the whole question.
+        question = (message.result_metadata or {}).get("full_question", question)
         failed = (message.result_metadata or {}).get("error")
         if question is not None and message.sql_query and not failed:
             turns.append((question, message.sql_query))
         question = None
     return turns[-MAX_HISTORY_TURNS:]
+
+
+def pending_clarification(db: Session, conversation_id: UUID) -> tuple[str, str] | None:
+    """(question, what was asked), if the last reply asked the user to clarify."""
+    last = db.scalars(
+        select(Message)
+        .where(Message.conversation_id == conversation_id, Message.role == "assistant")
+        .order_by(Message.created_at.desc())
+        .limit(1)
+    ).first()
+    metadata = (last.result_metadata or {}) if last else {}
+    if last is None or not metadata.get("clarification"):
+        return None
+    return str(metadata.get("full_question", "")), last.content

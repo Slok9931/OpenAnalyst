@@ -14,7 +14,7 @@ from app.llm.types import CompletionRequest, CompletionResponse, LLMConfig, Mess
 PROMPT_VERSION = 2
 TABLE_NAME = "dataset"
 MAX_QUESTION_CHARS = 2000
-MAX_OUTPUT_TOKENS = 2000  # Leaves room for models that reason before answering.
+MAX_OUTPUT_TOKENS = 2000
 CANNOT_ANSWER = "CANNOT_ANSWER:"
 
 SYSTEM_PROMPT = f"""You translate a question about one table into a DuckDB SQL query.
@@ -40,6 +40,10 @@ _FENCE = re.compile(r"```(?:sql|duckdb)?[ \t]*\n(.*?)```", re.DOTALL | re.IGNORE
 
 class SQLGenerationError(Exception):
     """The model replied, but not with a usable query."""
+
+    def __init__(self, message: str, reply: str = "") -> None:
+        super().__init__(message)
+        self.reply = reply
 
 
 class SQLGeneration(BaseModel):
@@ -93,15 +97,20 @@ async def generate_sql(
     schema_text: str,
     question: str,
     history: Sequence[tuple[str, str]] = (),
+    corrections: Sequence[Message] = (),
 ) -> SQLGeneration:
     """Ask the model for SQL. `schema_text` must describe a table named `TABLE_NAME`."""
     request = CompletionRequest(
         config=config,
-        messages=build_messages(schema_text, question, history),
+        messages=[*build_messages(schema_text, question, history), *corrections],
         max_tokens=MAX_OUTPUT_TOKENS,
     )
     response = await client.complete(request)
     if response.finish_reason == "length":
-        raise SQLGenerationError("The model's reply was cut off")
-    sql, refusal = parse_reply(response.content)
+        raise SQLGenerationError("The model's reply was cut off", response.content)
+    try:
+        sql, refusal = parse_reply(response.content)
+    except SQLGenerationError as exc:
+        exc.reply = response.content
+        raise
     return SQLGeneration(sql=sql, refusal=refusal, response=response)

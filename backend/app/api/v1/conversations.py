@@ -1,4 +1,4 @@
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
@@ -52,7 +52,24 @@ def list_conversations(
 def get_conversation(
     conversation_id: UUID, db: DatabaseSession, user: AuthenticatedUser
 ) -> ConversationDetail:
-    return ConversationDetail.model_validate(_owned(db, conversation_id, user.id))
+    detail = ConversationDetail.model_validate(_owned(db, conversation_id, user.id))
+    for message in detail.messages:
+        if message.result_metadata:
+            message.result_metadata = {
+                k: v for k, v in message.result_metadata.items() if k != "trace"
+            }
+    return detail
+
+
+@router.get("/{conversation_id}/messages/{message_id}/trace")
+def get_trace(
+    conversation_id: UUID, message_id: UUID, db: DatabaseSession, user: AuthenticatedUser
+) -> dict[str, Any]:
+    for message in _owned(db, conversation_id, user.id).messages:
+        metadata = message.result_metadata or {}
+        if message.id == message_id and "trace" in metadata:
+            return {**metadata["trace"], "attempts": metadata.get("attempts", [])}
+    raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Trace not found")
 
 
 @router.delete("/{conversation_id}", status_code=status.HTTP_204_NO_CONTENT)

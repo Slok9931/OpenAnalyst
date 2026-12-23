@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     app_name: str = "OpenAnalyst API"
     database_url: str = "sqlite:///./openanalyst.db"
     secret_key: str = "change-me-for-local-development"
+    python_analysis_enabled: bool = False
     key_storage_mode: Literal["browser", "server"] = "browser"
     encryption_key: SecretStr | None = None
     llm_max_retries: int = Field(default=2, ge=0, le=10)

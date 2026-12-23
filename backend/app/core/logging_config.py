@@ -12,7 +12,7 @@ _FIELD_VALUE = re.compile(
 )
 _AUTH_HEADER = re.compile(r"(?i)(\bauthorization\b\s*[:=]\s*)(?:bearer\s+)?[^\s,;&}]+")
 _BEARER_TOKEN = re.compile(r"(?i)(\bbearer\s+)[A-Za-z0-9._~+/-]+=*")
-_PROVIDER_KEY = re.compile(r"\b(?:sk-(?:proj-)?|sk-ant-|AIza)[A-Za-z0-9_-]{12,}\b")
+_PROVIDER_KEY = re.compile(r"\b(?:sk-(?:proj-)?|sk-ant-|sk-or-v1-|gsk_|AIza)[A-Za-z0-9_-]{12,}\b")
 _SENSITIVE_KEYS = {
     "api_key",
     "encryption_key",
@@ -96,6 +96,6 @@ def configure_logging(level: int = logging.INFO) -> None:
     )
     if handler is None:
         handler = logging.StreamHandler(sys.stdout)
-        handler._openanalyst_json = True  # type: ignore[attr-defined]
+        handler._openanalyst_json = True
         root_logger.addHandler(handler)
     handler.setFormatter(JsonRedactingFormatter())

@@ -12,11 +12,11 @@ import sqlglot
 from sqlglot import exp
 from sqlglot.errors import SqlglotError
 
+from app.data.sql_checks import binding_hint, type_problem
+
 DEFAULT_MAX_ROWS = 1000
 MAX_SQL_CHARS = 10_000
 
-# sqlglot class names, or lower-case names for functions it does not know.
-# Anything not listed is rejected, which covers file readers and environment access.
 ALLOWED_FUNCTIONS = frozenset(
     {
         "Abs",
@@ -131,6 +131,25 @@ class SQLValidationError(Exception):
     """The query is not allowed or does not fit the table."""
 
 
+class DestructiveSQLError(SQLValidationError):
+    pass
+
+
+_WRITES = (
+    exp.DML,
+    exp.DDL,
+    exp.Command,
+    exp.Into,
+    exp.Drop,
+    exp.Alter,
+    exp.TruncateTable,
+    exp.Attach,
+    exp.Detach,
+    exp.Pragma,
+    exp.Set,
+)
+
+
 def _check_functions(tree: exp.Expression) -> None:
     for node in tree.find_all(exp.Func):
         name = node.name.lower() if isinstance(node, exp.Anonymous) else type(node).__name__
@@ -237,18 +256,26 @@ def validate_sql(
         statements = [s for s in sqlglot.parse(sql, read="duckdb") if s is not None]
     except (SqlglotError, RecursionError) as error:
         raise SQLValidationError("The query could not be parsed") from error
+    if any(statement.find(*_WRITES) for statement in statements):
+        raise DestructiveSQLError("Only SELECT queries are allowed")
     if len(statements) != 1:
         raise SQLValidationError("Exactly one query is allowed")
     tree = statements[0]
     if not isinstance(tree, (exp.Select, exp.SetOperation)):
         raise SQLValidationError("Only SELECT queries are allowed")
     if tree.find(exp.DML, exp.DDL, exp.Command, exp.Into, exp.Lock):
-        # exp.Query is not a subclass of these, so any match is a write or a command.
         raise SQLValidationError("Only SELECT queries are allowed")
 
     _rewrite_duckdb_unsupported_functions(tree)
     _check_functions(tree)
     _check_tables(tree, table_name)
     safe = _apply_row_limit(tree, max_rows).sql(dialect="duckdb", comments=False)
-    _bind(safe, columns, table_name)
+    if problem := type_problem(tree, columns):
+        raise SQLValidationError(problem)
+    try:
+        _bind(safe, columns, table_name)
+    except SQLValidationError as error:
+        if hint := binding_hint(tree, columns):
+            raise SQLValidationError(f"{hint}\n{error}") from error
+        raise
     return safe

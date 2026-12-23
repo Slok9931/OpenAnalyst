@@ -41,7 +41,7 @@ class ResultColumn(BaseModel):
 
 class QueryResult(BaseModel):
     columns: list[ResultColumn]
-    rows: list[list[Any]]  # Lists, because two columns can share a name.
+    rows: list[list[Any]]
 
 
 def _literal(value: str) -> str:
@@ -55,7 +55,7 @@ def _sandbox(parquet_path: Path, table_name: str) -> Iterator[duckdb.DuckDBPyCon
     config: dict[str, str | bool | int | float | list[str]] = {
         "memory_limit": MEMORY_LIMIT,
         "threads": THREADS,
-        "max_temp_directory_size": "0B",  # Never spill to disk.
+        "max_temp_directory_size": "0B",
     }
     with duckdb.connect(config=config) as connection:
         connection.execute(f"SET allowed_paths = [{path}]")
@@ -74,7 +74,6 @@ def _deadline(connection: duckdb.DuckDBPyConnection, seconds: float) -> Iterator
         if done.wait(seconds):
             return
         expired.set()
-        # Repeat, because an interrupt that arrives between two steps is lost.
         while not done.is_set():
             connection.interrupt()
             done.wait(0.05)
