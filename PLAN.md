@@ -202,7 +202,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
   - [x] Better schema context: sample values, enum lists for low-cardinality columns, user descriptions, relevant-column selection for wide tables
   - [x] **Dynamic few-shot:** retrieve similar question → SQL examples from a curated library
   - [x] **Constrained output:** JSON-schema / grammar-constrained decoding for local models; tool-calling for API models
-  - [ ] **Query-spec mode:** model emits a JSON spec (`select`, `filters`, `group_by`, `agg`, `order`, `limit`) that your code compiles to SQL, which is the most reliable option for very small models
+  - [x] **Query-spec mode:** model emits a JSON spec (`select`, `filters`, `group_by`, `agg`, `order`, `limit`) that your code compiles to SQL, which is the most reliable option for very small models
   - [ ] Task decomposition: router → planner → generator → explainer with short, focused prompts
   - [ ] Self-consistency: sample multiple candidates, execute, majority-vote on results (use for hard questions)
   - [ ] **Tiered fallback:** small model first, escalate to a larger one if validation fails or confidence is low

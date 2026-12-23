@@ -4,21 +4,22 @@ The SQL returned here is untrusted. It must pass validation before it is execute
 """
 
 import re
-from collections.abc import Sequence
-from typing import TypeVar
+from collections.abc import Mapping, Sequence
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic import BaseModel, ConfigDict
 
 from app.llm.client import LLMClient
 from app.llm.errors import LLMInvalidRequestError
 from app.llm.examples import format_examples, similar_examples
+from app.llm.query_spec import SPEC_PROMPT, QuerySpec, compile_spec
+from app.llm.replies import TABLE_NAME, SQLGenerationError, parse_json, strip_thinking
 from app.llm.strategy import DEFAULT_STRATEGY, Strategy
 from app.llm.types import CompletionRequest, CompletionResponse, LLMConfig, Message
 
-T = TypeVar("T", bound=BaseModel)
+__all__ = ["TABLE_NAME", "SQLGenerationError", "generate_sql"]
 
 PROMPT_VERSION = 3
-TABLE_NAME = "dataset"
 MAX_QUESTION_CHARS = 2000
 MAX_OUTPUT_TOKENS = 2000
 CANNOT_ANSWER = "CANNOT_ANSWER:"
@@ -51,16 +52,7 @@ Rules:
 
 If the table cannot answer the question, set "sql" to null and give a short reason in "refusal"."""
 
-_THINKING = re.compile(r"<think>.*?</think>", re.DOTALL | re.IGNORECASE)
 _FENCE = re.compile(r"```(?:sql|duckdb)?[ \t]*\n(.*?)```", re.DOTALL | re.IGNORECASE)
-
-
-class SQLGenerationError(Exception):
-    """The model replied, but not with a usable query."""
-
-    def __init__(self, message: str, reply: str = "") -> None:
-        super().__init__(message)
-        self.reply = reply
 
 
 class SQLReply(BaseModel):
@@ -81,6 +73,19 @@ class SQLGeneration(BaseModel):
     response: CompletionResponse
 
 
+def _with_output(strategy: Strategy, output: Literal["text", "json_schema"]) -> Strategy:
+    return strategy.model_copy(update={"output": output})
+
+
+def _user_prompt(schema_text: str, question: str) -> str:
+    question = question.strip()
+    if not question:
+        raise ValueError("question must not be empty")
+    if len(question) > MAX_QUESTION_CHARS:
+        raise ValueError(f"question must be at most {MAX_QUESTION_CHARS} characters")
+    return f"<schema>\n{schema_text}\n</schema>\n\nQuestion: {question}"
+
+
 def build_messages(
     schema_text: str,
     question: str,
@@ -88,12 +93,7 @@ def build_messages(
     strategy: Strategy = DEFAULT_STRATEGY,
 ) -> list[Message]:
     """`history` holds earlier (question, sql) turns, oldest first."""
-    question = question.strip()
-    if not question:
-        raise ValueError("question must not be empty")
-    if len(question) > MAX_QUESTION_CHARS:
-        raise ValueError(f"question must be at most {MAX_QUESTION_CHARS} characters")
-    user = f"<schema>\n{schema_text}\n</schema>\n\nQuestion: {question}"
+    user = _user_prompt(schema_text, question)
     earlier = [
         message
         for past_question, past_sql in history
@@ -110,7 +110,7 @@ def build_messages(
 
 def parse_reply(content: str) -> tuple[str | None, str | None]:
     """Return (sql, refusal) from the model's reply."""
-    text = _THINKING.sub("", content).strip()
+    text = strip_thinking(content).strip()
     if text.upper().startswith(CANNOT_ANSWER):
         reason = text[len(CANNOT_ANSWER) :].strip()
         return None, reason or "The data cannot answer this question."
@@ -119,18 +119,6 @@ def parse_reply(content: str) -> tuple[str | None, str | None]:
     if not re.match(r"(select|with)\b", sql, re.IGNORECASE):
         raise SQLGenerationError("The model did not return a SELECT query")
     return sql, None
-
-
-def parse_json(content: str, schema: type[T]) -> T:
-    """Read a constrained reply. Servers that ignore the constraint may wrap it in prose."""
-    text = _THINKING.sub("", content)
-    start, end = text.find("{"), text.rfind("}")
-    try:
-        return schema.model_validate_json(text[start : end + 1])
-    except ValidationError as exc:
-        problem = exc.errors(include_url=False, include_input=False)[0]
-        where = ".".join(str(part) for part in problem["loc"]) or "reply"
-        raise SQLGenerationError(f"The reply is not valid: {where}: {problem['msg']}") from None
 
 
 def parse_structured_reply(content: str) -> tuple[str | None, str | None]:
@@ -146,21 +134,50 @@ def parse_structured_reply(content: str) -> tuple[str | None, str | None]:
 async def _request(
     client: LLMClient,
     config: LLMConfig,
-    schema_text: str,
-    question: str,
-    history: Sequence[tuple[str, str]],
-    corrections: Sequence[Message],
+    messages: list[Message],
     strategy: Strategy,
+    schema: type[BaseModel] = SQLReply,
 ) -> CompletionResponse:
-    return await client.complete(
+    response = await client.complete(
         CompletionRequest(
             config=config,
-            messages=[*build_messages(schema_text, question, history, strategy), *corrections],
+            messages=messages,
             max_tokens=MAX_OUTPUT_TOKENS,
-            reply_schema=None if strategy.output == "text" else SQLReply,
+            reply_schema=None if strategy.output == "text" else schema,
             reply_via="tool" if strategy.output == "tool" else "json_schema",
         )
     )
+    if response.finish_reason == "length":
+        raise SQLGenerationError("The model's reply was cut off", response.content)
+    return response
+
+
+async def _generate_from_spec(
+    client: LLMClient,
+    config: LLMConfig,
+    *,
+    schema_text: str,
+    question: str,
+    corrections: Sequence[Message],
+    strategy: Strategy,
+    columns: Mapping[str, str],
+) -> SQLGeneration | None:
+    """Ask for a form and compile it. Returns None if the form cannot express the question."""
+    constrained = strategy if strategy.output != "text" else _with_output(strategy, "json_schema")
+    messages = [
+        Message(role="system", content=SPEC_PROMPT),
+        Message(role="user", content=_user_prompt(schema_text, question)),
+        *corrections,
+    ]
+    response = await _request(client, config, messages, constrained, QuerySpec)
+    try:
+        spec = parse_json(response.content, QuerySpec)
+        if not spec.fits:
+            return None
+        return SQLGeneration(sql=compile_spec(spec, columns), response=response)
+    except SQLGenerationError as exc:
+        exc.reply = response.content
+        raise
 
 
 async def generate_sql(
@@ -172,22 +189,38 @@ async def generate_sql(
     history: Sequence[tuple[str, str]] = (),
     corrections: Sequence[Message] = (),
     strategy: Strategy = DEFAULT_STRATEGY,
+    columns: Mapping[str, str] | None = None,
 ) -> SQLGeneration:
-    """Ask the model for SQL. `schema_text` must describe a table named `TABLE_NAME`."""
+    """Ask the model for SQL. `schema_text` must describe a table named `TABLE_NAME`.
+
+    Spec mode also needs `columns`, the types of the real columns. It does not handle follow-up
+    questions, so those are always answered in SQL.
+    """
+    if strategy.mode == "spec" and columns and not history:
+        try:
+            generation = await _generate_from_spec(
+                client,
+                config,
+                schema_text=schema_text,
+                question=question,
+                corrections=corrections,
+                strategy=strategy,
+                columns=columns,
+            )
+        except LLMInvalidRequestError:
+            generation = None  # Without constrained output the form is not reliable.
+        if generation is not None:
+            return generation
+    messages = [*build_messages(schema_text, question, history, strategy), *corrections]
     try:
-        response = await _request(
-            client, config, schema_text, question, history, corrections, strategy
-        )
+        response = await _request(client, config, messages, strategy)
     except LLMInvalidRequestError:
         if strategy.output == "text":
             raise
         # The provider does not accept constrained output for this model.
-        strategy = strategy.model_copy(update={"output": "text"})
-        response = await _request(
-            client, config, schema_text, question, history, corrections, strategy
-        )
-    if response.finish_reason == "length":
-        raise SQLGenerationError("The model's reply was cut off", response.content)
+        strategy = _with_output(strategy, "text")
+        messages = [*build_messages(schema_text, question, history, strategy), *corrections]
+        response = await _request(client, config, messages, strategy)
     try:
         parse = parse_reply if strategy.output == "text" else parse_structured_reply
         sql, refusal = parse(response.content)

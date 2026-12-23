@@ -4,7 +4,7 @@ Errors and empty results go back to the model with its previous reply. Every que
 goes through the same validation and limits as the first one.
 """
 
-from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
+from collections.abc import AsyncIterator, Awaitable, Callable, Mapping, Sequence
 from typing import Literal
 
 from pydantic import BaseModel
@@ -64,6 +64,7 @@ async def write_and_run(
     attempts: list[Attempt],
     hidden: Sequence[str] = (),
     strategy: Strategy = DEFAULT_STRATEGY,
+    columns: Mapping[str, str] | None = None,
 ) -> AsyncIterator[Literal["fixing", "running"] | Outcome]:
     """Yield "running" before a query runs, "fixing" before each retry, then the outcome.
 
@@ -86,6 +87,7 @@ async def write_and_run(
                 history=history,
                 corrections=corrections,
                 strategy=strategy,
+                columns=columns,
             )
             if generation.sql is None:
                 attempts.append(Attempt(outcome="refused"))

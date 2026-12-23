@@ -216,6 +216,7 @@ async def _answer(
         attempts=attempts,
         hidden=(str(dataset.path.resolve()), str(dataset.path)),
         strategy=strategy,
+        columns=columns,
     ):
         if isinstance(step, Outcome):
             outcome = step
