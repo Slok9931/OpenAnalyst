@@ -1,6 +1,8 @@
 import math
+import re
 from collections.abc import Sequence
 from enum import StrEnum
+from itertools import permutations
 from pathlib import Path
 from typing import Any, Self
 
@@ -10,6 +12,8 @@ BENCHMARKS_DIR = Path(__file__).resolve().parent
 DATASETS_DIR = BENCHMARKS_DIR / "datasets"
 QUESTIONS_PATH = BENCHMARKS_DIR / "questions.json"
 FLOAT_TOLERANCE = 1e-6
+MAX_EXTRA_COLUMNS = 2
+_MIDNIGHT = re.compile(r"^(\d{4}-\d{2}-\d{2})[T ]00:00:00(?:\+00:00)?$")
 
 
 class Difficulty(StrEnum):
@@ -76,6 +80,8 @@ def _same_value(expected: Any, actual: Any) -> bool:
         return expected is actual
     if isinstance(expected, int | float) and isinstance(actual, int | float):
         return math.isclose(expected, actual, rel_tol=FLOAT_TOLERANCE, abs_tol=FLOAT_TOLERANCE)
+    if isinstance(expected, str) and isinstance(actual, str):
+        actual = _MIDNIGHT.sub(r"\1", actual)
     return bool(expected == actual)
 
 
@@ -99,3 +105,17 @@ def rows_match(
         else:
             return False
     return True
+
+
+def result_matches(
+    expected: Sequence[Sequence[Any]], actual: Sequence[Sequence[Any]], *, ordered: bool
+) -> bool:
+    if not expected or not actual:
+        return len(expected) == len(actual)
+    wanted, found = len(expected[0]), len(actual[0])
+    if not wanted <= found <= wanted + MAX_EXTRA_COLUMNS:
+        return False
+    return any(
+        rows_match(expected, [[row[i] for i in chosen] for row in actual], ordered=ordered)
+        for chosen in permutations(range(found), wanted)
+    )

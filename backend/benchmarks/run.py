@@ -1,0 +1,186 @@
+import argparse
+import asyncio
+import json
+import os
+import sys
+from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime
+from pathlib import Path
+
+from app.llm.capabilities import ModelCatalog
+from app.llm.client import LLMClient
+from app.llm.errors import LLMConfigurationError
+from app.llm.litellm_catalog import LiteLLMCatalog
+from app.llm.litellm_client import LiteLLMClient
+from app.llm.providers import build_llm_config, get_provider
+from app.llm.resolver import ResolvedProvider
+from app.llm.retry import RetryingLLMClient, RetryPolicy
+from app.llm.text_to_sql import PROMPT_VERSION
+from benchmarks.runner import BenchmarkAborted, ModelReport, QuestionResult, run_model
+from benchmarks.suite import Difficulty, Question, load_suite
+
+
+def resolve_model(value: str, *, api_base: str | None, env: Mapping[str, str]) -> ResolvedProvider:
+    provider, separator, model = value.partition("/")
+    if not separator or not model.strip():
+        raise LLMConfigurationError("Use --model <provider>/<model>")
+    spec = get_provider(provider)
+    api_key = env.get(f"{spec.id.upper().replace('-', '_')}_API_KEY") or None
+    config = build_llm_config(spec.id, model, api_key=api_key, api_base=api_base)
+    return ResolvedProvider(spec=spec, model=model.strip(), config=config)
+
+
+def select_questions(
+    questions: Sequence[Question],
+    *,
+    datasets: Sequence[str] | None,
+    difficulties: Sequence[str] | None,
+    limit: int | None,
+) -> list[Question]:
+    selected = [
+        question
+        for question in questions
+        if (not datasets or question.dataset in datasets)
+        and (not difficulties or question.difficulty.value in difficulties)
+    ]
+    return selected[:limit]
+
+
+def format_report(reports: Sequence[ModelReport]) -> str:
+    lines = [
+        "| Model | Accuracy | Correct | Errors | Retries | Median latency | Tokens | Cost |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for report in reports:
+        cost = "unknown" if report.cost_usd is None else f"${report.cost_usd:.4f}"
+        lines.append(
+            f"| {report.provider}/{report.model} | {report.accuracy:.1%} "
+            f"| {report.correct}/{len(report.results)} | {report.errors} | {report.retries} "
+            f"| {report.median_latency_seconds:.2f}s | {report.total_tokens} | {cost} |"
+        )
+    levels = [level for level in Difficulty if any(level in r.by_difficulty() for r in reports)]
+    lines += [
+        "",
+        "| Model | " + " | ".join(level.value for level in levels) + " |",
+        "|---" * (len(levels) + 1) + "|",
+    ]
+    for report in reports:
+        scores = report.by_difficulty()
+        cells = [f"{scores[v][0]}/{scores[v][1]}" if v in scores else "-" for v in levels]
+        lines.append(f"| {report.provider}/{report.model} | " + " | ".join(cells) + " |")
+    return "\n".join(lines)
+
+
+def write_report(path: Path, reports: Sequence[ModelReport]) -> None:
+    payload = {
+        "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "prompt_version": PROMPT_VERSION,
+        "models": [
+            {
+                "provider": report.provider,
+                "model": report.model,
+                "summary": report.summary(),
+                "results": [result.model_dump(mode="json") for result in report.results],
+            }
+            for report in reports
+        ],
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
+
+def _progress(result: QuestionResult) -> None:
+    print(
+        f"  {result.id}: {result.status.value} ({result.latency_seconds:.2f}s)",
+        file=sys.stderr,
+        flush=True,
+    )
+
+
+async def run_benchmark(
+    client: LLMClient,
+    catalog: ModelCatalog,
+    targets: Sequence[ResolvedProvider],
+    questions: Sequence[Question],
+    *,
+    delay_seconds: float,
+    output: Path | None,
+) -> int:
+    reports: list[ModelReport] = []
+    failed = False
+    for target in targets:
+        print(f"{target.spec.id}/{target.model}", file=sys.stderr, flush=True)
+        try:
+            report = await run_model(
+                client,
+                target,
+                catalog,
+                questions,
+                delay_seconds=delay_seconds,
+                on_result=_progress,
+            )
+        except BenchmarkAborted as exc:
+            print(f"Stopped: {exc}", file=sys.stderr)
+            failed = True
+            continue
+        reports.append(report)
+        if output:
+            write_report(output, reports)
+    if reports:
+        print(format_report(reports))
+    return 1 if failed else 0
+
+
+def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        prog="python -m benchmarks.run",
+        description="Run the benchmark. API keys are read from <PROVIDER>_API_KEY.",
+    )
+    parser.add_argument("--model", action="append", required=True, help="provider/model")
+    parser.add_argument("--api-base", help="base URL for every --model in this run")
+    parser.add_argument("--dataset", action="append")
+    parser.add_argument("--difficulty", action="append", choices=[d.value for d in Difficulty])
+    parser.add_argument("--limit", type=int)
+    parser.add_argument("--delay", type=float, default=0.0, help="seconds between questions")
+    parser.add_argument("--output", type=Path, help="write the full results as JSON")
+    args = parser.parse_args(argv)
+    if args.limit is not None and args.limit < 1:
+        parser.error("--limit must be at least 1")
+    if args.delay < 0:
+        parser.error("--delay cannot be negative")
+    return args
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    args = parse_args(argv)
+    questions = select_questions(
+        load_suite().questions,
+        datasets=args.dataset,
+        difficulties=args.difficulty,
+        limit=args.limit,
+    )
+    if not questions:
+        print("No questions match those filters", file=sys.stderr)
+        return 2
+    try:
+        targets = [
+            resolve_model(value, api_base=args.api_base, env=os.environ) for value in args.model
+        ]
+    except LLMConfigurationError as exc:
+        print(exc.message, file=sys.stderr)
+        return 2
+    client = RetryingLLMClient(LiteLLMClient(), RetryPolicy())
+    return asyncio.run(
+        run_benchmark(
+            client,
+            LiteLLMCatalog(),
+            targets,
+            questions,
+            delay_seconds=args.delay,
+            output=args.output,
+        )
+    )
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -196,7 +196,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 
 ### Tasks
 - [x] **Build the benchmark first:** 50–100 questions across 4–5 sample datasets, each with a verified expected result (and difficulty tags: simple filter, aggregation, join, time series, window function, ambiguous)
-- [ ] Benchmark runner: executes the pipeline per model, compares **executed results** (not SQL text), reports accuracy, retry count, latency, and cost
+- [x] Benchmark runner: executes the pipeline per model, compares **executed results** (not SQL text), reports accuracy, retry count, latency, and cost
 - [ ] Record a **baseline** for 3–4 models (e.g., one large hosted, one small hosted, one local 7–8B)
 - [ ] Improve one thing at a time and re-run the benchmark:
   - [ ] Better schema context: sample values, enum lists for low-cardinality columns, user descriptions, relevant-column selection for wide tables

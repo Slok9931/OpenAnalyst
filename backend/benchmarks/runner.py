@@ -1,0 +1,293 @@
+import asyncio
+import statistics
+import tempfile
+import time
+from collections import Counter
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from enum import StrEnum
+from pathlib import Path
+from typing import Any, cast
+
+from pydantic import BaseModel
+
+from app.api.v1.ask import _schema_and_columns
+from app.data.dataset_checks import build_profile_with_checks
+from app.data.duckdb_store import convert_to_parquet
+from app.data.query_runner import QueryExecutionError, QueryResult, run_query
+from app.data.sql_validator import SQLValidationError, validate_sql
+from app.llm.capabilities import ModelCatalog
+from app.llm.client import LLMClient
+from app.llm.diagnostics import diagnose
+from app.llm.errors import (
+    LLMAuthenticationError,
+    LLMConfigurationError,
+    LLMConnectionError,
+    LLMError,
+    LLMModelNotFoundError,
+    LLMQuotaExceededError,
+)
+from app.llm.explanation import explain_result
+from app.llm.guardrails import is_destructive_request
+from app.llm.repair import Attempt, Outcome, write_and_run
+from app.llm.resolver import ResolvedProvider
+from app.llm.router import choose_route
+from app.llm.text_to_sql import TABLE_NAME, SQLGenerationError
+from app.llm.types import CompletionRequest, CompletionResponse
+from app.llm.usage import estimate_cost
+from benchmarks.suite import Difficulty, Question, dataset_path, result_matches
+
+_FATAL_ERRORS = (
+    LLMAuthenticationError,
+    LLMConfigurationError,
+    LLMConnectionError,
+    LLMModelNotFoundError,
+    LLMQuotaExceededError,
+)
+
+
+class BenchmarkAborted(Exception):
+    pass
+
+
+class Status(StrEnum):
+    CORRECT = "correct"
+    WRONG = "wrong"
+    ERROR = "error"
+
+
+class QuestionResult(BaseModel):
+    id: str
+    difficulty: Difficulty
+    status: Status
+    sql: str | None = None
+    error: str | None = None
+    retries: int = 0
+    latency_seconds: float
+    total_tokens: int
+    cost_usd: float | None
+
+
+class ModelReport(BaseModel):
+    provider: str
+    model: str
+    results: list[QuestionResult]
+
+    def _count(self, status: Status) -> int:
+        return sum(result.status is status for result in self.results)
+
+    @property
+    def correct(self) -> int:
+        return self._count(Status.CORRECT)
+
+    @property
+    def errors(self) -> int:
+        return self._count(Status.ERROR)
+
+    @property
+    def accuracy(self) -> float:
+        return self.correct / len(self.results) if self.results else 0.0
+
+    @property
+    def retries(self) -> int:
+        return sum(result.retries for result in self.results)
+
+    @property
+    def median_latency_seconds(self) -> float:
+        return statistics.median(r.latency_seconds for r in self.results) if self.results else 0.0
+
+    @property
+    def total_tokens(self) -> int:
+        return sum(result.total_tokens for result in self.results)
+
+    @property
+    def cost_usd(self) -> float | None:
+        costs = [result.cost_usd for result in self.results]
+        if any(cost is None for cost in costs):
+            return None
+        return sum(cost for cost in costs if cost is not None)
+
+    def by_difficulty(self) -> dict[Difficulty, tuple[int, int]]:
+        total = Counter(result.difficulty for result in self.results)
+        passed = Counter(r.difficulty for r in self.results if r.status is Status.CORRECT)
+        return {level: (passed[level], total[level]) for level in Difficulty if total[level]}
+
+    def summary(self) -> dict[str, Any]:
+        return {
+            "questions": len(self.results),
+            "correct": self.correct,
+            "errors": self.errors,
+            "accuracy": self.accuracy,
+            "retries": self.retries,
+            "median_latency_seconds": self.median_latency_seconds,
+            "total_tokens": self.total_tokens,
+            "cost_usd": self.cost_usd,
+            "by_difficulty": {
+                level.value: {"correct": passed, "total": total}
+                for level, (passed, total) in self.by_difficulty().items()
+            },
+        }
+
+
+class _MeteredClient:
+    def __init__(self, inner: LLMClient, target: ResolvedProvider, catalog: ModelCatalog) -> None:
+        self.inner = inner
+        self.target = target
+        self.catalog = catalog
+        self.total_tokens = 0
+        self.costs: list[float | None] = []
+
+    async def complete(self, request: CompletionRequest) -> CompletionResponse:
+        response = await self.inner.complete(request)
+        cost = estimate_cost(self.target.spec, self.target.model, response.usage, self.catalog)
+        self.total_tokens += response.usage.total_tokens
+        self.costs.append(cost.amount_usd)
+        return response
+
+    @property
+    def cost_usd(self) -> float | None:
+        if any(cost is None for cost in self.costs):
+            return None
+        return sum(cost for cost in self.costs if cost is not None)
+
+
+@dataclass(frozen=True)
+class PreparedDataset:
+    path: Path
+    profile: dict[str, Any] | None
+
+
+def prepare_datasets(names: Sequence[str], directory: Path) -> dict[str, PreparedDataset]:
+    prepared = {}
+    for name in sorted(set(names)):
+        path = convert_to_parquet(dataset_path(name), "csv", directory / f"{name}.parquet").path
+        prepared[name] = PreparedDataset(path, build_profile_with_checks(path))
+    return prepared
+
+
+@dataclass
+class _Answer:
+    status: Status = Status.WRONG
+    sql: str | None = None
+    error: str | None = None
+
+
+async def _answer(
+    client: LLMClient,
+    target: ResolvedProvider,
+    question: Question,
+    dataset: PreparedDataset,
+    attempts: list[Attempt],
+    answer: _Answer,
+) -> None:
+    if is_destructive_request(question.question):
+        return
+    schema, columns, _ = await asyncio.to_thread(
+        _schema_and_columns, dataset.path, dataset.profile, question.question, None, None
+    )
+    route = await choose_route(
+        client,
+        target.config,
+        schema_text=schema,
+        question=question.question,
+        history=[],
+        allow_python=False,
+        allow_clarify=True,
+    )
+    if route.kind == "clarify":
+        answer.status = Status.CORRECT if question.expects_clarification else Status.WRONG
+        return
+
+    async def execute(candidate: str) -> tuple[str, QueryResult]:
+        safe = await asyncio.to_thread(validate_sql, candidate, columns, table_name=TABLE_NAME)
+        return safe, await asyncio.to_thread(run_query, safe, dataset.path, table_name=TABLE_NAME)
+
+    outcome = Outcome()
+    async for step in write_and_run(
+        client,
+        target.config,
+        schema_text=schema,
+        question=question.question,
+        history=[],
+        execute=execute,
+        attempts=attempts,
+        hidden=(str(dataset.path.resolve()), str(dataset.path)),
+    ):
+        if isinstance(step, Outcome):
+            outcome = step
+    if outcome.sql is None or outcome.result is None:
+        return
+    answer.sql = outcome.sql
+    if question.rows is not None and result_matches(
+        question.rows, outcome.result.rows, ordered=question.ordered
+    ):
+        answer.status = Status.CORRECT
+    await explain_result(
+        client,
+        target.config,
+        question=question.question,
+        sql=outcome.sql,
+        result=outcome.result,
+    )
+
+
+async def run_question(
+    client: LLMClient,
+    target: ResolvedProvider,
+    catalog: ModelCatalog,
+    question: Question,
+    dataset: PreparedDataset,
+) -> QuestionResult:
+    metered = _MeteredClient(client, target, catalog)
+    attempts: list[Attempt] = []
+    answer = _Answer()
+    started = time.perf_counter()
+    try:
+        await _answer(cast(LLMClient, metered), target, question, dataset, attempts, answer)
+    except LLMError as exc:
+        diagnosis = diagnose(
+            exc,
+            target.spec,
+            model=target.model,
+            timeout_seconds=target.config.timeout_seconds,
+        )
+        if isinstance(exc, _FATAL_ERRORS):
+            raise BenchmarkAborted(diagnosis.message) from None
+        answer.status, answer.error = Status.ERROR, diagnosis.message
+    except (SQLGenerationError, SQLValidationError, QueryExecutionError) as exc:
+        answer.error = str(exc).replace(str(dataset.path), "dataset")
+    return QuestionResult(
+        id=question.id,
+        difficulty=question.difficulty,
+        status=answer.status,
+        sql=answer.sql or (attempts[-1].sql if attempts else None),
+        error=answer.error,
+        retries=max(len(attempts) - 1, 0),
+        latency_seconds=round(time.perf_counter() - started, 3),
+        total_tokens=metered.total_tokens,
+        cost_usd=metered.cost_usd,
+    )
+
+
+async def run_model(
+    client: LLMClient,
+    target: ResolvedProvider,
+    catalog: ModelCatalog,
+    questions: Sequence[Question],
+    *,
+    delay_seconds: float = 0.0,
+    on_result: Callable[[QuestionResult], None] | None = None,
+) -> ModelReport:
+    results: list[QuestionResult] = []
+    with tempfile.TemporaryDirectory() as directory:
+        datasets = prepare_datasets([q.dataset for q in questions], Path(directory))
+        for index, question in enumerate(questions):
+            if index and delay_seconds:
+                await asyncio.sleep(delay_seconds)
+            result = await run_question(
+                client, target, catalog, question, datasets[question.dataset]
+            )
+            results.append(result)
+            if on_result:
+                on_result(result)
+    return ModelReport(provider=target.spec.id, model=target.model, results=results)

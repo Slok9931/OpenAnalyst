@@ -1,0 +1,163 @@
+import asyncio
+import json
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+
+from app.llm.errors import LLMAuthenticationError, LLMTimeoutError
+from app.llm.types import CompletionRequest, CompletionResponse, Usage
+from benchmarks import run
+from benchmarks.runner import BenchmarkAborted, ModelReport, Status, run_model
+from benchmarks.suite import Question, load_suite, result_matches
+
+SUITE = load_suite()
+COUNT = next(q for q in SUITE.questions if q.id == "orders-01")
+TARGET = run.resolve_model("ollama/test-model", api_base=None, env={})
+
+
+class NoCatalog:
+    def find(self, catalog_provider: str, model: str) -> None:
+        return None
+
+    def chat_models(self, catalog_provider: str) -> dict:
+        return {}
+
+
+class FakeClient:
+    def __init__(self, reply: Callable[[str, str], str]) -> None:
+        self.reply = reply
+
+    async def complete(self, request: CompletionRequest) -> CompletionResponse:
+        system = request.messages[0].content
+        prompt = next((m.content for m in request.messages[1:] if "<schema>" in m.content), "")
+        if system.startswith("Choose how"):
+            content = self.reply("route", prompt)
+        elif system.startswith("You translate"):
+            content = self.reply("sql", prompt)
+        else:
+            content = "Done."
+        usage = Usage(prompt_tokens=10, completion_tokens=5, total_tokens=15)
+        return CompletionResponse(content=content, model="test-model", usage=usage)
+
+
+def perfect(kind: str, prompt: str) -> str:
+    asked = prompt.rsplit("Question: ", 1)[1]
+    question = next(q for q in SUITE.questions if q.question == asked)
+    if question.expects_clarification:
+        return "CLARIFY: What do you mean?" if kind == "route" else "CANNOT_ANSWER: unclear"
+    return "SQL" if kind == "route" else f"```sql\n{question.sql}\n```"
+
+
+def run_suite(client: FakeClient, questions: list[Question]) -> ModelReport:
+    return asyncio.run(run_model(client, TARGET, NoCatalog(), questions))
+
+
+def run_one(client: FakeClient) -> ModelReport:
+    return run_suite(client, [COUNT])
+
+
+def test_a_model_that_writes_the_reference_sql_scores_full_marks() -> None:
+    report = run_suite(FakeClient(perfect), SUITE.questions)
+
+    assert [(r.id, r.error) for r in report.results if r.status is not Status.CORRECT] == []
+    assert report.accuracy == 1.0
+    assert report.retries == 0
+    assert report.cost_usd == 0.0
+    assert report.total_tokens > 0
+
+
+def test_a_different_query_with_a_different_result_is_wrong() -> None:
+    client = FakeClient(
+        lambda kind, _: "SQL" if kind == "route" else "SELECT COUNT(*) FROM dataset"
+    )
+
+    report = run_one(client)
+
+    assert report.results[0].status is Status.WRONG
+    assert report.accuracy == 0.0
+
+
+def test_repairs_are_counted_as_retries() -> None:
+    replies = iter(['SELECT "nope" FROM dataset', COUNT.sql])
+    client = FakeClient(lambda kind, _: "SQL" if kind == "route" else next(replies))
+
+    report = run_one(client)
+
+    assert report.results[0].status is Status.CORRECT
+    assert report.retries == 1
+
+
+def test_a_model_that_never_writes_usable_sql_is_wrong_not_a_crash() -> None:
+    client = FakeClient(lambda kind, _: "SQL" if kind == "route" else "no idea")
+
+    result = (run_one(client)).results[0]
+
+    assert result.status is Status.WRONG
+    assert result.error
+    assert result.retries == 2
+
+
+def test_a_provider_failure_on_one_question_is_reported_as_an_error() -> None:
+    def fail(kind: str, prompt: str) -> str:
+        raise LLMTimeoutError("slow")
+
+    report = run_one(FakeClient(fail))
+
+    assert report.errors == 1
+    assert report.results[0].error
+
+
+def test_a_bad_key_stops_the_run() -> None:
+    def fail(kind: str, prompt: str) -> str:
+        raise LLMAuthenticationError("bad key")
+
+    with pytest.raises(BenchmarkAborted):
+        run_one(FakeClient(fail))
+
+
+def test_extra_and_reordered_columns_are_accepted_within_limits() -> None:
+    assert result_matches([["a", 1]], [[1, "a", 9]], ordered=True)
+    assert result_matches([["2025-01-01"]], [["2025-01-01T00:00:00"]], ordered=True)
+    assert not result_matches([["a", 1]], [["a"]], ordered=True)
+    assert not result_matches([[1]], [[1, 2, 3, 4]], ordered=True)
+    assert not result_matches([["a", 1], ["b", 2]], [["a", 2], ["b", 1]], ordered=False)
+
+
+def test_model_names_and_keys_are_resolved_from_the_environment() -> None:
+    target = run.resolve_model(
+        "openrouter/vendor/model", api_base=None, env={"OPENROUTER_API_KEY": "secret"}
+    )
+
+    assert (target.spec.id, target.model) == ("openrouter", "vendor/model")
+    assert target.config.api_key is not None
+    assert target.config.api_key.get_secret_value() == "secret"
+
+
+@pytest.mark.parametrize("value", ["gpt", "nobody/model", "openai/"])
+def test_a_bad_model_argument_exits_cleanly(value: str, capsys: pytest.CaptureFixture) -> None:
+    assert run.main(["--model", value]) == 2
+    assert capsys.readouterr().err
+
+
+def test_the_json_report_has_results_and_no_key(
+    tmp_path: Path, capsys: pytest.CaptureFixture
+) -> None:
+    target = run.resolve_model(
+        "openai/test-model", api_base=None, env={"OPENAI_API_KEY": "sk-very-secret"}
+    )
+    output = tmp_path / "report.json"
+
+    code = asyncio.run(
+        run.run_benchmark(
+            FakeClient(perfect), NoCatalog(), [target], [COUNT], delay_seconds=0, output=output
+        )
+    )
+
+    text = output.read_text(encoding="utf-8")
+    summary = json.loads(text)["models"][0]["summary"]
+    assert code == 0
+    assert summary["accuracy"] == 1.0
+    assert summary["cost_usd"] is None
+    assert "sk-very-secret" not in text + "".join(capsys.readouterr())
+    assert COUNT.id in text

@@ -264,6 +264,15 @@ cd backend && python -m benchmarks.run --model <provider/model>
 
 The benchmark suite scores each model on whether the **executed result** matches a known answer. It is how we tune prompts for small models.
 
+Run it from `backend/`. Repeat `--model` to compare models. API keys are read from `<PROVIDER>_API_KEY` environment variables (for example `OPENAI_API_KEY`), and Ollama needs none.
+
+```bash
+python -m benchmarks.run --model ollama/llama3.1:8b --output benchmarks/results/llama.json
+python -m benchmarks.run --model openai/<model> --limit 5
+```
+
+The report shows accuracy (overall and per difficulty), SQL repair retries, median latency, tokens and estimated cost. `--dataset`, `--difficulty` and `--limit` select questions, `--delay` spaces them out for rate-limited keys, and `--api-base` sets a custom server URL. Ambiguous questions pass only if the model asks for clarification. The Python analysis path is off during benchmarks, and hosted models are billed for every run.
+
 ---
 
 ## 🗺️ Roadmap
