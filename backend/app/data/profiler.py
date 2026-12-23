@@ -19,7 +19,7 @@ from app.schemas.profile import ColumnProfile, DatasetProfile, JsonScalar, Seman
 logger = logging.getLogger(__name__)
 
 PROFILE_VERSION = 1
-TOP_VALUE_LIMIT = 10
+TOP_VALUE_LIMIT = 20
 SAMPLE_VALUE_LIMIT = 5
 
 SEMANTIC_SAMPLE_SIZE = 1000

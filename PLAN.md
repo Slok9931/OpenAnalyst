@@ -199,7 +199,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Benchmark runner: executes the pipeline per model, compares **executed results** (not SQL text), reports accuracy, retry count, latency, and cost
 - [ ] Record a **baseline** for 3–4 models (e.g., one large hosted, one small hosted, one local 7–8B)
 - [ ] Improve one thing at a time and re-run the benchmark:
-  - [ ] Better schema context: sample values, enum lists for low-cardinality columns, user descriptions, relevant-column selection for wide tables
+  - [x] Better schema context: sample values, enum lists for low-cardinality columns, user descriptions, relevant-column selection for wide tables
   - [ ] **Dynamic few-shot:** retrieve similar question → SQL examples from a curated library
   - [ ] **Constrained output:** JSON-schema / grammar-constrained decoding for local models; tool-calling for API models
   - [ ] **Query-spec mode:** model emits a JSON spec (`select`, `filters`, `group_by`, `agg`, `order`, `limit`) that your code compiles to SQL, which is the most reliable option for very small models

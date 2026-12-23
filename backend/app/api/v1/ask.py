@@ -45,7 +45,7 @@ from app.data.query_runner import (
     read_column_types,
     run_query,
 )
-from app.data.schema_summary import build_schema_text
+from app.data.schema_summary import WIDE_TABLE_COLUMNS, build_schema_text
 from app.data.sql_validator import DestructiveSQLError, SQLValidationError, validate_sql
 from app.data.visualization import visualize
 from app.llm.call_log import record_llm_call
@@ -203,6 +203,7 @@ def _schema_and_columns(
         question=question,
         column_descriptions=descriptions,
         metrics=metrics,
+        max_columns=WIDE_TABLE_COLUMNS,
     )
     return schema, columns, hidden
 

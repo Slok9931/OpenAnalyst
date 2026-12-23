@@ -373,3 +373,39 @@ def test_sample_sales_dataset_upload_produces_usable_schema_summary(client: Test
     assert parsed["table_name"] == "sales"
     assert parsed["row_count"] == dataset.row_count
     assert parsed["column_count"] == dataset.column_count
+
+
+def test_a_wide_table_keeps_columns_that_match_by_plural_value_or_description() -> None:
+    columns = [
+        make_column(f"measure_{i}", i, dtype="DOUBLE", semantic_type="numeric", mean=1.0)
+        for i in range(40)
+    ]
+    north = [TopValue(value="Northern Territory", count=60, pct=60.0)]
+    columns += [
+        make_column("cities", 40, semantic_type="text"),
+        make_column("c17", 41, top_values=north),
+        make_column("c18", 42, semantic_type="text"),
+    ]
+    profile = DatasetProfile(version=1, row_count=100, column_count=len(columns), columns=columns)
+
+    summary = build_schema_summary(
+        profile,
+        question="How many refunds were there per city in the northern area?",
+        column_descriptions={"c18": "Number of refunds"},
+        max_columns=5,
+    )
+
+    assert {"cities", "c17", "c18"} <= {column.name for column in summary.columns}
+
+
+def test_every_value_of_a_twenty_value_category_is_listed(tmp_path: Path) -> None:
+    path = write_parquet(
+        tmp_path / "states.parquet",
+        "SELECT 'state ' || (i % 20) AS state FROM range(200) t(i)",
+    )
+    profile = build_profile_with_checks(path)
+    assert profile is not None
+
+    [column] = build_schema_summary(profile).columns
+
+    assert len(column.enum_values or []) == 20
