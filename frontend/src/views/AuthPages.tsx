@@ -53,7 +53,7 @@ function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   return (
     <main className="grid min-h-svh bg-background lg:grid-cols-2">
       <aside className="relative hidden flex-col justify-between gap-10 overflow-hidden bg-[#01183f] p-12 text-white lg:flex">
-        <Logo className="pointer-events-none absolute -end-48 -bottom-24 w-[48rem] text-white/[0.05]" />
+        <Logo className="pointer-events-none absolute inset-e-48 -bottom-24 w-3xl text-white/5" />
         <Brand />
         <div className="relative mx-auto w-full max-w-md space-y-8">
           <p className="text-4xl leading-tight font-bold tracking-tight">Answers you can check.</p>

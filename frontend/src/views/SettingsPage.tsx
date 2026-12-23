@@ -53,7 +53,7 @@ export function SettingsPage() {
             <div className="bg-card divide-y rounded-2xl border">
               <div className="flex items-center gap-4 p-6">
                 <span className="bg-primary text-primary-foreground grid size-14 shrink-0 place-items-center rounded-full text-xl font-bold">{email?.[0].toUpperCase()}</span>
-                <p className="min-w-0 font-semibold break-words">Signed in as {email ?? '…'}</p>
+                <p className="min-w-0 font-semibold wrap-break-word">Signed in as {email ?? '…'}</p>
               </div>
               <div className="flex items-center justify-between gap-3 p-6 text-sm">
                 <span>Server connection</span>

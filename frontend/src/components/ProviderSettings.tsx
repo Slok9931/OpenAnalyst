@@ -28,7 +28,7 @@ function SavedRow({ item, onRemove }: { item: Saved; onRemove: () => void }) {
       <div className="flex flex-wrap items-center gap-2">
         <div className="min-w-0 flex-1">
           <p className="truncate font-medium">{item.name}</p>
-          <p className="text-muted-foreground text-sm break-words">{item.detail}</p>
+          <p className="text-muted-foreground text-sm wrap-break-word">{item.detail}</p>
         </div>
         <Button
           variant="outline"

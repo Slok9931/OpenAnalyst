@@ -101,11 +101,11 @@ export function LikeButton({
           <Icon className="size-full fill-transparent stroke-current transition-[fill] duration-150 ease-smooth-out group-data-[liked=true]/like:fill-current" />
         </span>
         {burst && (
-          <span key={burst.id} className="pointer-events-none absolute start-1/2 top-1/2 size-0 text-like" aria-hidden>
+          <span key={burst.id} className="pointer-events-none absolute inset-s-1/2 top-1/2 size-0 text-like" aria-hidden>
             {burst.particles.map((particle, index) => (
               <i
                 key={index}
-                className="absolute -start-[calc(var(--psize)/2)] -top-[calc(var(--psize)/2)] size-(--psize) animate-like-burst rounded-full bg-current opacity-0"
+                className="absolute inset-s-[calc(var(--psize)/2)] -top-[calc(var(--psize)/2)] size-(--psize) animate-like-burst rounded-full bg-current opacity-0"
                 style={
                   {
                     "--px": `${particle.x}px`,
