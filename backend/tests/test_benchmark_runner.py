@@ -233,4 +233,4 @@ def test_a_run_below_the_required_accuracy_fails(capsys: pytest.CaptureFixture) 
     printed = capsys.readouterr()
     assert code == 1 and "below 50.0%" in printed.err
     notice = next(line for line in printed.out.splitlines() if line.startswith("::notice"))
-    assert json.loads(notice.split("::", 2)[2])["missed"] == {COUNT.id: "wrong"}
+    assert json.loads(notice.split("::", 2)[2])["missed"][COUNT.id][0] == "wrong"

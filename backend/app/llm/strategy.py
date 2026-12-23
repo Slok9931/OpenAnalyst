@@ -53,21 +53,8 @@ def choose_strategy(spec: ProviderSpec, model: str, capabilities: ModelCapabilit
     The choices follow the measurements in docs/benchmarks.md. Benchmark a change before
     shipping it.
     """
-    size = model_size(model)
-    small = size <= SMALL_MODEL_SIZE if size is not None else spec.runs_locally
-    output: Literal["text", "json_schema", "tool"] = "text"
-    if capabilities.supports_json_schema:
-        output = "json_schema"
-    elif capabilities.supports_tool_calling:
-        output = "tool"
-    common = Strategy(
-        output=output,
+    return Strategy(
         temperature=0.0,
         examples=3,
-        list_columns=True,
         disable_thinking=spec.id == "ollama" and not model.startswith("gpt-oss"),
     )
-    if not small:
-        return common
-    mode: Literal["sql", "spec"] = "spec" if output != "text" else "sql"
-    return common.model_copy(update={"mode": mode, "plan": True})

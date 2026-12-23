@@ -36,8 +36,9 @@ jobs:
               for model in ("qwen2.5-coder:1.5b", SMALL, "qwen2.5-coder:7b", "llama3.1:8b"):
                   add(f"{model} plain", model, "--profile plain")
                   add(f"{model} auto", model, "--profile auto")
-              for option in ("temperature=0", "examples=3", "output=json_schema", "list_columns=true", "plan=true", "samples=3", "mode=spec"):
-                  add(f"{SMALL} plain+{option}", SMALL, f"--profile plain --set {option}", 1)
+              for option in ("output=json_schema", "list_columns=true", "plan=true", "samples=3", "mode=spec"):
+                  add(f"{SMALL} auto+{option}", SMALL, f"--profile auto --set {option}", 1)
+              add("qwen2.5-coder:1.5b auto+mode=spec", "qwen2.5-coder:1.5b", "--profile auto --set mode=spec", 1)
           else:
               add(f"{SMALL} auto", SMALL, "--profile auto")
           print("runs=" + json.dumps(runs))
@@ -60,7 +61,8 @@ jobs:
       - run: uv pip install --system -e './backend[dev]'
       - run: curl -fsSL https://ollama.com/install.sh | sh
       - run: |
-          timeout 60 sh -c 'until ollama list; do sleep 1; done'
+          curl -sf localhost:11434/api/version || (nohup ollama serve > ollama.log 2>&1 &)
+          timeout 240 sh -c 'until curl -sf -m 5 localhost:11434/api/version; do sleep 2; done'
           ollama pull "$MODEL"
           ollama run "$MODEL" hi > /dev/null
         env:

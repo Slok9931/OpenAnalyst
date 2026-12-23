@@ -24,12 +24,12 @@ def choose(provider: str, model: str, **flags: bool) -> Strategy:
     return choose_strategy(get_provider(provider), model, ModelCapabilities(**flags))
 
 
-def test_output_is_constrained_by_what_the_model_supports() -> None:
-    both = {"supports_json_schema": True, "supports_tool_calling": True}
+def test_options_that_lowered_the_benchmark_score_stay_off() -> None:
+    chosen = choose("ollama", "qwen2.5-coder:3b", supports_json_schema=True)
 
-    assert choose("openai", "large", **both).output == "json_schema"
-    assert choose("openai", "large", supports_tool_calling=True).output == "tool"
-    assert choose("openai", "large").output == "text"
+    assert (chosen.mode, chosen.output) == ("sql", "text")
+    assert not chosen.plan and not chosen.list_columns
+    assert chosen.examples == 3 and chosen.temperature == 0
 
 
 def test_thinking_is_turned_off_only_for_ollama() -> None:

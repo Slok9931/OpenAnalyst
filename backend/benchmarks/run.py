@@ -84,7 +84,11 @@ def format_annotation(report: ModelReport, label: str) -> str:
         "label": label,
         "fingerprint": prompt_fingerprint(),
         **report.summary(),
-        "missed": {r.id: r.status.value for r in report.results if r.status is not Status.CORRECT},
+        "missed": {
+            r.id: [r.status.value, (r.error or "")[:120], (r.sql or "")[:200]]
+            for r in report.results
+            if r.status is not Status.CORRECT
+        },
     }
     text = json.dumps(summary, separators=(",", ":"))
     escaped = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
