@@ -359,3 +359,28 @@ def test_the_adapter_turns_off_litellms_own_token_counter() -> None:
     LiteLLMClient()
 
     assert litellm.disable_token_counter is True
+
+
+@pytest.mark.anyio
+async def test_a_tool_constrained_reply_returns_the_arguments(server: FakeOpenAIServer) -> None:
+    server.default = Reply(tool_arguments='{"city": "Oslo", "population": 1}')
+
+    response = await client().complete(
+        request_for(server, reply_schema=City, reply_via="tool", max_tokens=50)
+    )
+
+    assert response.content == '{"city": "Oslo", "population": 1}'
+    body = server.requests[0].body
+    assert body["tool_choice"]["function"]["name"] == body["tools"][0]["function"]["name"]
+    assert "city" in body["tools"][0]["function"]["parameters"]["properties"]
+    assert "response_format" not in body
+
+
+@pytest.mark.anyio
+async def test_a_schema_constrained_reply_sends_the_schema(server: FakeOpenAIServer) -> None:
+    server.default = Reply(content='{"city": "Oslo", "population": 1}')
+
+    await client().complete(request_for(server, reply_schema=City))
+
+    sent = server.requests[0].body["response_format"]
+    assert sent["type"] == "json_schema" and "tools" not in server.requests[0].body

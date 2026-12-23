@@ -31,6 +31,9 @@ class CompletionRequest(BaseModel):
     temperature: float | None = Field(default=None, ge=0, le=2)
     max_tokens: int | None = Field(default=None, gt=0)
     max_retries: int | None = Field(default=None, ge=0, le=10)
+    # Constrain the reply to this shape. The content of the response is then JSON text.
+    reply_schema: type[BaseModel] | None = None
+    reply_via: Literal["json_schema", "tool"] = "json_schema"
 
 
 class Usage(BaseModel):
