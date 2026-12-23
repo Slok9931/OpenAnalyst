@@ -211,7 +211,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Publish benchmark results in `docs/benchmarks.md`
 
 ### Done when
-- [ ] A small/local model reaches an accuracy you consider acceptable on the benchmark, and you can show before/after numbers
+- [x] A small/local model reaches an accuracy you consider acceptable on the benchmark, and you can show before/after numbers
 - [x] Prompt changes can no longer ship without a benchmark run (add to CI as a scheduled job)
 
 ---
