@@ -8,7 +8,7 @@ import pytest
 from app.llm.errors import LLMAuthenticationError, LLMTimeoutError
 from app.llm.types import CompletionRequest, CompletionResponse, Usage
 from benchmarks import run
-from benchmarks.runner import BenchmarkAborted, ModelReport, Status, run_model
+from benchmarks.runner import BenchmarkAborted, Contender, ModelReport, Status, run_model
 from benchmarks.suite import Question, load_suite, result_matches
 
 SUITE = load_suite()
@@ -161,3 +161,27 @@ def test_the_json_report_has_results_and_no_key(
     assert summary["cost_usd"] is None
     assert "sk-very-secret" not in text + "".join(capsys.readouterr())
     assert COUNT.id in text
+
+
+def test_the_fallback_model_is_used_and_reported() -> None:
+    client = FakeClient(lambda kind, _: "SQL" if kind == "route" else "no idea")
+
+    class Fallback(FakeClient):
+        async def complete(self, request: CompletionRequest) -> CompletionResponse:
+            chosen = perfect if "big" in request.config.model else client.reply
+            return await FakeClient(chosen).complete(request)
+
+    big = Contender(run.resolve_model("ollama/big", api_base=None, env={}))
+    report = asyncio.run(
+        run_model(Fallback(perfect), TARGET, NoCatalog(), [COUNT], fallback=big, explain=False)
+    )
+
+    assert report.accuracy == 1.0
+    assert report.fallback == "ollama/big"
+    assert report.summary()["escalated"] == 1
+
+
+@pytest.mark.parametrize("option", ["nonsense=1", "samples=99", "mode=magic"])
+def test_a_bad_strategy_option_exits_cleanly(option: str, capsys: pytest.CaptureFixture) -> None:
+    assert run.main(["--model", "ollama/m", "--set", option]) == 2
+    assert option.split("=")[0] in capsys.readouterr().err

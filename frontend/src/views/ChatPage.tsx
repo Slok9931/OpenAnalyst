@@ -42,6 +42,10 @@ export function ChatPage() {
   const [chosenProvider, setProvider] = useState('');
   const datasetId = chosenDataset || datasets[0]?.id || '';
   const providerId = chosenProvider || providers[0]?.id || '';
+  const [chosenFallback, setFallback] = useState('');
+  // Asked only if the first model fails or is unsure.
+  const backups = providers.filter((p) => p.id !== providerId);
+  const fallbackId = backups.some((p) => p.id === chosenFallback) ? chosenFallback : '';
   const [conversationId, setConversation] = useState<string | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [text, setText] = useState('');
@@ -101,17 +105,19 @@ export function ChatPage() {
     const edited = chart && editChart(chart, question);
     if (edited) return patch(turns.length - 1, { chart: edited });
 
-    const provider = local.find((p) => p.id === providerId);
-    const selection = onServer
-      ? { config_id: providerId }
-      : { provider: provider?.provider, model: provider?.model, api_key: provider?.apiKey, api_base: provider?.baseUrl };
+    const select = (id: string) => {
+      const provider = local.find((p) => p.id === id);
+      return onServer
+        ? { config_id: id }
+        : { provider: provider?.provider, model: provider?.model, api_key: provider?.apiKey, api_base: provider?.baseUrl };
+    };
     const index = turns.length;
     const controller = new AbortController();
     abort.current = controller;
     setTurns([...turns, { question, stage: 'planning' }]);
     setBusy(true);
     try {
-      const body = { question, provider: selection, conversation_id: conversationId };
+      const body = { question, provider: select(providerId), fallback: fallbackId ? select(fallbackId) : undefined, conversation_id: conversationId };
       const response = await request(`datasets/${datasetId}/ask`, body, controller.signal);
       await readEvents(response, (name, data) => {
         if (controller.signal.aborted) return;
@@ -199,6 +205,7 @@ export function ChatPage() {
             <div className="flex flex-wrap items-center gap-2">
               <Dropdown up label="Dataset" placeholder="No dataset" className="min-w-0 flex-1 sm:w-48 sm:flex-none" value={datasetId} onChange={(id) => { setDataset(id); reset(); }} options={datasets.map((d) => ({ value: d.id, label: d.name, hint: `${d.row_count.toLocaleString()} rows` }))} />
               <Dropdown up label="Model" placeholder="No model" className="min-w-0 flex-1 sm:w-44 sm:flex-none" value={providerId} onChange={setProvider} options={providers.map((p) => ({ value: p.id, label: p.name }))} />
+              {backups.length > 0 && <Dropdown up label="Backup model" className="min-w-0 flex-1 sm:w-44 sm:flex-none" value={fallbackId} onChange={setFallback} options={[{ value: '', label: 'No backup model' }, ...backups.map((p) => ({ value: p.id, label: p.name }))]} />}
               {busy
                 ? <Button type="button" variant="outline" size="lg" className="ms-auto" onClick={stop}><Square /> Stop</Button>
                 : <Button type="submit" size="lg" className="ms-auto" disabled={!datasetId || !providerId || !text.trim()}><Send /> Ask</Button>}

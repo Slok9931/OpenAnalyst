@@ -205,7 +205,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
   - [x] **Query-spec mode:** model emits a JSON spec (`select`, `filters`, `group_by`, `agg`, `order`, `limit`) that your code compiles to SQL, which is the most reliable option for very small models
   - [x] Task decomposition: router → planner → generator → explainer with short, focused prompts
   - [x] Self-consistency: sample multiple candidates, execute, majority-vote on results (use for hard questions)
-  - [ ] **Tiered fallback:** small model first, escalate to a larger one if validation fails or confidence is low
+  - [x] **Tiered fallback:** small model first, escalate to a larger one if validation fails or confidence is low
   - [x] Lower temperature, explicit "use only these columns" rules
 - [ ] Per-model profiles: automatically choose strategy (spec mode vs SQL mode) from capability flags
 - [ ] Publish benchmark results in `docs/benchmarks.md`

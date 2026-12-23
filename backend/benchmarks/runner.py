@@ -29,11 +29,12 @@ from app.llm.errors import (
 )
 from app.llm.explanation import explain_result
 from app.llm.guardrails import is_destructive_request
-from app.llm.repair import Attempt, Outcome, write_and_run
+from app.llm.repair import Attempt, Outcome
 from app.llm.resolver import ResolvedProvider
 from app.llm.router import choose_route
 from app.llm.strategy import DEFAULT_STRATEGY, Strategy
 from app.llm.text_to_sql import TABLE_NAME, SQLGenerationError
+from app.llm.tiers import Tier, answer_in_tiers
 from app.llm.types import CompletionRequest, CompletionResponse
 from app.llm.usage import estimate_cost
 from benchmarks.suite import Difficulty, Question, dataset_path, result_matches
@@ -57,6 +58,12 @@ class Status(StrEnum):
     ERROR = "error"
 
 
+def _total(costs: Sequence[float | None]) -> float | None:
+    """Unknown if any part is unknown."""
+    known = [cost for cost in costs if cost is not None]
+    return sum(known) if len(known) == len(costs) else None
+
+
 class QuestionResult(BaseModel):
     id: str
     difficulty: Difficulty
@@ -64,6 +71,7 @@ class QuestionResult(BaseModel):
     sql: str | None = None
     error: str | None = None
     retries: int = 0
+    escalated: bool = False
     latency_seconds: float
     total_tokens: int
     cost_usd: float | None
@@ -73,6 +81,7 @@ class ModelReport(BaseModel):
     provider: str
     model: str
     strategy: Strategy = DEFAULT_STRATEGY
+    fallback: str | None = None
     results: list[QuestionResult]
 
     def _count(self, status: Status) -> int:
@@ -104,10 +113,7 @@ class ModelReport(BaseModel):
 
     @property
     def cost_usd(self) -> float | None:
-        costs = [result.cost_usd for result in self.results]
-        if any(cost is None for cost in costs):
-            return None
-        return sum(cost for cost in costs if cost is not None)
+        return _total([result.cost_usd for result in self.results])
 
     def by_difficulty(self) -> dict[Difficulty, tuple[int, int]]:
         total = Counter(result.difficulty for result in self.results)
@@ -121,6 +127,7 @@ class ModelReport(BaseModel):
             "errors": self.errors,
             "accuracy": self.accuracy,
             "retries": self.retries,
+            "escalated": sum(result.escalated for result in self.results),
             "median_latency_seconds": self.median_latency_seconds,
             "total_tokens": self.total_tokens,
             "cost_usd": self.cost_usd,
@@ -148,9 +155,7 @@ class _MeteredClient:
 
     @property
     def cost_usd(self) -> float | None:
-        if any(cost is None for cost in self.costs):
-            return None
-        return sum(cost for cost in self.costs if cost is not None)
+        return _total(self.costs)
 
 
 @dataclass(frozen=True)
@@ -172,26 +177,34 @@ class _Answer:
     status: Status = Status.WRONG
     sql: str | None = None
     error: str | None = None
+    tier: int = 0
+
+
+@dataclass(frozen=True)
+class Contender:
+    """A model and how it is asked."""
+
+    target: ResolvedProvider
+    strategy: Strategy = DEFAULT_STRATEGY
 
 
 async def _answer(
-    client: LLMClient,
-    target: ResolvedProvider,
+    tiers: Sequence[Tier],
     question: Question,
     dataset: PreparedDataset,
     attempts: list[Attempt],
     answer: _Answer,
-    strategy: Strategy,
+    *,
+    explain: bool,
 ) -> None:
     if is_destructive_request(question.question):
         return
     schema, columns, _ = await asyncio.to_thread(
         _schema_and_columns, dataset.path, dataset.profile, question.question, None, None
     )
-    config = strategy.apply_to(target.config)
     route = await choose_route(
-        client,
-        config,
+        tiers[0].client,
+        tiers[0].config,
         schema_text=schema,
         question=question.question,
         history=[],
@@ -207,20 +220,20 @@ async def _answer(
         return safe, await asyncio.to_thread(run_query, safe, dataset.path, table_name=TABLE_NAME)
 
     outcome = Outcome()
-    async for step in write_and_run(
-        client,
-        config,
+    async for step in answer_in_tiers(
+        tiers,
         schema_text=schema,
         question=question.question,
         history=[],
         execute=execute,
         attempts=attempts,
         hidden=(str(dataset.path.resolve()), str(dataset.path)),
-        strategy=strategy,
         columns=columns,
     ):
         if isinstance(step, Outcome):
             outcome = step
+        elif step == "escalating":
+            answer.tier += 1
     if outcome.sql is None or outcome.result is None:
         return
     answer.sql = outcome.sql
@@ -228,9 +241,12 @@ async def _answer(
         question.rows, outcome.result.rows, ordered=question.ordered
     ):
         answer.status = Status.CORRECT
+    answer.tier = outcome.tier
+    if not explain:
+        return
     await explain_result(
-        client,
-        config,
+        tiers[outcome.tier].client,
+        tiers[outcome.tier].config,
         question=question.question,
         sql=outcome.sql,
         result=outcome.result,
@@ -239,21 +255,25 @@ async def _answer(
 
 async def run_question(
     client: LLMClient,
-    target: ResolvedProvider,
+    contenders: Sequence[Contender],
     catalog: ModelCatalog,
     question: Question,
     dataset: PreparedDataset,
-    strategy: Strategy = DEFAULT_STRATEGY,
+    *,
+    explain: bool = True,
 ) -> QuestionResult:
-    metered = _MeteredClient(client, target, catalog)
+    metered = [_MeteredClient(client, item.target, catalog) for item in contenders]
+    tiers = [
+        Tier(cast(LLMClient, meter), item.strategy.apply_to(item.target.config), item.strategy)
+        for meter, item in zip(metered, contenders, strict=True)
+    ]
     attempts: list[Attempt] = []
     answer = _Answer()
     started = time.perf_counter()
     try:
-        await _answer(
-            cast(LLMClient, metered), target, question, dataset, attempts, answer, strategy
-        )
+        await _answer(tiers, question, dataset, attempts, answer, explain=explain)
     except LLMError as exc:
+        target = contenders[answer.tier].target
         diagnosis = diagnose(
             exc,
             target.spec,
@@ -273,8 +293,9 @@ async def run_question(
         error=answer.error,
         retries=max(sum(not attempt.sample for attempt in attempts) - 1, 0),
         latency_seconds=round(time.perf_counter() - started, 3),
-        total_tokens=metered.total_tokens,
-        cost_usd=metered.cost_usd,
+        escalated=answer.tier > 0,
+        total_tokens=sum(meter.total_tokens for meter in metered),
+        cost_usd=_total([meter.cost_usd for meter in metered]),
     )
 
 
@@ -285,9 +306,12 @@ async def run_model(
     questions: Sequence[Question],
     *,
     strategy: Strategy = DEFAULT_STRATEGY,
+    fallback: Contender | None = None,
+    explain: bool = True,
     delay_seconds: float = 0.0,
     on_result: Callable[[QuestionResult], None] | None = None,
 ) -> ModelReport:
+    contenders = [Contender(target, strategy), *([fallback] if fallback else [])]
     results: list[QuestionResult] = []
     with tempfile.TemporaryDirectory() as directory:
         datasets = prepare_datasets([q.dataset for q in questions], Path(directory))
@@ -295,11 +319,15 @@ async def run_model(
             if index and delay_seconds:
                 await asyncio.sleep(delay_seconds)
             result = await run_question(
-                client, target, catalog, question, datasets[question.dataset], strategy
+                client, contenders, catalog, question, datasets[question.dataset], explain=explain
             )
             results.append(result)
             if on_result:
                 on_result(result)
     return ModelReport(
-        provider=target.spec.id, model=target.model, strategy=strategy, results=results
+        provider=target.spec.id,
+        model=target.model,
+        strategy=strategy,
+        fallback=f"{fallback.target.spec.id}/{fallback.target.model}" if fallback else None,
+        results=results,
     )

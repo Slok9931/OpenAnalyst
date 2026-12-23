@@ -40,6 +40,7 @@ class Outcome(BaseModel):
     result: QueryResult | None = None
     refusal: str | None = None
     agreement: float | None = None  # Share of the samples that gave this result, if any voted.
+    tier: int = 0  # Which model answered. See app/llm/tiers.py.
 
 
 def is_empty(result: QueryResult) -> bool:

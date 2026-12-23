@@ -14,6 +14,8 @@ class AskRequest(BaseModel):
 
     question: str = Field(min_length=1, max_length=MAX_QUESTION_CHARS, pattern=r"\S")
     provider: ProviderSelection
+    # A larger model to ask if the first one fails or is unsure.
+    fallback: ProviderSelection | None = None
     conversation_id: UUID | None = None
 
 

@@ -19,7 +19,7 @@ from app.llm.resolver import ResolvedProvider
 from app.llm.retry import RetryingLLMClient, RetryPolicy
 from app.llm.strategy import DEFAULT_STRATEGY, Strategy
 from app.llm.text_to_sql import PROMPT_VERSION
-from benchmarks.runner import BenchmarkAborted, ModelReport, QuestionResult, run_model
+from benchmarks.runner import BenchmarkAborted, Contender, ModelReport, QuestionResult, run_model
 from benchmarks.suite import Difficulty, Question, load_suite
 
 
@@ -87,6 +87,7 @@ def write_report(path: Path, reports: Sequence[ModelReport]) -> None:
             {
                 "provider": report.provider,
                 "model": report.model,
+                "fallback": report.fallback,
                 "strategy": report.strategy.model_dump(mode="json"),
                 "summary": report.summary(),
                 "results": [result.model_dump(mode="json") for result in report.results],
@@ -115,6 +116,8 @@ async def run_benchmark(
     delay_seconds: float,
     output: Path | None,
     strategy: Strategy = DEFAULT_STRATEGY,
+    fallback: Contender | None = None,
+    explain: bool = True,
 ) -> int:
     reports: list[ModelReport] = []
     failed = False
@@ -127,6 +130,8 @@ async def run_benchmark(
                 catalog,
                 questions,
                 strategy=strategy,
+                fallback=fallback,
+                explain=explain,
                 delay_seconds=delay_seconds,
                 on_result=_progress,
             )
@@ -148,6 +153,7 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
         description="Run the benchmark. API keys are read from <PROVIDER>_API_KEY.",
     )
     parser.add_argument("--model", action="append", required=True, help="provider/model")
+    parser.add_argument("--fallback", help="provider/model to ask if --model fails or is unsure")
     parser.add_argument("--api-base", help="base URL for every --model in this run")
     parser.add_argument("--dataset", action="append")
     parser.add_argument("--difficulty", action="append", choices=[d.value for d in Difficulty])
@@ -159,6 +165,11 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
         default=[],
         metavar="OPTION=VALUE",
         help="change one strategy option, such as examples=3",
+    )
+    parser.add_argument(
+        "--skip-explanations",
+        action="store_true",
+        help="do not ask for the written answer, which is not scored",
     )
     parser.add_argument("--output", type=Path, help="write the full results as JSON")
     args = parser.parse_args(argv)
@@ -190,6 +201,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         targets = [
             resolve_model(value, api_base=args.api_base, env=os.environ) for value in args.model
         ]
+        fallback = (
+            Contender(resolve_model(args.fallback, api_base=args.api_base, env=os.environ))
+            if args.fallback
+            else None
+        )
     except LLMConfigurationError as exc:
         print(exc.message, file=sys.stderr)
         return 2
@@ -203,6 +219,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             delay_seconds=args.delay,
             output=args.output,
             strategy=strategy,
+            fallback=fallback,
+            explain=not args.skip_explanations,
         )
     )
 
