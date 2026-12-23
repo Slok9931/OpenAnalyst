@@ -4,6 +4,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.llm.types import LLMConfig
+
 
 class Strategy(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
@@ -12,7 +14,15 @@ class Strategy(BaseModel):
     mode: Literal["sql", "spec"] = "sql"
     # How the reply is constrained: not at all, by a JSON schema, or by a forced tool call.
     output: Literal["text", "json_schema", "tool"] = "text"
+    # None keeps the provider's own default.
+    temperature: float | None = Field(default=None, ge=0, le=2)
+    # Repeat the exact column names next to the question.
+    list_columns: bool = False
     examples: int = Field(default=0, ge=0, le=5)
+
+    def apply_to(self, config: LLMConfig) -> LLMConfig:
+        """The settings that hold for every call: routing, writing and explaining."""
+        return config.model_copy(update={"temperature": self.temperature})
 
 
 DEFAULT_STRATEGY = Strategy()

@@ -237,8 +237,9 @@ def _build_kwargs(
         kwargs["api_key"] = api_key
     if config.api_base:
         kwargs["api_base"] = config.api_base
-    if request.temperature is not None:
-        kwargs["temperature"] = request.temperature
+    temperature = request.temperature if request.temperature is not None else config.temperature
+    if temperature is not None:
+        kwargs["temperature"] = temperature
     if request.max_tokens is not None:
         kwargs["max_tokens"] = request.max_tokens
     if response_format is None and request.reply_via == "json_schema":
@@ -430,8 +431,17 @@ class LiteLLMClient:
     ) -> CompletionResponse:
         secrets = _secrets(request)
         kwargs = _build_kwargs(request, response_format=response_format)
+        limit = request.config.timeout_seconds + TIMEOUT_GRACE_SECONDS
         with _detached_failures(), _translate_errors(secrets):
-            async with asyncio.timeout(request.config.timeout_seconds + TIMEOUT_GRACE_SECONDS):
-                raw: Any = await litellm.acompletion(**kwargs)
+            try:
+                async with asyncio.timeout(limit):
+                    raw: Any = await litellm.acompletion(**kwargs)
+            except litellm_errors.BadRequestError as exc:
+                # Some models accept only their default temperature.
+                if "temperature" not in kwargs or "temperature" not in str(exc).lower():
+                    raise
+                del kwargs["temperature"]
+                async with asyncio.timeout(limit):
+                    raw = await litellm.acompletion(**kwargs)
         with _detached_failures():
             return _to_completion(raw, request)

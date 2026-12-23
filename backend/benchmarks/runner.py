@@ -188,9 +188,10 @@ async def _answer(
     schema, columns, _ = await asyncio.to_thread(
         _schema_and_columns, dataset.path, dataset.profile, question.question, None, None
     )
+    config = strategy.apply_to(target.config)
     route = await choose_route(
         client,
-        target.config,
+        config,
         schema_text=schema,
         question=question.question,
         history=[],
@@ -208,7 +209,7 @@ async def _answer(
     outcome = Outcome()
     async for step in write_and_run(
         client,
-        target.config,
+        config,
         schema_text=schema,
         question=question.question,
         history=[],
@@ -229,7 +230,7 @@ async def _answer(
         answer.status = Status.CORRECT
     await explain_result(
         client,
-        target.config,
+        config,
         question=question.question,
         sql=outcome.sql,
         result=outcome.result,

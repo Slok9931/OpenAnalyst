@@ -4,7 +4,7 @@ The SQL returned here is untrusted. It must pass validation before it is execute
 """
 
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Mapping, Sequence
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
@@ -22,6 +22,7 @@ __all__ = ["TABLE_NAME", "SQLGenerationError", "generate_sql"]
 PROMPT_VERSION = 3
 MAX_QUESTION_CHARS = 2000
 MAX_OUTPUT_TOKENS = 2000
+MAX_LISTED_COLUMNS = 60
 CANNOT_ANSWER = "CANNOT_ANSWER:"
 
 _TASK = "You translate a question about one table into a DuckDB SQL query."
@@ -77,13 +78,19 @@ def _with_output(strategy: Strategy, output: Literal["text", "json_schema"]) -> 
     return strategy.model_copy(update={"output": output})
 
 
-def _user_prompt(schema_text: str, question: str) -> str:
+def _column_rule(columns: Collection[str]) -> str:
+    names = ", ".join(f'"{name}"' for name in columns)
+    return f"\n\nUse only these columns: {names}"
+
+
+def _user_prompt(schema_text: str, question: str, columns: Collection[str] = ()) -> str:
     question = question.strip()
     if not question:
         raise ValueError("question must not be empty")
     if len(question) > MAX_QUESTION_CHARS:
         raise ValueError(f"question must be at most {MAX_QUESTION_CHARS} characters")
-    return f"<schema>\n{schema_text}\n</schema>\n\nQuestion: {question}"
+    rule = _column_rule(columns) if 0 < len(columns) <= MAX_LISTED_COLUMNS else ""
+    return f"<schema>\n{schema_text}\n</schema>{rule}\n\nQuestion: {question}"
 
 
 def build_messages(
@@ -91,9 +98,10 @@ def build_messages(
     question: str,
     history: Sequence[tuple[str, str]] = (),
     strategy: Strategy = DEFAULT_STRATEGY,
+    columns: Collection[str] = (),
 ) -> list[Message]:
     """`history` holds earlier (question, sql) turns, oldest first."""
-    user = _user_prompt(schema_text, question)
+    user = _user_prompt(schema_text, question, columns if strategy.list_columns else ())
     earlier = [
         message
         for past_question, past_sql in history
@@ -211,7 +219,10 @@ async def generate_sql(
             generation = None  # Without constrained output the form is not reliable.
         if generation is not None:
             return generation
-    messages = [*build_messages(schema_text, question, history, strategy), *corrections]
+    messages = [
+        *build_messages(schema_text, question, history, strategy, columns or ()),
+        *corrections,
+    ]
     try:
         response = await _request(client, config, messages, strategy)
     except LLMInvalidRequestError:
@@ -219,7 +230,10 @@ async def generate_sql(
             raise
         # The provider does not accept constrained output for this model.
         strategy = _with_output(strategy, "text")
-        messages = [*build_messages(schema_text, question, history, strategy), *corrections]
+        messages = [
+            *build_messages(schema_text, question, history, strategy, columns or ()),
+            *corrections,
+        ]
         response = await _request(client, config, messages, strategy)
     try:
         parse = parse_reply if strategy.output == "text" else parse_structured_reply

@@ -21,6 +21,7 @@ class LLMConfig(BaseModel):
     api_key: SecretStr | None = None
     api_base: str | None = None
     timeout_seconds: float = Field(default=60.0, gt=0)
+    temperature: float | None = Field(default=None, ge=0, le=2)  # Used if a request sets none.
 
 
 class CompletionRequest(BaseModel):

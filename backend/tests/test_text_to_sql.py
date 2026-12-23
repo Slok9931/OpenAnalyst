@@ -112,3 +112,15 @@ def test_falls_back_to_text_if_the_provider_rejects_constrained_output() -> None
 
     assert run(stub, Strategy(output="json_schema")).sql == "SELECT 1"
     assert "code block" in stub.requests[0].messages[0].content
+
+
+def test_column_names_are_repeated_only_when_asked_for() -> None:
+    columns = ["Region", "day"]
+
+    plain = build_messages("schema", "Total?", columns=columns)[-1].content
+    strict = build_messages(
+        "schema", "Total?", strategy=Strategy(list_columns=True), columns=columns
+    )[-1].content
+
+    assert "Use only these columns" not in plain
+    assert 'Use only these columns: "Region", "day"' in strict
