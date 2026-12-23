@@ -13,6 +13,7 @@ from app.data.query_runner import QueryExecutionError, QueryResult
 from app.data.sql_validator import DestructiveSQLError, SQLValidationError
 from app.llm.client import LLMClient
 from app.llm.guardrails import looks_like_instruction
+from app.llm.planner import is_hard, make_plan
 from app.llm.strategy import DEFAULT_STRATEGY, Strategy
 from app.llm.text_to_sql import SQLGenerationError, generate_sql
 from app.llm.types import LLMConfig, Message
@@ -71,6 +72,9 @@ async def write_and_run(
     `attempts` is filled as it goes, so the caller keeps it when the last error is raised.
     Strings in `hidden`, such as file paths, are removed from errors.
     """
+    plan = None
+    if strategy.plan and is_hard(question):
+        plan = await make_plan(client, config, schema_text=schema_text, question=question)
     corrections: list[Message] = []
     empty: Outcome | None = None
 
@@ -88,6 +92,7 @@ async def write_and_run(
                 corrections=corrections,
                 strategy=strategy,
                 columns=columns,
+                plan=plan,
             )
             if generation.sql is None:
                 attempts.append(Attempt(outcome="refused"))

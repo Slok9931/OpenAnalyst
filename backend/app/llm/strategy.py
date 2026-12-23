@@ -18,6 +18,8 @@ class Strategy(BaseModel):
     temperature: float | None = Field(default=None, ge=0, le=2)
     # Repeat the exact column names next to the question.
     list_columns: bool = False
+    # Plan hard questions in a separate call first. See app/llm/planner.py.
+    plan: bool = False
     examples: int = Field(default=0, ge=0, le=5)
 
     def apply_to(self, config: LLMConfig) -> LLMConfig:

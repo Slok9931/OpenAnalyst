@@ -198,12 +198,16 @@ async def generate_sql(
     corrections: Sequence[Message] = (),
     strategy: Strategy = DEFAULT_STRATEGY,
     columns: Mapping[str, str] | None = None,
+    plan: str | None = None,
 ) -> SQLGeneration:
     """Ask the model for SQL. `schema_text` must describe a table named `TABLE_NAME`.
 
     Spec mode also needs `columns`, the types of the real columns. It does not handle follow-up
     questions, so those are always answered in SQL.
     """
+    if plan:
+        note = f"A plan you made for this question:\n{plan}\n\nNow reply with the query."
+        corrections = [Message(role="user", content=note), *corrections]
     if strategy.mode == "spec" and columns and not history:
         try:
             generation = await _generate_from_spec(
