@@ -32,6 +32,7 @@ from app.llm.guardrails import is_destructive_request
 from app.llm.repair import Attempt, Outcome, write_and_run
 from app.llm.resolver import ResolvedProvider
 from app.llm.router import choose_route
+from app.llm.strategy import DEFAULT_STRATEGY, Strategy
 from app.llm.text_to_sql import TABLE_NAME, SQLGenerationError
 from app.llm.types import CompletionRequest, CompletionResponse
 from app.llm.usage import estimate_cost
@@ -71,6 +72,7 @@ class QuestionResult(BaseModel):
 class ModelReport(BaseModel):
     provider: str
     model: str
+    strategy: Strategy = DEFAULT_STRATEGY
     results: list[QuestionResult]
 
     def _count(self, status: Status) -> int:
@@ -179,6 +181,7 @@ async def _answer(
     dataset: PreparedDataset,
     attempts: list[Attempt],
     answer: _Answer,
+    strategy: Strategy,
 ) -> None:
     if is_destructive_request(question.question):
         return
@@ -212,6 +215,7 @@ async def _answer(
         execute=execute,
         attempts=attempts,
         hidden=(str(dataset.path.resolve()), str(dataset.path)),
+        strategy=strategy,
     ):
         if isinstance(step, Outcome):
             outcome = step
@@ -237,13 +241,16 @@ async def run_question(
     catalog: ModelCatalog,
     question: Question,
     dataset: PreparedDataset,
+    strategy: Strategy = DEFAULT_STRATEGY,
 ) -> QuestionResult:
     metered = _MeteredClient(client, target, catalog)
     attempts: list[Attempt] = []
     answer = _Answer()
     started = time.perf_counter()
     try:
-        await _answer(cast(LLMClient, metered), target, question, dataset, attempts, answer)
+        await _answer(
+            cast(LLMClient, metered), target, question, dataset, attempts, answer, strategy
+        )
     except LLMError as exc:
         diagnosis = diagnose(
             exc,
@@ -275,6 +282,7 @@ async def run_model(
     catalog: ModelCatalog,
     questions: Sequence[Question],
     *,
+    strategy: Strategy = DEFAULT_STRATEGY,
     delay_seconds: float = 0.0,
     on_result: Callable[[QuestionResult], None] | None = None,
 ) -> ModelReport:
@@ -285,9 +293,11 @@ async def run_model(
             if index and delay_seconds:
                 await asyncio.sleep(delay_seconds)
             result = await run_question(
-                client, target, catalog, question, datasets[question.dataset]
+                client, target, catalog, question, datasets[question.dataset], strategy
             )
             results.append(result)
             if on_result:
                 on_result(result)
-    return ModelReport(provider=target.spec.id, model=target.model, results=results)
+    return ModelReport(
+        provider=target.spec.id, model=target.model, strategy=strategy, results=results
+    )

@@ -118,6 +118,11 @@ def _stems(text: str) -> set[str]:
     return {_stem(token) for token in _name_tokens(text) if len(token) >= 2}
 
 
+def question_terms(question: str) -> set[str]:
+    """The words of a question that say what it is about."""
+    return _stems(question) - _STOP_WORDS
+
+
 def _sanitize_text(value: str, max_length: int) -> str:
     """Collapse control characters and newlines so cell values cannot inject prompt structure."""
     cleaned = _CONTROL_CHARS.sub(" ", value)
@@ -337,7 +342,7 @@ def _rank_columns(
 ) -> list[ColumnProfile]:
     focus_exact = set(focus_columns or ())
     focus_lower = {name.lower() for name in focus_exact}
-    question_tokens = _stems(question or "") - _STOP_WORDS
+    question_tokens = question_terms(question or "")
 
     def hits(column: ColumnProfile) -> int:
         """Score the question against the name, then the description and the known values."""

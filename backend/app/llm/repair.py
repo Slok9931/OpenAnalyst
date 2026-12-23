@@ -13,6 +13,7 @@ from app.data.query_runner import QueryExecutionError, QueryResult
 from app.data.sql_validator import DestructiveSQLError, SQLValidationError
 from app.llm.client import LLMClient
 from app.llm.guardrails import looks_like_instruction
+from app.llm.strategy import DEFAULT_STRATEGY, Strategy
 from app.llm.text_to_sql import SQLGenerationError, generate_sql
 from app.llm.types import LLMConfig, Message
 
@@ -62,6 +63,7 @@ async def write_and_run(
     execute: Execute,
     attempts: list[Attempt],
     hidden: Sequence[str] = (),
+    strategy: Strategy = DEFAULT_STRATEGY,
 ) -> AsyncIterator[Literal["fixing", "running"] | Outcome]:
     """Yield "running" before a query runs, "fixing" before each retry, then the outcome.
 
@@ -83,6 +85,7 @@ async def write_and_run(
                 question=question,
                 history=history,
                 corrections=corrections,
+                strategy=strategy,
             )
             if generation.sql is None:
                 attempts.append(Attempt(outcome="refused"))

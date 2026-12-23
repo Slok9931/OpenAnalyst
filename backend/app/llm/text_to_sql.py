@@ -9,6 +9,8 @@ from collections.abc import Sequence
 from pydantic import BaseModel
 
 from app.llm.client import LLMClient
+from app.llm.examples import format_examples, similar_examples
+from app.llm.strategy import DEFAULT_STRATEGY, Strategy
 from app.llm.types import CompletionRequest, CompletionResponse, LLMConfig, Message
 
 PROMPT_VERSION = 2
@@ -56,7 +58,10 @@ class SQLGeneration(BaseModel):
 
 
 def build_messages(
-    schema_text: str, question: str, history: Sequence[tuple[str, str]] = ()
+    schema_text: str,
+    question: str,
+    history: Sequence[tuple[str, str]] = (),
+    strategy: Strategy = DEFAULT_STRATEGY,
 ) -> list[Message]:
     """`history` holds earlier (question, sql) turns, oldest first."""
     question = question.strip()
@@ -73,7 +78,8 @@ def build_messages(
             Message(role="assistant", content=f"```sql\n{past_sql}\n```"),
         )
     ]
-    system = Message(role="system", content=SYSTEM_PROMPT)
+    examples = format_examples(similar_examples(question, strategy.examples))
+    system = Message(role="system", content=SYSTEM_PROMPT + examples)
     return [system, *earlier, Message(role="user", content=user)]
 
 
@@ -98,11 +104,12 @@ async def generate_sql(
     question: str,
     history: Sequence[tuple[str, str]] = (),
     corrections: Sequence[Message] = (),
+    strategy: Strategy = DEFAULT_STRATEGY,
 ) -> SQLGeneration:
     """Ask the model for SQL. `schema_text` must describe a table named `TABLE_NAME`."""
     request = CompletionRequest(
         config=config,
-        messages=[*build_messages(schema_text, question, history), *corrections],
+        messages=[*build_messages(schema_text, question, history, strategy), *corrections],
         max_tokens=MAX_OUTPUT_TOKENS,
     )
     response = await client.complete(request)

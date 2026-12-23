@@ -7,6 +7,8 @@ from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
+from pydantic import ValidationError
+
 from app.llm.capabilities import ModelCatalog
 from app.llm.client import LLMClient
 from app.llm.errors import LLMConfigurationError
@@ -15,6 +17,7 @@ from app.llm.litellm_client import LiteLLMClient
 from app.llm.providers import build_llm_config, get_provider
 from app.llm.resolver import ResolvedProvider
 from app.llm.retry import RetryingLLMClient, RetryPolicy
+from app.llm.strategy import DEFAULT_STRATEGY, Strategy
 from app.llm.text_to_sql import PROMPT_VERSION
 from benchmarks.runner import BenchmarkAborted, ModelReport, QuestionResult, run_model
 from benchmarks.suite import Difficulty, Question, load_suite
@@ -28,6 +31,11 @@ def resolve_model(value: str, *, api_base: str | None, env: Mapping[str, str]) -
     api_key = env.get(f"{spec.id.upper().replace('-', '_')}_API_KEY") or None
     config = build_llm_config(spec.id, model, api_key=api_key, api_base=api_base)
     return ResolvedProvider(spec=spec, model=model.strip(), config=config)
+
+
+def parse_strategy(options: Sequence[str]) -> Strategy:
+    changes = dict(option.partition("=")[::2] for option in options)
+    return Strategy.model_validate(changes)
 
 
 def select_questions(
@@ -79,6 +87,7 @@ def write_report(path: Path, reports: Sequence[ModelReport]) -> None:
             {
                 "provider": report.provider,
                 "model": report.model,
+                "strategy": report.strategy.model_dump(mode="json"),
                 "summary": report.summary(),
                 "results": [result.model_dump(mode="json") for result in report.results],
             }
@@ -105,6 +114,7 @@ async def run_benchmark(
     *,
     delay_seconds: float,
     output: Path | None,
+    strategy: Strategy = DEFAULT_STRATEGY,
 ) -> int:
     reports: list[ModelReport] = []
     failed = False
@@ -116,6 +126,7 @@ async def run_benchmark(
                 target,
                 catalog,
                 questions,
+                strategy=strategy,
                 delay_seconds=delay_seconds,
                 on_result=_progress,
             )
@@ -142,6 +153,13 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser.add_argument("--difficulty", action="append", choices=[d.value for d in Difficulty])
     parser.add_argument("--limit", type=int)
     parser.add_argument("--delay", type=float, default=0.0, help="seconds between questions")
+    parser.add_argument(
+        "--set",
+        action="append",
+        default=[],
+        metavar="OPTION=VALUE",
+        help="change one strategy option, such as examples=3",
+    )
     parser.add_argument("--output", type=Path, help="write the full results as JSON")
     args = parser.parse_args(argv)
     if args.limit is not None and args.limit < 1:
@@ -163,6 +181,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("No questions match those filters", file=sys.stderr)
         return 2
     try:
+        strategy = parse_strategy(args.set)
+    except ValidationError as exc:
+        problem = exc.errors()[0]
+        print(f"--set {problem['loc'][0]}: {problem['msg']}", file=sys.stderr)
+        return 2
+    try:
         targets = [
             resolve_model(value, api_base=args.api_base, env=os.environ) for value in args.model
         ]
@@ -178,6 +202,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             questions,
             delay_seconds=args.delay,
             output=args.output,
+            strategy=strategy,
         )
     )
 
