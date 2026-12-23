@@ -96,7 +96,7 @@ def test_os_system_cannot_reach_the_host(
     code = f"""
 import os
 show_text(os.system('touch /etc/changed') != 0)
-show_text(os.system('python -c "{network}"') != 0)
+show_text(os.system({f'python -c "{network}"'!r}) != 0)
 show_text(os.getuid() != 0)
 show_text('OA_CANARY' not in os.environ)
 show_text(not os.path.exists({str(canary)!r}))
