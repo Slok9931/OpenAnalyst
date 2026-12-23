@@ -5,11 +5,10 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.llm.capabilities import ModelCapabilities
 from app.llm.providers import ProviderSpec
 from app.llm.types import LLMConfig
 
-SMALL_MODEL_SIZE = 9.0
+VOTING_MODEL_SIZE = 4.0
 
 
 class Strategy(BaseModel):
@@ -47,14 +46,16 @@ def model_size(model: str) -> float | None:
     return float(found[-1]) if found else None
 
 
-def choose_strategy(spec: ProviderSpec, model: str, capabilities: ModelCapabilities) -> Strategy:
-    """The profile of a model, from what is known about its size and features.
+def choose_strategy(spec: ProviderSpec, model: str) -> Strategy:
+    """The profile of a model, from its provider and size.
 
-    The choices follow the measurements in docs/benchmarks.md. Benchmark a change before
-    shipping it.
+    The choices follow the measurements in docs/benchmarks.md. Constrained output, query specs,
+    plans and repeated column names all lowered the score there, so they stay off.
     """
+    size = model_size(model)
     return Strategy(
         temperature=0.0,
         examples=3,
+        samples=3 if size is not None and size <= VOTING_MODEL_SIZE else 1,
         disable_thinking=spec.id == "ollama" and not model.startswith("gpt-oss"),
     )

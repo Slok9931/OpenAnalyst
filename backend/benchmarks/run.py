@@ -9,7 +9,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from app.llm.capabilities import ModelCatalog, get_model_capabilities
+from app.llm.capabilities import ModelCatalog
 from app.llm.client import LLMClient
 from app.llm.errors import LLMConfigurationError
 from app.llm.litellm_catalog import LiteLLMCatalog
@@ -30,6 +30,8 @@ from benchmarks.runner import (
 )
 from benchmarks.suite import Difficulty, Question, load_suite
 
+MAX_NOTICE_CHARS = 4000  # GitHub cuts notices off at 4096.
+
 
 def resolve_model(value: str, *, api_base: str | None, env: Mapping[str, str]) -> ResolvedProvider:
     provider, separator, model = value.partition("/")
@@ -41,14 +43,11 @@ def resolve_model(value: str, *, api_base: str | None, env: Mapping[str, str]) -
     return ResolvedProvider(spec=spec, model=model.strip(), config=config)
 
 
-def parse_strategy(
-    options: Sequence[str], profile: str, target: ResolvedProvider, catalog: ModelCatalog
-) -> Strategy:
+def parse_strategy(options: Sequence[str], profile: str, target: ResolvedProvider) -> Strategy:
     """The model's own profile, or the plain prompt, with single options changed."""
     base = DEFAULT_STRATEGY
     if profile == "auto":
-        capabilities = get_model_capabilities(target.spec, target.model, catalog)
-        base = choose_strategy(target.spec, target.model, capabilities)
+        base = choose_strategy(target.spec, target.model)
     changes = dict(option.partition("=")[::2] for option in options)
     return Strategy.model_validate(base.model_dump() | changes)
 
@@ -80,17 +79,16 @@ def parse_shard(value: str) -> tuple[int, int]:
 
 def format_annotation(report: ModelReport, label: str) -> str:
     """A GitHub Actions notice, so the numbers can be read without downloading anything."""
-    summary = {
-        "label": label,
-        "fingerprint": prompt_fingerprint(),
-        **report.summary(),
-        "missed": {
-            r.id: [r.status.value, (r.error or "")[:120], (r.sql or "")[:200]]
-            for r in report.results
-            if r.status is not Status.CORRECT
-        },
+    missed = {
+        r.id: [r.status.value, (r.error or "")[:80], (r.sql or "")[:120]]
+        for r in report.results
+        if r.status is not Status.CORRECT
     }
-    text = json.dumps(summary, separators=(",", ":"))
+    summary = {"label": label, "fingerprint": prompt_fingerprint(), **report.summary()}
+    text = json.dumps(summary | {"missed": missed}, separators=(",", ":"))
+    while missed and len(text) > MAX_NOTICE_CHARS:
+        missed.popitem()
+        text = json.dumps(summary | {"missed": missed}, separators=(",", ":"))
     escaped = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
     return f"::notice title=Benchmark::{escaped}"
 
@@ -266,18 +264,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     catalog = LiteLLMCatalog()
     try:
         contenders = [
-            Contender(target, parse_strategy(args.set, args.profile, target, catalog))
-            for target in targets
+            Contender(target, parse_strategy(args.set, args.profile, target)) for target in targets
         ]
     except ValidationError as exc:
         problem = exc.errors()[0]
         print(f"--set {problem['loc'][0]}: {problem['msg']}", file=sys.stderr)
         return 2
-    backup = (
-        Contender(fallback, parse_strategy([], args.profile, fallback, catalog))
-        if fallback
-        else None
-    )
+    backup = Contender(fallback, parse_strategy([], args.profile, fallback)) if fallback else None
     client = RetryingLLMClient(LiteLLMClient(), RetryPolicy())
     return asyncio.run(
         run_benchmark(

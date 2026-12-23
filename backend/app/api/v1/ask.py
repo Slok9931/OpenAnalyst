@@ -51,7 +51,7 @@ from app.data.sql_validator import DestructiveSQLError, SQLValidationError, vali
 from app.data.visualization import visualize
 from app.llm.call_log import record_llm_call
 from app.llm.cancellation import run_cancellable
-from app.llm.capabilities import ModelCatalog, get_model_capabilities
+from app.llm.capabilities import ModelCatalog
 from app.llm.client import LLMClient
 from app.llm.diagnostics import diagnose
 from app.llm.errors import (
@@ -298,8 +298,7 @@ async def ask_dataset(
     ]
     tiers = []
     for client, target in zip(clients, targets, strict=True):
-        capabilities = get_model_capabilities(target.spec, target.model, catalog)
-        strategy = choose_strategy(target.spec, target.model, capabilities)
+        strategy = choose_strategy(target.spec, target.model)
         config = strategy.apply_to(target.config)
         tiers.append(Tier(cast(LLMClient, client), config, strategy))
 

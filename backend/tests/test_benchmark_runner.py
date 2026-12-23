@@ -194,8 +194,8 @@ def test_a_bad_strategy_option_exits_cleanly(option: str, capsys: pytest.Capture
 
 
 def test_the_profile_is_the_starting_point_for_single_options() -> None:
-    auto = run.parse_strategy(["examples=1"], "auto", TARGET, NoCatalog())
-    plain = run.parse_strategy(["examples=1"], "plain", TARGET, NoCatalog())
+    auto = run.parse_strategy(["examples=1"], "auto", TARGET)
+    plain = run.parse_strategy(["examples=1"], "plain", TARGET)
 
     assert auto.examples == plain.examples == 1
     assert plain == Strategy(examples=1)
@@ -234,3 +234,13 @@ def test_a_run_below_the_required_accuracy_fails(capsys: pytest.CaptureFixture) 
     assert code == 1 and "below 50.0%" in printed.err
     notice = next(line for line in printed.out.splitlines() if line.startswith("::notice"))
     assert json.loads(notice.split("::", 2)[2])["missed"][COUNT.id][0] == "wrong"
+
+
+def test_a_notice_fits_the_limit_when_every_question_is_missed() -> None:
+    client = FakeClient(lambda kind, _: "SQL" if kind == "route" else "SELECT 1 -- " + "x" * 300)
+    report = run_suite(client, SUITE.questions)
+
+    notice = run.format_annotation(report, "bad").split("::", 2)[2]
+
+    assert len(notice) <= run.MAX_NOTICE_CHARS
+    assert json.loads(notice)["questions"] == len(SUITE.questions)

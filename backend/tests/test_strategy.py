@@ -1,6 +1,5 @@
 import pytest
 
-from app.llm.capabilities import ModelCapabilities
 from app.llm.providers import LOCAL_TIMEOUT_SECONDS, build_llm_config, get_provider
 from app.llm.strategy import Strategy, choose_strategy, model_size
 
@@ -20,16 +19,22 @@ def test_reads_the_size_from_the_name(model: str, size: float | None) -> None:
     assert model_size(model) == size
 
 
-def choose(provider: str, model: str, **flags: bool) -> Strategy:
-    return choose_strategy(get_provider(provider), model, ModelCapabilities(**flags))
+def choose(provider: str, model: str) -> Strategy:
+    return choose_strategy(get_provider(provider), model)
 
 
 def test_options_that_lowered_the_benchmark_score_stay_off() -> None:
-    chosen = choose("ollama", "qwen2.5-coder:3b", supports_json_schema=True)
+    chosen = choose("ollama", "qwen2.5-coder:3b")
 
     assert (chosen.mode, chosen.output) == ("sql", "text")
     assert not chosen.plan and not chosen.list_columns
     assert chosen.examples == 3 and chosen.temperature == 0
+
+
+def test_only_very_small_models_vote() -> None:
+    assert choose("ollama", "qwen2.5-coder:3b").samples == 3
+    assert choose("ollama", "llama3.1:8b").samples == 1
+    assert choose("openai", "gpt-4o-mini").samples == 1
 
 
 def test_thinking_is_turned_off_only_for_ollama() -> None:
