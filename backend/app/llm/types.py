@@ -22,6 +22,7 @@ class LLMConfig(BaseModel):
     api_base: str | None = None
     timeout_seconds: float = Field(default=60.0, gt=0)
     temperature: float | None = Field(default=None, ge=0, le=2)  # Used if a request sets none.
+    disable_thinking: bool = False  # Only Ollama supports this.
 
 
 class CompletionRequest(BaseModel):

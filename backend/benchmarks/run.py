@@ -9,7 +9,7 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from app.llm.capabilities import ModelCatalog
+from app.llm.capabilities import ModelCatalog, get_model_capabilities
 from app.llm.client import LLMClient
 from app.llm.errors import LLMConfigurationError
 from app.llm.litellm_catalog import LiteLLMCatalog
@@ -17,7 +17,7 @@ from app.llm.litellm_client import LiteLLMClient
 from app.llm.providers import build_llm_config, get_provider
 from app.llm.resolver import ResolvedProvider
 from app.llm.retry import RetryingLLMClient, RetryPolicy
-from app.llm.strategy import DEFAULT_STRATEGY, Strategy
+from app.llm.strategy import DEFAULT_STRATEGY, Strategy, choose_strategy
 from app.llm.text_to_sql import PROMPT_VERSION
 from benchmarks.runner import BenchmarkAborted, Contender, ModelReport, QuestionResult, run_model
 from benchmarks.suite import Difficulty, Question, load_suite
@@ -33,9 +33,16 @@ def resolve_model(value: str, *, api_base: str | None, env: Mapping[str, str]) -
     return ResolvedProvider(spec=spec, model=model.strip(), config=config)
 
 
-def parse_strategy(options: Sequence[str]) -> Strategy:
+def parse_strategy(
+    options: Sequence[str], profile: str, target: ResolvedProvider, catalog: ModelCatalog
+) -> Strategy:
+    """The model's own profile, or the plain prompt, with single options changed."""
+    base = DEFAULT_STRATEGY
+    if profile == "auto":
+        capabilities = get_model_capabilities(target.spec, target.model, catalog)
+        base = choose_strategy(target.spec, target.model, capabilities)
     changes = dict(option.partition("=")[::2] for option in options)
-    return Strategy.model_validate(changes)
+    return Strategy.model_validate(base.model_dump() | changes)
 
 
 def select_questions(
@@ -110,18 +117,18 @@ def _progress(result: QuestionResult) -> None:
 async def run_benchmark(
     client: LLMClient,
     catalog: ModelCatalog,
-    targets: Sequence[ResolvedProvider],
+    contenders: Sequence[Contender],
     questions: Sequence[Question],
     *,
     delay_seconds: float,
     output: Path | None,
-    strategy: Strategy = DEFAULT_STRATEGY,
     fallback: Contender | None = None,
     explain: bool = True,
 ) -> int:
     reports: list[ModelReport] = []
     failed = False
-    for target in targets:
+    for contender in contenders:
+        target = contender.target
         print(f"{target.spec.id}/{target.model}", file=sys.stderr, flush=True)
         try:
             report = await run_model(
@@ -129,7 +136,7 @@ async def run_benchmark(
                 target,
                 catalog,
                 questions,
-                strategy=strategy,
+                strategy=contender.strategy,
                 fallback=fallback,
                 explain=explain,
                 delay_seconds=delay_seconds,
@@ -159,6 +166,12 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser.add_argument("--difficulty", action="append", choices=[d.value for d in Difficulty])
     parser.add_argument("--limit", type=int)
     parser.add_argument("--delay", type=float, default=0.0, help="seconds between questions")
+    parser.add_argument(
+        "--profile",
+        choices=["auto", "plain"],
+        default="auto",
+        help="auto: what the app uses for this model. plain: one unconstrained prompt",
+    )
     parser.add_argument(
         "--set",
         action="append",
@@ -192,34 +205,42 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("No questions match those filters", file=sys.stderr)
         return 2
     try:
-        strategy = parse_strategy(args.set)
-    except ValidationError as exc:
-        problem = exc.errors()[0]
-        print(f"--set {problem['loc'][0]}: {problem['msg']}", file=sys.stderr)
-        return 2
-    try:
         targets = [
             resolve_model(value, api_base=args.api_base, env=os.environ) for value in args.model
         ]
         fallback = (
-            Contender(resolve_model(args.fallback, api_base=args.api_base, env=os.environ))
+            resolve_model(args.fallback, api_base=args.api_base, env=os.environ)
             if args.fallback
             else None
         )
     except LLMConfigurationError as exc:
         print(exc.message, file=sys.stderr)
         return 2
+    catalog = LiteLLMCatalog()
+    try:
+        contenders = [
+            Contender(target, parse_strategy(args.set, args.profile, target, catalog))
+            for target in targets
+        ]
+    except ValidationError as exc:
+        problem = exc.errors()[0]
+        print(f"--set {problem['loc'][0]}: {problem['msg']}", file=sys.stderr)
+        return 2
+    backup = (
+        Contender(fallback, parse_strategy([], args.profile, fallback, catalog))
+        if fallback
+        else None
+    )
     client = RetryingLLMClient(LiteLLMClient(), RetryPolicy())
     return asyncio.run(
         run_benchmark(
             client,
-            LiteLLMCatalog(),
-            targets,
+            catalog,
+            contenders,
             questions,
             delay_seconds=args.delay,
             output=args.output,
-            strategy=strategy,
-            fallback=fallback,
+            fallback=backup,
             explain=not args.skip_explanations,
         )
     )

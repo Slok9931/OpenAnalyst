@@ -207,7 +207,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
   - [x] Self-consistency: sample multiple candidates, execute, majority-vote on results (use for hard questions)
   - [x] **Tiered fallback:** small model first, escalate to a larger one if validation fails or confidence is low
   - [x] Lower temperature, explicit "use only these columns" rules
-- [ ] Per-model profiles: automatically choose strategy (spec mode vs SQL mode) from capability flags
+- [x] Per-model profiles: automatically choose strategy (spec mode vs SQL mode) from capability flags
 - [ ] Publish benchmark results in `docs/benchmarks.md`
 
 ### Done when

@@ -240,6 +240,8 @@ def _build_kwargs(
     temperature = request.temperature if request.temperature is not None else config.temperature
     if temperature is not None:
         kwargs["temperature"] = temperature
+    if config.disable_thinking and config.model.startswith("ollama_chat/"):
+        kwargs["reasoning_effort"] = "none"
     if request.max_tokens is not None:
         kwargs["max_tokens"] = request.max_tokens
     if response_format is None and request.reply_via == "json_schema":

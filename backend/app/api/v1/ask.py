@@ -51,7 +51,7 @@ from app.data.sql_validator import DestructiveSQLError, SQLValidationError, vali
 from app.data.visualization import visualize
 from app.llm.call_log import record_llm_call
 from app.llm.cancellation import run_cancellable
-from app.llm.capabilities import ModelCatalog
+from app.llm.capabilities import ModelCatalog, get_model_capabilities
 from app.llm.client import LLMClient
 from app.llm.diagnostics import diagnose
 from app.llm.errors import (
@@ -71,6 +71,7 @@ from app.llm.python_analysis import PythonGenerationError, generate_python
 from app.llm.repair import Attempt, Outcome
 from app.llm.resolver import ResolvedProvider, resolve_llm_target
 from app.llm.router import choose_route
+from app.llm.strategy import choose_strategy
 from app.llm.text_to_sql import MAX_QUESTION_CHARS, TABLE_NAME, SQLGenerationError
 from app.llm.tiers import Tier, answer_in_tiers
 from app.llm.trace import Trace
@@ -295,10 +296,12 @@ async def ask_dataset(
         )
         for target in targets
     ]
-    tiers = [
-        Tier(cast(LLMClient, client), target.config)
-        for client, target in zip(clients, targets, strict=True)
-    ]
+    tiers = []
+    for client, target in zip(clients, targets, strict=True):
+        capabilities = get_model_capabilities(target.spec, target.model, catalog)
+        strategy = choose_strategy(target.spec, target.model, capabilities)
+        config = strategy.apply_to(target.config)
+        tiers.append(Tier(cast(LLMClient, client), config, strategy))
 
     def purpose(name: str) -> None:
         for client in clients:

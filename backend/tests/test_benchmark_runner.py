@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from app.llm.errors import LLMAuthenticationError, LLMTimeoutError
+from app.llm.strategy import Strategy
 from app.llm.types import CompletionRequest, CompletionResponse, Usage
 from benchmarks import run
 from benchmarks.runner import BenchmarkAborted, Contender, ModelReport, Status, run_model
@@ -150,7 +151,12 @@ def test_the_json_report_has_results_and_no_key(
 
     code = asyncio.run(
         run.run_benchmark(
-            FakeClient(perfect), NoCatalog(), [target], [COUNT], delay_seconds=0, output=output
+            FakeClient(perfect),
+            NoCatalog(),
+            [Contender(target)],
+            [COUNT],
+            delay_seconds=0,
+            output=output,
         )
     )
 
@@ -185,3 +191,12 @@ def test_the_fallback_model_is_used_and_reported() -> None:
 def test_a_bad_strategy_option_exits_cleanly(option: str, capsys: pytest.CaptureFixture) -> None:
     assert run.main(["--model", "ollama/m", "--set", option]) == 2
     assert option.split("=")[0] in capsys.readouterr().err
+
+
+def test_the_profile_is_the_starting_point_for_single_options() -> None:
+    auto = run.parse_strategy(["examples=1"], "auto", TARGET, NoCatalog())
+    plain = run.parse_strategy(["examples=1"], "plain", TARGET, NoCatalog())
+
+    assert auto.examples == plain.examples == 1
+    assert plain == Strategy(examples=1)
+    assert auto.disable_thinking
