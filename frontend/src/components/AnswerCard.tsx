@@ -1,3 +1,4 @@
+'use client';
 import { Copy, LoaderCircle, Play } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 
@@ -19,9 +20,9 @@ export function AnswerCard({ turn, onRun }: { turn: Turn; onRun: (sql: string) =
   const { result, chart, usage } = turn;
 
   return (
-    <li className="space-y-3">
-      <p className="bg-accent text-accent-foreground ml-auto w-fit max-w-[80%] rounded-lg px-4 py-2">{turn.question}</p>
-      <div className="bg-card space-y-4 rounded-lg border p-4">
+    <li className="space-y-4">
+      <p className="bg-primary text-primary-foreground ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-sm px-4 py-2.5">{turn.question}</p>
+      <div className="bg-card space-y-5 rounded-2xl border p-5 shadow-sm">
         {turn.stage && (
           <p role="status" className="text-muted-foreground flex items-center gap-2 text-sm">
             <LoaderCircle className="size-4 animate-spin" />

@@ -1,8 +1,8 @@
 import type { Schemas } from '../api/client';
 
 // Mid tones that stay readable on both light and dark cards.
-const COLOR = '#3d7ab5';
-const SECOND = '#2a9d8f';
+const COLOR = '#3f6fd8';
+const SECOND = '#5b8def';
 const LINE = { lineStyle: { color: 'rgba(128,140,160,0.22)' } };
 const GRID = { left: 8, right: 16, top: 16, bottom: 8, containLabel: true };
 const short = (text: string) => (text.length > 18 ? `${text.slice(0, 17)}…` : text);
@@ -61,7 +61,7 @@ export function heatmapOption({ columns, matrix }: Schemas['Correlation']) {
       orient: 'horizontal',
       left: 'center',
       bottom: 0,
-      inRange: { color: ['#b5523b', '#eef1f5', '#1f4e79'] },
+      inRange: { color: ['#b5523b', '#eef1f5', '#2456c7'] },
     },
     series: [{ type: 'heatmap', data }],
   };

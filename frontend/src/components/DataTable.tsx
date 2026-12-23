@@ -1,3 +1,5 @@
+'use client';
+import { Dropdown } from '@/components/dropdown';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -116,21 +118,11 @@ export function DataTable({ datasetId }: { datasetId: string }) {
             : `Rows ${(offset + 1).toLocaleString()}–${(offset + rows.length).toLocaleString()} of ${total.toLocaleString()}`}
         </p>
         <div className="flex items-center gap-2">
-          <label className="flex items-center gap-2">
+          <div className="flex items-center gap-2">
             Rows per page
-            <select
-              className="border-input bg-background h-8 rounded-md border px-2"
-              value={pageSize}
-              onChange={(event) => {
-                setPageSize(Number(event.target.value));
-                setPage(0);
-              }}
-            >
-              {PAGE_SIZES.map((size) => (
-                <option key={size}>{size}</option>
-              ))}
-            </select>
-          </label>
+            <Dropdown up label="Rows per page" className="w-24" value={String(pageSize)} options={PAGE_SIZES.map((n) => ({ value: String(n), label: String(n) }))}
+              onChange={(v) => { setPageSize(Number(v)); setPage(0); }} />
+          </div>
           <Button
             variant="outline"
             size="icon"

@@ -1,3 +1,5 @@
+'use client';
+import { Dropdown } from '@/components/dropdown';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 
@@ -82,29 +84,15 @@ export function ProviderForm({ registry }: { registry: Schemas['ProviderRegistry
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="provider">Provider</Label>
-          <select
-            id="provider"
-            className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
-            value={providerId}
-            onChange={(event) => {
-              setProviderId(event.target.value);
-              setFields(EMPTY);
-              test.reset();
-              save.reset();
-            }}
-          >
-            {registry.providers.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.display_name}
-              </option>
-            ))}
-          </select>
+          <Dropdown label="Provider" value={providerId} options={registry.providers.map((item) => ({ value: item.id, label: item.display_name }))}
+            onChange={(id) => { setProviderId(id); setFields(EMPTY); test.reset(); save.reset(); }} />
         </div>
         {field('name', 'Name (optional)', { maxLength: 128 })}
-        {field('model', 'Model', { required: true, list: 'models', maxLength: 255 })}
-        <datalist id="models">
-          {models.data?.models.map((model) => <option key={model.id} value={model.id} />)}
-        </datalist>
+        <div className="space-y-2">
+          <Label htmlFor="model">Model</Label>
+          <Dropdown label="Model" value={fields.model} onChange={(v) => set('model', v)} input={{ id: 'model', required: true, maxLength: 255, placeholder: 'Choose or type a model' }}
+            options={(models.data?.models ?? []).map((m) => ({ value: m.id, label: m.id }))} />
+        </div>
         {field('apiKey', spec?.requires_api_key ? 'API key' : 'API key (optional)', {
           type: 'password',
           autoComplete: 'off',

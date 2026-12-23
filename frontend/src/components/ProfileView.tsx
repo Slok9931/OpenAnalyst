@@ -1,3 +1,4 @@
+'use client';
 import { ChartColumn } from 'lucide-react';
 import { type ReactNode, useMemo } from 'react';
 
