@@ -25,12 +25,62 @@ logger = logging.getLogger(__name__)
 SUMMARY_VERSION = 1
 DEFAULT_MAX_CHARS = 4000
 DEFAULT_MAX_COLUMNS = 50
-MAX_ENUM_VALUES = 10
+MAX_ENUM_VALUES = 20
+WIDE_TABLE_COLUMNS = 30
 MAX_SAMPLE_VALUES = 3
 MAX_VALUE_CHARS = 40
 MAX_DESCRIPTION_CHARS = 120
 MAX_METRIC_CHARS = 160
 MAX_OMITTED_NAMES = 20
+
+_STOP_WORDS = frozenset(
+    [
+        "a",
+        "an",
+        "and",
+        "are",
+        "as",
+        "at",
+        "be",
+        "by",
+        "did",
+        "do",
+        "each",
+        "for",
+        "from",
+        "had",
+        "has",
+        "have",
+        "how",
+        "in",
+        "is",
+        "it",
+        "its",
+        "many",
+        "me",
+        "much",
+        "of",
+        "on",
+        "or",
+        "per",
+        "show",
+        "that",
+        "the",
+        "their",
+        "there",
+        "these",
+        "this",
+        "to",
+        "was",
+        "were",
+        "what",
+        "when",
+        "where",
+        "which",
+        "who",
+        "with",
+    ]
+)
 
 OutputFormat = Literal["text", "json"]
 
@@ -53,6 +103,24 @@ _SEMANTIC_WEIGHTS: dict[SemanticType, int] = {
 def _name_tokens(name: str) -> list[str]:
     spaced = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", name)
     return [token.lower() for token in re.split(r"[^A-Za-z0-9]+", spaced) if token]
+
+
+def _stem(token: str) -> str:
+    """Drop a plural ending, so that "regions" matches "region"."""
+    if len(token) > 4 and token.endswith("ies"):
+        return f"{token[:-3]}y"
+    if len(token) > 3 and token.endswith("s") and not token.endswith("ss"):
+        return token[:-1]
+    return token
+
+
+def _stems(text: str) -> set[str]:
+    return {_stem(token) for token in _name_tokens(text) if len(token) >= 2}
+
+
+def question_terms(question: str) -> set[str]:
+    """The words of a question that say what it is about."""
+    return _stems(question) - _STOP_WORDS
 
 
 def _sanitize_text(value: str, max_length: int) -> str:
@@ -274,12 +342,24 @@ def _rank_columns(
 ) -> list[ColumnProfile]:
     focus_exact = set(focus_columns or ())
     focus_lower = {name.lower() for name in focus_exact}
-    question_tokens = {token for token in _name_tokens(question or "") if len(token) >= 2}
+    question_tokens = question_terms(question or "")
+
+    def hits(column: ColumnProfile) -> int:
+        """Score the question against the name, then the description and the known values."""
+        if not question_tokens:
+            return 0
+        values = " ".join(
+            str(item.value)[:MAX_VALUE_CHARS]
+            for item in column.top_values
+            if isinstance(item.value, str)
+        )
+        related = _stems(f"{descriptions.get(column.name, '')} {values}")
+        named = _stems(column.name) & question_tokens
+        return 2 * len(named) + len((related & question_tokens) - named)
 
     def sort_key(column: ColumnProfile) -> tuple[Any, ...]:
         is_focus = column.name in focus_exact or column.name.lower() in focus_lower
-        col_tokens = set(_name_tokens(column.name))
-        question_hits = len(col_tokens & question_tokens) if question_tokens else 0
+        question_hits = hits(column)
         has_description = column.name in descriptions
         is_empty = column.name in index.empty or (row_count > 0 and column.non_null_count == 0)
         is_constant = column.name in index.constant or (

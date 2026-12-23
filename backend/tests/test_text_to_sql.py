@@ -4,6 +4,8 @@ from typing import Any, cast
 import pytest
 
 from app.llm.client import LLMClient
+from app.llm.errors import LLMInvalidRequestError
+from app.llm.strategy import DEFAULT_STRATEGY, Strategy
 from app.llm.text_to_sql import (
     MAX_QUESTION_CHARS,
     SQLGenerationError,
@@ -24,13 +26,14 @@ class StubClient:
         return self.reply
 
 
-def run(stub: StubClient) -> Any:
+def run(stub: StubClient, strategy: Strategy = DEFAULT_STRATEGY) -> Any:
     return asyncio.run(
         generate_sql(
             cast(LLMClient, stub),
             LLMConfig(model="m"),
             schema_text="Table: dataset (3 rows, 1 cols)",
             question="How many rows?",
+            strategy=strategy,
         )
     )
 
@@ -74,3 +77,50 @@ def test_rejects_a_cut_off_reply() -> None:
 def test_rejects_bad_questions(question: str) -> None:
     with pytest.raises(ValueError):
         build_messages("schema", question)
+
+
+@pytest.mark.parametrize("output", ["json_schema", "tool"])
+@pytest.mark.parametrize(
+    ("reply", "sql", "refusal"),
+    [
+        ('{"sql": "SELECT 1;", "refusal": null}', "SELECT 1", None),
+        ('{"sql": null, "refusal": "no date column"}', None, "no date column"),
+        ("```sql\nSELECT 1\n```", "SELECT 1", None),
+    ],
+)
+def test_constrained_output_is_parsed(
+    output: str, reply: str, sql: str | None, refusal: str | None
+) -> None:
+    stub = StubClient(reply)
+
+    result = run(stub, Strategy(output=output))
+
+    assert (result.sql, result.refusal) == (sql, refusal)
+    request = stub.requests[0]
+    assert request.reply_schema is not None and request.reply_via == output
+    assert "code block" not in request.messages[0].content
+
+
+def test_falls_back_to_text_if_the_provider_rejects_constrained_output() -> None:
+    class Picky(StubClient):
+        async def complete(self, request: CompletionRequest) -> CompletionResponse:
+            if request.reply_schema is not None:
+                raise LLMInvalidRequestError("response_format is not supported")
+            return await super().complete(request)
+
+    stub = Picky("```sql\nSELECT 1\n```")
+
+    assert run(stub, Strategy(output="json_schema")).sql == "SELECT 1"
+    assert "code block" in stub.requests[0].messages[0].content
+
+
+def test_column_names_are_repeated_only_when_asked_for() -> None:
+    columns = ["Region", "day"]
+
+    plain = build_messages("schema", "Total?", columns=columns)[-1].content
+    strict = build_messages(
+        "schema", "Total?", strategy=Strategy(list_columns=True), columns=columns
+    )[-1].content
+
+    assert "Use only these columns" not in plain
+    assert 'Use only these columns: "Region", "day"' in strict

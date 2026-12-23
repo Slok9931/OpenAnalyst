@@ -11,7 +11,7 @@ import { ResultTable } from './ResultTable';
 // Loaded on demand, because ECharts is large.
 const EChart = lazy(() => import('./EChart').then((m) => ({ default: m.EChart })));
 const STAGES: Record<string, string> = {
-  planning: 'Planning', writing_code: 'Writing Python', writing_sql: 'Writing SQL', fixing: 'Fixing the query', running: 'Running', explaining: 'Explaining',
+  planning: 'Planning', writing_code: 'Writing Python', writing_sql: 'Writing SQL', fixing: 'Fixing the query', escalating: 'Asking the backup model', running: 'Running', explaining: 'Explaining',
 };
 
 const SUMMARY = 'flex w-fit cursor-pointer list-none items-center gap-1.5 text-sm font-medium [&::-webkit-details-marker]:hidden';

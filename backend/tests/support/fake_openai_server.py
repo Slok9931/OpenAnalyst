@@ -13,6 +13,7 @@ CHAT_PATH = "/v1/chat/completions"
 class Reply:
     status: int = 200
     content: str = "ok"
+    tool_arguments: str | None = None
     headers: dict[str, str] = field(default_factory=dict)
     error_body: dict[str, Any] | None = None
     delay: float = 0.0
@@ -123,6 +124,16 @@ class FakeOpenAIServer:
                 }
             ],
         }
+        if reply.tool_arguments is not None:
+            function = {
+                "name": body["tools"][0]["function"]["name"],
+                "arguments": reply.tool_arguments,
+            }
+            payload["choices"][0]["message"] = {
+                "role": "assistant",
+                "content": None,
+                "tool_calls": [{"id": "call_1", "type": "function", "function": function}],
+            }
         if reply.usage is not None:
             payload["usage"] = reply.usage
         return payload

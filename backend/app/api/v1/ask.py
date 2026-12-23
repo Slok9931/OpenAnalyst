@@ -1,7 +1,8 @@
 """Ask a question about a dataset. The answer is streamed as server-sent events.
 
 Events, in order: `conversation`, `stage` (planning, writing_sql, running, explaining), `sql`, `result`,
-`chart`, `answer`, `done`. The `fixing` stage means a failed or empty query is being retried.
+`chart`, `answer`, `done`. The `fixing` stage means a failed or empty query is being retried,
+and `escalating` that the fallback model takes over.
 Python analysis sends `code` and `python` in place of `sql`, `result` and `chart`. A failure ends the stream with `error` instead of `done`.
 The question is saved at the start and the reply at the end.
 """
@@ -45,7 +46,7 @@ from app.data.query_runner import (
     read_column_types,
     run_query,
 )
-from app.data.schema_summary import build_schema_text
+from app.data.schema_summary import WIDE_TABLE_COLUMNS, build_schema_text
 from app.data.sql_validator import DestructiveSQLError, SQLValidationError, validate_sql
 from app.data.visualization import visualize
 from app.llm.call_log import record_llm_call
@@ -67,10 +68,12 @@ from app.llm.guardrails import (
     is_destructive_request,
 )
 from app.llm.python_analysis import PythonGenerationError, generate_python
-from app.llm.repair import Attempt, Outcome, write_and_run
+from app.llm.repair import Attempt, Outcome
 from app.llm.resolver import ResolvedProvider, resolve_llm_target
 from app.llm.router import choose_route
+from app.llm.strategy import choose_strategy
 from app.llm.text_to_sql import MAX_QUESTION_CHARS, TABLE_NAME, SQLGenerationError
+from app.llm.tiers import Tier, answer_in_tiers
 from app.llm.trace import Trace
 from app.llm.types import CompletionRequest, CompletionResponse, Usage
 from app.llm.usage import estimate_cost
@@ -175,11 +178,6 @@ class _RecordingClient:
             self.db.rollback()
             logger.warning("Could not record usage", extra={"purpose": self.purpose})
 
-    def summary(self) -> dict[str, Any]:
-        known = [cost for cost in self.costs if cost is not None]
-        cost_usd = sum(known) if len(known) == len(self.costs) else None
-        return {"total_tokens": self.total_tokens, "cost_usd": cost_usd}
-
 
 def _event(name: str, data: dict[str, Any]) -> str:
     return f"event: {name}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
@@ -203,6 +201,7 @@ def _schema_and_columns(
         question=question,
         column_descriptions=descriptions,
         metrics=metrics,
+        max_columns=WIDE_TABLE_COLUMNS,
     )
     return schema, columns, hidden
 
@@ -244,13 +243,17 @@ async def ask_dataset(
     if not path.exists():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Dataset file not found")
     try:
-        target = resolve_llm_target(
-            body.provider,
-            db=db,
-            owner_id=user.id,
-            key_storage_mode=settings.key_storage_mode,
-            encryptor=encryptor,
-        )
+        targets = [
+            resolve_llm_target(
+                selection,
+                db=db,
+                owner_id=user.id,
+                key_storage_mode=settings.key_storage_mode,
+                encryptor=encryptor,
+            )
+            for selection in (body.provider, body.fallback)
+            if selection is not None
+        ]
     except LLMConfigurationNotFoundError as exc:
         raise HTTPException(status_code=404, detail=exc.message) from None
     except LLMConfigurationError as exc:
@@ -278,19 +281,38 @@ async def ask_dataset(
     saved_id = conversation_id
     add_message(db, saved_id, role="user", content=typed)
 
-    key = target.config.api_key
-    trace = Trace((key.get_secret_value(),) if key else ())
-    client = _RecordingClient(
-        llm,
-        target,
-        db=db,
-        owner_id=user.id,
-        catalog=catalog,
-        conversation_id=saved_id,
-        trace=trace,
-        is_disconnected=http_request.is_disconnected,
-    )
-    model_client = cast(LLMClient, client)
+    keys = [target.config.api_key for target in targets]
+    trace = Trace(tuple(key.get_secret_value() for key in keys if key))
+    clients = [
+        _RecordingClient(
+            llm,
+            target,
+            db=db,
+            owner_id=user.id,
+            catalog=catalog,
+            conversation_id=saved_id,
+            trace=trace,
+            is_disconnected=http_request.is_disconnected,
+        )
+        for target in targets
+    ]
+    tiers = []
+    for client, target in zip(clients, targets, strict=True):
+        strategy = choose_strategy(target.spec, target.model)
+        config = strategy.apply_to(target.config)
+        tiers.append(Tier(cast(LLMClient, client), config, strategy))
+
+    def purpose(name: str) -> None:
+        for client in clients:
+            client.purpose = name
+
+    def usage() -> dict[str, Any]:
+        costs = [cost for client in clients for cost in client.costs]
+        known = [cost for cost in costs if cost is not None]
+        return {
+            "total_tokens": sum(client.total_tokens for client in clients),
+            "cost_usd": sum(known) if len(known) == len(costs) else None,
+        }
 
     def save(content: str, sql: str | None, metadata: dict[str, Any]) -> None:
         if pending:
@@ -324,12 +346,13 @@ async def ask_dataset(
 
     async def events() -> AsyncIterator[str]:
         sql: str | None = None
+        active = 0
         try:
             yield _event("conversation", {"id": str(saved_id)})
             if is_destructive_request(typed):
                 save(DESTRUCTIVE_REFUSAL, None, {"from_model": False})
                 yield _event("answer", {"text": DESTRUCTIVE_REFUSAL, "from_model": False})
-                yield _event("done", client.summary())
+                yield _event("done", usage())
                 return
             yield stage("planning")
             schema, columns, hidden = await asyncio.to_thread(
@@ -340,10 +363,10 @@ async def ask_dataset(
                 logger.warning("Instruction-like values hidden", extra={"count": hidden})
                 yield _event("warning", {"message": HIDDEN_VALUES_WARNING})
 
-            client.purpose = "routing"
+            purpose("routing")
             route = await choose_route(
-                model_client,
-                target.config,
+                tiers[0].client,
+                tiers[0].config,
                 schema_text=schema,
                 question=question,
                 history=history,
@@ -353,14 +376,14 @@ async def ask_dataset(
             if route.kind == "clarify":
                 save(route.question, None, {"clarification": True, "full_question": question})
                 yield _event("answer", {"text": route.question, "from_model": True})
-                yield _event("done", client.summary())
+                yield _event("done", usage())
                 return
 
             if route.kind == "python":
-                client.purpose = "python_generation"
+                purpose("python_generation")
                 yield stage("writing_code")
                 code = await generate_python(
-                    model_client, target.config, schema_text=schema, question=question
+                    tiers[0].client, tiers[0].config, schema_text=schema, question=question
                 )
                 yield _event("code", {"code": code})
                 yield stage("running")
@@ -374,12 +397,12 @@ async def ask_dataset(
                     table["rows"] = table["rows"][:MAX_SAVED_ROWS]
                 text = "\n".join(output.texts) or "The results are shown below."
                 yield _event("python", python)
-                save(text, None, {"code": code, "python": python, "usage": client.summary()})
+                save(text, None, {"code": code, "python": python, "usage": usage()})
                 yield _event("answer", {"text": text, "from_model": True})
-                yield _event("done", client.summary())
+                yield _event("done", usage())
                 return
 
-            client.purpose = "sql_generation"
+            purpose("sql_generation")
             yield stage("writing_sql")
 
             async def execute(candidate: str) -> tuple[str, QueryResult]:
@@ -389,21 +412,25 @@ async def ask_dataset(
                 return safe, await asyncio.to_thread(_run, safe, path)
 
             outcome = Outcome()
-            async for step in write_and_run(
-                model_client,
-                target.config,
+            async for step in answer_in_tiers(
+                tiers,
                 schema_text=schema,
                 question=question,
                 history=history,
                 execute=execute,
                 attempts=attempts,
                 hidden=(str(path.resolve()), str(path)),
+                columns=columns,
             ):
                 if isinstance(step, Outcome):
                     outcome = step
+                    active = step.tier
                 else:
                     if step == "fixing":
-                        client.purpose = "sql_repair"
+                        purpose("sql_repair")
+                    elif step == "escalating":
+                        active += 1
+                        purpose("sql_escalation")
                     yield stage(step)
             logger.info(
                 "SQL attempts",
@@ -413,7 +440,7 @@ async def ask_dataset(
             if outcome.sql is None or outcome.result is None:
                 save(outcome.refusal or "", None, {"from_model": True, "attempts": tried()})
                 yield _event("answer", {"text": outcome.refusal, "from_model": True})
-                yield _event("done", client.summary())
+                yield _event("done", usage())
                 return
             sql, result = outcome.sql, outcome.result
             yield _event("sql", {"sql": sql})
@@ -423,9 +450,13 @@ async def ask_dataset(
             yield _event("chart", chart)
 
             yield stage("explaining")
-            client.purpose = "explanation"
+            purpose("explanation")
             answer = await explain_result(
-                model_client, target.config, question=question, sql=sql, result=result
+                tiers[active].client,
+                tiers[active].config,
+                question=question,
+                sql=sql,
+                result=result,
             )
             saved = result.model_dump()
             saved["rows"] = saved["rows"][:MAX_SAVED_ROWS]
@@ -437,15 +468,17 @@ async def ask_dataset(
                     "row_count": len(result.rows),
                     "chart": chart,
                     "from_model": answer.from_model,
-                    "usage": client.summary(),
+                    "usage": usage(),
                     "attempts": tried(),
+                    "model": targets[active].model,
                 },
             )
             yield _event("answer", {"text": answer.text, "from_model": answer.from_model})
-            yield _event("done", client.summary())
+            yield _event("done", usage())
         except LLMCancelledError:
             return
         except LLMError as exc:
+            target = targets[active]
             diagnosis = diagnose(
                 exc,
                 target.spec,

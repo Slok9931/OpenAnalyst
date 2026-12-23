@@ -65,6 +65,7 @@ def ask(
     headers: dict[str, str],
     dataset_id: str,
     conversation_id: str | None = None,
+    **extra: Any,
 ) -> list[tuple[str, dict[str, Any]]]:
     response = client.post(
         f"/api/v1/datasets/{dataset_id}/ask",
@@ -73,6 +74,7 @@ def ask(
             "question": "Total by region?",
             "provider": PROVIDER,
             "conversation_id": conversation_id,
+            **extra,
         },
     )
     assert response.status_code == 200, response.text
@@ -184,3 +186,48 @@ def test_keeps_an_empty_result_after_one_retry(
     assert by_name["result"]["rows"] == []
     assert by_name["answer"]["text"] == "No rows matched this question."
     assert len(fake.requests) == 2
+
+
+FALLBACK = {"provider": "openai", "model": "big-model", "api_key": "sk-fallbackKey1234567890abcdef"}
+
+
+def test_the_fallback_model_takes_over_when_the_first_one_fails(
+    client: TestClient, fake: FakeClient
+) -> None:
+    headers = sign_up(client, "a@example.com")
+    dataset_id = upload(client, headers)
+    fake.replies = ["no idea"] * 3 + [f"```sql\n{SQL}\n```", "South has 30."]
+
+    events = ask(client, headers, dataset_id, fallback=FALLBACK)
+
+    assert "escalating" in [data.get("stage") for _, data in events]
+    assert dict(events)["result"]["rows"] == [["south", 30], ["north", 15]]
+    assert dict(events)["done"]["total_tokens"] == 90
+    models = [request.config.model for request in fake.requests]
+    assert models == ["groq/test-model"] * 3 + ["openai/big-model"] * 2
+    assert FALLBACK["api_key"] not in json.dumps(events)
+
+
+def test_the_fallback_model_is_not_asked_when_the_first_one_answers(
+    client: TestClient, fake: FakeClient
+) -> None:
+    headers = sign_up(client, "a@example.com")
+    dataset_id = upload(client, headers)
+    fake.replies = [f"```sql\n{SQL}\n```", "South has 30."]
+
+    ask(client, headers, dataset_id, fallback=FALLBACK)
+
+    assert {request.config.model for request in fake.requests} == {"groq/test-model"}
+
+
+def test_an_unusable_fallback_is_rejected_up_front(client: TestClient, fake: FakeClient) -> None:
+    headers = sign_up(client, "a@example.com")
+    dataset_id = upload(client, headers)
+
+    response = client.post(
+        f"/api/v1/datasets/{dataset_id}/ask",
+        headers=headers,
+        json={"question": "?", "provider": PROVIDER, "fallback": {"provider": "x", "model": "y"}},
+    )
+
+    assert response.status_code == 422 and not fake.routing

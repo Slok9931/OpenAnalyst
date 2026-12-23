@@ -36,6 +36,7 @@ T = TypeVar("T", bound=BaseModel)
 MAX_DETAIL_CHARS = 500
 LIBRARY_LOGGER_NAMES = ("LiteLLM", "LiteLLM Router", "LiteLLM Proxy")
 REDACTED = "[REDACTED]"
+REPLY_TOOL = "reply"
 
 TIMEOUT_GRACE_SECONDS = 1.0
 RETRY_AFTER_MAX_SECONDS = 600.0
@@ -236,12 +237,29 @@ def _build_kwargs(
         kwargs["api_key"] = api_key
     if config.api_base:
         kwargs["api_base"] = config.api_base
-    if request.temperature is not None:
-        kwargs["temperature"] = request.temperature
+    temperature = request.temperature if request.temperature is not None else config.temperature
+    if temperature is not None:
+        kwargs["temperature"] = temperature
+    if config.disable_thinking and config.model.startswith("ollama_chat/"):
+        kwargs["reasoning_effort"] = "none"
     if request.max_tokens is not None:
         kwargs["max_tokens"] = request.max_tokens
+    if response_format is None and request.reply_via == "json_schema":
+        response_format = request.reply_schema
     if response_format is not None:
         kwargs["response_format"] = response_format
+    elif request.reply_schema is not None:
+        kwargs["tools"] = [
+            {
+                "type": "function",
+                "function": {
+                    "name": REPLY_TOOL,
+                    "description": "Send the reply.",
+                    "parameters": request.reply_schema.model_json_schema(),
+                },
+            }
+        ]
+        kwargs["tool_choice"] = {"type": "function", "function": {"name": REPLY_TOOL}}
     if stream:
         kwargs["stream"] = True
         kwargs["stream_options"] = {"include_usage": True}
@@ -263,6 +281,16 @@ def _usage(raw: Any) -> Usage:
     return Usage(prompt_tokens=prompt, completion_tokens=completion, total_tokens=total)
 
 
+def _tool_arguments(message: Any) -> str | None:
+    """The arguments of the reply tool. Some models answer in plain text instead."""
+    for call in getattr(message, "tool_calls", None) or []:
+        function = getattr(call, "function", None)
+        arguments = getattr(function, "arguments", None)
+        if getattr(function, "name", None) == REPLY_TOOL and isinstance(arguments, str):
+            return arguments
+    return None
+
+
 def _to_completion(raw: Any, request: CompletionRequest) -> CompletionResponse:
     choices = getattr(raw, "choices", None)
     if not choices:
@@ -270,6 +298,8 @@ def _to_completion(raw: Any, request: CompletionRequest) -> CompletionResponse:
     choice = choices[0]
     raw_content = getattr(getattr(choice, "message", None), "content", None)
     content = raw_content if isinstance(raw_content, str) else ""
+    if request.reply_schema is not None and request.reply_via == "tool":
+        content = _tool_arguments(getattr(choice, "message", None)) or content
     finish_reason = getattr(choice, "finish_reason", None)
     usage = _usage(getattr(raw, "usage", None))
     if usage.total_tokens == 0:
@@ -403,8 +433,17 @@ class LiteLLMClient:
     ) -> CompletionResponse:
         secrets = _secrets(request)
         kwargs = _build_kwargs(request, response_format=response_format)
+        limit = request.config.timeout_seconds + TIMEOUT_GRACE_SECONDS
         with _detached_failures(), _translate_errors(secrets):
-            async with asyncio.timeout(request.config.timeout_seconds + TIMEOUT_GRACE_SECONDS):
-                raw: Any = await litellm.acompletion(**kwargs)
+            try:
+                async with asyncio.timeout(limit):
+                    raw: Any = await litellm.acompletion(**kwargs)
+            except litellm_errors.BadRequestError as exc:
+                # Some models accept only their default temperature.
+                if "temperature" not in kwargs or "temperature" not in str(exc).lower():
+                    raise
+                del kwargs["temperature"]
+                async with asyncio.timeout(limit):
+                    raw = await litellm.acompletion(**kwargs)
         with _detached_failures():
             return _to_completion(raw, request)

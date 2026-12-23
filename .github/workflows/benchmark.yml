@@ -1,0 +1,77 @@
+name: Benchmark
+# Small model on every change to the prompts and once a week. All models and all strategy
+# options when started by hand, or when this file changes on dev.
+on:
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+  pull_request:
+    paths: ['backend/app/llm/**', 'backend/app/data/schema_summary.py', 'backend/benchmarks/**']
+  push:
+    branches: [dev]
+    paths: ['.github/workflows/benchmark.yml']
+permissions:
+  contents: read
+concurrency:
+  group: benchmark-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      runs: ${{ steps.plan.outputs.runs }}
+    steps:
+      - id: plan
+        env:
+          FULL: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'EOF'
+          import json, os
+          SMALL, SHARDS = "qwen2.5-coder:3b", 3
+          runs = []
+          def add(label, model, options, shards=SHARDS):
+              for part in range(1, shards + 1):
+                  runs.append({"label": label, "model": model, "options": options, "shard": f"{part}/{shards}"})
+          if os.environ["FULL"] == "true":
+              for model in ("qwen2.5-coder:1.5b", SMALL, "qwen2.5-coder:7b", "llama3.1:8b"):
+                  add(f"{model} plain", model, "--profile plain")
+                  add(f"{model} auto", model, "--profile auto")
+              for option in ("output=json_schema", "list_columns=true", "plan=true", "samples=3", "mode=spec"):
+                  add(f"{SMALL} auto+{option}", SMALL, f"--profile auto --set {option}", 1)
+              add("qwen2.5-coder:1.5b auto+mode=spec", "qwen2.5-coder:1.5b", "--profile auto --set mode=spec", 1)
+          else:
+              add(f"{SMALL} auto", SMALL, "--profile auto")
+          print("runs=" + json.dumps(runs))
+          EOF
+  run:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        run: ${{ fromJson(needs.plan.outputs.runs) }}
+    name: ${{ matrix.run.label }} (${{ matrix.run.shard }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: uv pip install --system -e './backend[dev]'
+      - run: curl -fsSL https://ollama.com/install.sh | sh
+      - run: |
+          curl -sf localhost:11434/api/version || (nohup ollama serve > ollama.log 2>&1 &)
+          timeout 240 sh -c 'until curl -sf -m 5 localhost:11434/api/version; do sleep 2; done'
+          ollama pull "$MODEL"
+          ollama run "$MODEL" hi > /dev/null
+        env:
+          MODEL: ${{ matrix.run.model }}
+      - run: python -m benchmarks.run --model "ollama/$MODEL" $OPTIONS --shard "$SHARD" --annotate "$LABEL" --skip-explanations --min-accuracy "$MINIMUM"
+        working-directory: backend
+        env:
+          MODEL: ${{ matrix.run.model }}
+          OPTIONS: ${{ matrix.run.options }}
+          SHARD: ${{ matrix.run.shard }}
+          LABEL: ${{ matrix.run.label }}
+          MINIMUM: ${{ (github.event_name == 'pull_request' || github.event_name == 'schedule') && '0.4' || '0' }}

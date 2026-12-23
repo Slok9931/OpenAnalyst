@@ -195,24 +195,24 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 **Goal:** make cheap and local models genuinely usable. This is your differentiator.
 
 ### Tasks
-- [ ] **Build the benchmark first:** 50–100 questions across 4–5 sample datasets, each with a verified expected result (and difficulty tags: simple filter, aggregation, join, time series, window function, ambiguous)
-- [ ] Benchmark runner: executes the pipeline per model, compares **executed results** (not SQL text), reports accuracy, retry count, latency, and cost
-- [ ] Record a **baseline** for 3–4 models (e.g., one large hosted, one small hosted, one local 7–8B)
-- [ ] Improve one thing at a time and re-run the benchmark:
-  - [ ] Better schema context: sample values, enum lists for low-cardinality columns, user descriptions, relevant-column selection for wide tables
-  - [ ] **Dynamic few-shot:** retrieve similar question → SQL examples from a curated library
-  - [ ] **Constrained output:** JSON-schema / grammar-constrained decoding for local models; tool-calling for API models
-  - [ ] **Query-spec mode:** model emits a JSON spec (`select`, `filters`, `group_by`, `agg`, `order`, `limit`) that your code compiles to SQL, which is the most reliable option for very small models
-  - [ ] Task decomposition: router → planner → generator → explainer with short, focused prompts
-  - [ ] Self-consistency: sample multiple candidates, execute, majority-vote on results (use for hard questions)
-  - [ ] **Tiered fallback:** small model first, escalate to a larger one if validation fails or confidence is low
-  - [ ] Lower temperature, explicit "use only these columns" rules
-- [ ] Per-model profiles: automatically choose strategy (spec mode vs SQL mode) from capability flags
-- [ ] Publish benchmark results in `docs/benchmarks.md`
+- [x] **Build the benchmark first:** 50–100 questions across 4–5 sample datasets, each with a verified expected result (and difficulty tags: simple filter, aggregation, join, time series, window function, ambiguous)
+- [x] Benchmark runner: executes the pipeline per model, compares **executed results** (not SQL text), reports accuracy, retry count, latency, and cost
+- [x] Record a **baseline** for 3–4 models (e.g., one large hosted, one small hosted, one local 7–8B). Recorded for four local models (1.5B–8B); hosted models still need an API key
+- [x] Improve one thing at a time and re-run the benchmark:
+  - [x] Better schema context: sample values, enum lists for low-cardinality columns, user descriptions, relevant-column selection for wide tables
+  - [x] **Dynamic few-shot:** retrieve similar question → SQL examples from a curated library
+  - [x] **Constrained output:** JSON-schema / grammar-constrained decoding for local models; tool-calling for API models
+  - [x] **Query-spec mode:** model emits a JSON spec (`select`, `filters`, `group_by`, `agg`, `order`, `limit`) that your code compiles to SQL, which is the most reliable option for very small models
+  - [x] Task decomposition: router → planner → generator → explainer with short, focused prompts
+  - [x] Self-consistency: sample multiple candidates, execute, majority-vote on results (use for hard questions)
+  - [x] **Tiered fallback:** small model first, escalate to a larger one if validation fails or confidence is low
+  - [x] Lower temperature, explicit "use only these columns" rules
+- [x] Per-model profiles: automatically choose strategy (spec mode vs SQL mode) from its size and provider (spec mode is available but off, because it lowered the score)
+- [x] Publish benchmark results in `docs/benchmarks.md`
 
 ### Done when
-- [ ] A small/local model reaches an accuracy you consider acceptable on the benchmark, and you can show before/after numbers
-- [ ] Prompt changes can no longer ship without a benchmark run (add to CI as a scheduled job)
+- [x] A small/local model reaches an accuracy you consider acceptable on the benchmark, and you can show before/after numbers
+- [x] Prompt changes can no longer ship without a benchmark run (add to CI as a scheduled job)
 
 ---
 

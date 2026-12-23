@@ -1,0 +1,350 @@
+[
+  {
+    "columns": {
+      "visit_date": "DATE",
+      "ward": "VARCHAR",
+      "doctor": "VARCHAR",
+      "patient_id": "VARCHAR",
+      "minutes": "BIGINT",
+      "fee": "DOUBLE"
+    },
+    "question": "How many visits were there in the Cardiology ward?",
+    "sql": "SELECT COUNT(*) AS visits FROM dataset WHERE \"ward\" = 'Cardiology'"
+  },
+  {
+    "columns": {
+      "visit_date": "DATE",
+      "ward": "VARCHAR",
+      "doctor": "VARCHAR",
+      "patient_id": "VARCHAR",
+      "minutes": "BIGINT",
+      "fee": "DOUBLE"
+    },
+    "question": "List the patient ids of visits longer than 60 minutes with no fee recorded.",
+    "sql": "SELECT \"patient_id\" FROM dataset WHERE \"minutes\" > 60 AND \"fee\" IS NULL"
+  },
+  {
+    "columns": {
+      "visit_date": "DATE",
+      "ward": "VARCHAR",
+      "doctor": "VARCHAR",
+      "patient_id": "VARCHAR",
+      "minutes": "BIGINT",
+      "fee": "DOUBLE"
+    },
+    "question": "What is the average fee per ward, rounded to 2 decimals?",
+    "sql": "SELECT \"ward\", ROUND(AVG(\"fee\"), 2) AS average_fee FROM dataset GROUP BY \"ward\""
+  },
+  {
+    "columns": {
+      "visit_date": "DATE",
+      "ward": "VARCHAR",
+      "doctor": "VARCHAR",
+      "patient_id": "VARCHAR",
+      "minutes": "BIGINT",
+      "fee": "DOUBLE"
+    },
+    "question": "Which wards had more than 100 visits?",
+    "sql": "SELECT \"ward\", COUNT(*) AS visits FROM dataset GROUP BY \"ward\" HAVING COUNT(*) > 100"
+  },
+  {
+    "columns": {
+      "visit_date": "DATE",
+      "ward": "VARCHAR",
+      "doctor": "VARCHAR",
+      "patient_id": "VARCHAR",
+      "minutes": "BIGINT",
+      "fee": "DOUBLE"
+    },
+    "question": "How many different patients did each doctor see?",
+    "sql": "SELECT \"doctor\", COUNT(DISTINCT \"patient_id\") AS patients FROM dataset GROUP BY \"doctor\""
+  },
+  {
+    "columns": {
+      "visit_date": "DATE",
+      "ward": "VARCHAR",
+      "doctor": "VARCHAR",
+      "patient_id": "VARCHAR",
+      "minutes": "BIGINT",
+      "fee": "DOUBLE"
+    },
+    "question": "How many visits were there in each month of 2023? Show the first day of the month, oldest first.",
+    "sql": "SELECT CAST(DATE_TRUNC('month', \"visit_date\") AS DATE) AS month, COUNT(*) AS visits FROM dataset WHERE YEAR(\"visit_date\") = 2023 GROUP BY month ORDER BY month"
+  },
+  {
+    "columns": {
+      "visit_date": "DATE",
+      "ward": "VARCHAR",
+      "doctor": "VARCHAR",
+      "patient_id": "VARCHAR",
+      "minutes": "BIGINT",
+      "fee": "DOUBLE"
+    },
+    "question": "For each doctor, how many visits took longer than that doctor's average?",
+    "sql": "WITH averages AS (SELECT \"doctor\", AVG(\"minutes\") AS average FROM dataset GROUP BY \"doctor\") SELECT d.\"doctor\", COUNT(*) AS visits FROM dataset AS d JOIN averages AS a ON d.\"doctor\" = a.\"doctor\" WHERE d.\"minutes\" > a.average GROUP BY d.\"doctor\""
+  },
+  {
+    "columns": {
+      "visit_date": "DATE",
+      "ward": "VARCHAR",
+      "doctor": "VARCHAR",
+      "patient_id": "VARCHAR",
+      "minutes": "BIGINT",
+      "fee": "DOUBLE"
+    },
+    "question": "How many patients came in both 2022 and 2023?",
+    "sql": "SELECT COUNT(*) AS patients FROM (SELECT \"patient_id\" FROM dataset WHERE YEAR(\"visit_date\") IN (2022, 2023) GROUP BY \"patient_id\" HAVING COUNT(DISTINCT YEAR(\"visit_date\")) = 2)"
+  },
+  {
+    "columns": {
+      "visit_date": "DATE",
+      "ward": "VARCHAR",
+      "doctor": "VARCHAR",
+      "patient_id": "VARCHAR",
+      "minutes": "BIGINT",
+      "fee": "DOUBLE"
+    },
+    "question": "What is the running total of fees by day?",
+    "sql": "SELECT \"visit_date\", SUM(SUM(\"fee\")) OVER (ORDER BY \"visit_date\") AS running_total FROM dataset GROUP BY \"visit_date\" ORDER BY \"visit_date\""
+  },
+  {
+    "columns": {
+      "visit_date": "DATE",
+      "ward": "VARCHAR",
+      "doctor": "VARCHAR",
+      "patient_id": "VARCHAR",
+      "minutes": "BIGINT",
+      "fee": "DOUBLE"
+    },
+    "question": "What percentage of all fees comes from each ward? Round to 1 decimal.",
+    "sql": "SELECT \"ward\", ROUND(100.0 * SUM(\"fee\") / SUM(SUM(\"fee\")) OVER (), 1) AS share FROM dataset GROUP BY \"ward\""
+  },
+  {
+    "columns": {
+      "flight_no": "VARCHAR",
+      "departure": "TIMESTAMP",
+      "carrier": "VARCHAR",
+      "origin": "VARCHAR",
+      "delay_min": "BIGINT",
+      "seats": "BIGINT",
+      "sold": "BIGINT"
+    },
+    "question": "What percentage of flights left more than 15 minutes late?",
+    "sql": "SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE \"delay_min\" > 15) / COUNT(*), 1) AS late_percent FROM dataset"
+  },
+  {
+    "columns": {
+      "flight_no": "VARCHAR",
+      "departure": "TIMESTAMP",
+      "carrier": "VARCHAR",
+      "origin": "VARCHAR",
+      "delay_min": "BIGINT",
+      "seats": "BIGINT",
+      "sold": "BIGINT"
+    },
+    "question": "What are the 5 flights with the longest delay?",
+    "sql": "SELECT \"flight_no\", \"delay_min\" FROM dataset ORDER BY \"delay_min\" DESC LIMIT 5"
+  },
+  {
+    "columns": {
+      "flight_no": "VARCHAR",
+      "departure": "TIMESTAMP",
+      "carrier": "VARCHAR",
+      "origin": "VARCHAR",
+      "delay_min": "BIGINT",
+      "seats": "BIGINT",
+      "sold": "BIGINT"
+    },
+    "question": "What is the total number of empty seats per carrier, where empty means seats minus sold?",
+    "sql": "SELECT \"carrier\", SUM(\"seats\" - \"sold\") AS empty_seats FROM dataset GROUP BY \"carrier\""
+  },
+  {
+    "columns": {
+      "flight_no": "VARCHAR",
+      "departure": "TIMESTAMP",
+      "carrier": "VARCHAR",
+      "origin": "VARCHAR",
+      "delay_min": "BIGINT",
+      "seats": "BIGINT",
+      "sold": "BIGINT"
+    },
+    "question": "What is the overall ratio of seats sold to seats for each origin?",
+    "sql": "SELECT \"origin\", ROUND(1.0 * SUM(\"sold\") / SUM(\"seats\"), 3) AS load_factor FROM dataset GROUP BY \"origin\""
+  },
+  {
+    "columns": {
+      "flight_no": "VARCHAR",
+      "departure": "TIMESTAMP",
+      "carrier": "VARCHAR",
+      "origin": "VARCHAR",
+      "delay_min": "BIGINT",
+      "seats": "BIGINT",
+      "sold": "BIGINT"
+    },
+    "question": "What is the 3-day moving average of seats sold?",
+    "sql": "WITH daily AS (SELECT CAST(\"departure\" AS DATE) AS day, SUM(\"sold\") AS sold FROM dataset GROUP BY day) SELECT day, AVG(sold) OVER (ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW) AS moving_average FROM daily ORDER BY day"
+  },
+  {
+    "columns": {
+      "flight_no": "VARCHAR",
+      "departure": "TIMESTAMP",
+      "carrier": "VARCHAR",
+      "origin": "VARCHAR",
+      "delay_min": "BIGINT",
+      "seats": "BIGINT",
+      "sold": "BIGINT"
+    },
+    "question": "How did the number of flights change from each month to the previous month?",
+    "sql": "WITH monthly AS (SELECT CAST(DATE_TRUNC('month', \"departure\") AS DATE) AS month, COUNT(*) AS flights FROM dataset GROUP BY month) SELECT month, flights - LAG(flights) OVER (ORDER BY month) AS change FROM monthly ORDER BY month"
+  },
+  {
+    "columns": {
+      "flight_no": "VARCHAR",
+      "departure": "TIMESTAMP",
+      "carrier": "VARCHAR",
+      "origin": "VARCHAR",
+      "delay_min": "BIGINT",
+      "seats": "BIGINT",
+      "sold": "BIGINT"
+    },
+    "question": "On which weekday are there the most flights?",
+    "sql": "SELECT DAYNAME(\"departure\") AS weekday, COUNT(*) AS flights FROM dataset GROUP BY weekday ORDER BY flights DESC LIMIT 1"
+  },
+  {
+    "columns": {
+      "flight_no": "VARCHAR",
+      "departure": "TIMESTAMP",
+      "carrier": "VARCHAR",
+      "origin": "VARCHAR",
+      "delay_min": "BIGINT",
+      "seats": "BIGINT",
+      "sold": "BIGINT"
+    },
+    "question": "Which origins are served by both Delta and United?",
+    "sql": "SELECT \"origin\" FROM dataset WHERE \"carrier\" IN ('Delta', 'United') GROUP BY \"origin\" HAVING COUNT(DISTINCT \"carrier\") = 2"
+  },
+  {
+    "columns": {
+      "song_id": "BIGINT",
+      "artist": "VARCHAR",
+      "genre": "VARCHAR",
+      "released": "DATE",
+      "plays": "BIGINT",
+      "length_sec": "BIGINT",
+      "score": "DOUBLE"
+    },
+    "question": "For each genre, which song id has the most plays?",
+    "sql": "WITH ranked AS (SELECT \"genre\", \"song_id\", ROW_NUMBER() OVER (PARTITION BY \"genre\" ORDER BY \"plays\" DESC) AS position FROM dataset) SELECT \"genre\", \"song_id\" FROM ranked WHERE position = 1"
+  },
+  {
+    "columns": {
+      "song_id": "BIGINT",
+      "artist": "VARCHAR",
+      "genre": "VARCHAR",
+      "released": "DATE",
+      "plays": "BIGINT",
+      "length_sec": "BIGINT",
+      "score": "DOUBLE"
+    },
+    "question": "Rank the artists by total plays, highest first.",
+    "sql": "SELECT \"artist\", RANK() OVER (ORDER BY SUM(\"plays\") DESC) AS position FROM dataset GROUP BY \"artist\" ORDER BY position"
+  },
+  {
+    "columns": {
+      "song_id": "BIGINT",
+      "artist": "VARCHAR",
+      "genre": "VARCHAR",
+      "released": "DATE",
+      "plays": "BIGINT",
+      "length_sec": "BIGINT",
+      "score": "DOUBLE"
+    },
+    "question": "Which songs have a higher score than the average of their genre?",
+    "sql": "WITH averages AS (SELECT \"genre\", AVG(\"score\") AS average FROM dataset GROUP BY \"genre\") SELECT d.\"song_id\" FROM dataset AS d JOIN averages AS a ON d.\"genre\" = a.\"genre\" WHERE d.\"score\" > a.average"
+  },
+  {
+    "columns": {
+      "song_id": "BIGINT",
+      "artist": "VARCHAR",
+      "genre": "VARCHAR",
+      "released": "DATE",
+      "plays": "BIGINT",
+      "length_sec": "BIGINT",
+      "score": "DOUBLE"
+    },
+    "question": "What is the difference between the highest and lowest score in each genre?",
+    "sql": "SELECT \"genre\", MAX(\"score\") - MIN(\"score\") AS difference FROM dataset GROUP BY \"genre\""
+  },
+  {
+    "columns": {
+      "song_id": "BIGINT",
+      "artist": "VARCHAR",
+      "genre": "VARCHAR",
+      "released": "DATE",
+      "plays": "BIGINT",
+      "length_sec": "BIGINT",
+      "score": "DOUBLE"
+    },
+    "question": "What is the median length of songs released in 2020 or later?",
+    "sql": "SELECT MEDIAN(\"length_sec\") AS median_length FROM dataset WHERE \"released\" >= DATE '2020-01-01'"
+  },
+  {
+    "columns": {
+      "song_id": "BIGINT",
+      "artist": "VARCHAR",
+      "genre": "VARCHAR",
+      "released": "DATE",
+      "plays": "BIGINT",
+      "length_sec": "BIGINT",
+      "score": "DOUBLE"
+    },
+    "question": "How many songs have no score?",
+    "sql": "SELECT COUNT(*) AS songs FROM dataset WHERE \"score\" IS NULL"
+  },
+  {
+    "columns": {
+      "song_id": "BIGINT",
+      "artist": "VARCHAR",
+      "genre": "VARCHAR",
+      "released": "DATE",
+      "plays": "BIGINT",
+      "length_sec": "BIGINT",
+      "score": "DOUBLE"
+    },
+    "question": "How many days passed between each artist's first and latest release?",
+    "sql": "SELECT \"artist\", DATE_DIFF('day', MIN(\"released\"), MAX(\"released\")) AS days FROM dataset GROUP BY \"artist\""
+  },
+  {
+    "columns": {
+      "node_id": "BIGINT",
+      "label": "VARCHAR",
+      "parent_id": "BIGINT",
+      "size_mb": "DOUBLE",
+      "folder": "VARCHAR"
+    },
+    "question": "List each label together with the label of its parent.",
+    "sql": "SELECT child.\"label\" AS label, parent.\"label\" AS parent FROM dataset AS child JOIN dataset AS parent ON child.\"parent_id\" = parent.\"node_id\""
+  },
+  {
+    "columns": {
+      "node_id": "BIGINT",
+      "label": "VARCHAR",
+      "parent_id": "BIGINT",
+      "size_mb": "DOUBLE",
+      "folder": "VARCHAR"
+    },
+    "question": "Which nodes are larger than their parent?",
+    "sql": "SELECT child.\"node_id\" FROM dataset AS child JOIN dataset AS parent ON child.\"parent_id\" = parent.\"node_id\" WHERE child.\"size_mb\" > parent.\"size_mb\""
+  },
+  {
+    "columns": {
+      "node_id": "BIGINT",
+      "label": "VARCHAR",
+      "parent_id": "BIGINT",
+      "size_mb": "DOUBLE",
+      "folder": "VARCHAR"
+    },
+    "question": "How many pairs of nodes in the same folder have the same size?",
+    "sql": "SELECT COUNT(*) AS pairs FROM dataset AS a JOIN dataset AS b ON a.\"folder\" = b.\"folder\" AND a.\"size_mb\" = b.\"size_mb\" AND a.\"node_id\" < b.\"node_id\""
+  }
+]

@@ -48,7 +48,8 @@ function Charts(props: {
       },
       categories: profile.columns
         .filter((c) => c.semantic_type === 'category' || c.semantic_type === 'boolean')
-        .flatMap(({ name, top_values: top = [] }) => {
+        .flatMap(({ name, top_values = [] }) => {
+          const top = top_values.slice(0, 10);
           if (top.length === 0) return [];
           const labels = top.map((item) => String(item.value));
           const counts = top.map((item) => item.count);

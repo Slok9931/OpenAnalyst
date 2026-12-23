@@ -20,6 +20,8 @@ ProviderId = Literal[
 ]
 
 DEFAULT_TIMEOUT_SECONDS = 60.0
+# A local model may first have to load, and Ollama stops loading if the caller hangs up.
+LOCAL_TIMEOUT_SECONDS = 300.0
 PLACEHOLDER_API_KEY = "not-needed"
 MAX_API_BASE_CHARS = 2048
 
@@ -37,6 +39,7 @@ class ProviderSpec(BaseModel):
     placeholder_api_key: str | None = None
     catalog_provider: str | None = None
     runs_locally: bool = False
+    timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS
 
 
 _SPECS: tuple[ProviderSpec, ...] = (
@@ -74,6 +77,7 @@ _SPECS: tuple[ProviderSpec, ...] = (
         default_api_base="http://localhost:11434",
         catalog_provider="ollama",
         runs_locally=True,
+        timeout_seconds=LOCAL_TIMEOUT_SECONDS,
     ),
     ProviderSpec(
         id="openai_compatible",
@@ -83,6 +87,7 @@ _SPECS: tuple[ProviderSpec, ...] = (
         supports_api_base=True,
         requires_api_base=True,
         placeholder_api_key=PLACEHOLDER_API_KEY,
+        timeout_seconds=LOCAL_TIMEOUT_SECONDS,
     ),
 )
 
@@ -126,7 +131,7 @@ def build_llm_config(
     *,
     api_key: str | SecretStr | None = None,
     api_base: str | None = None,
-    timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
+    timeout_seconds: float | None = None,
 ) -> LLMConfig:
     spec = get_provider(provider_id)
 
@@ -152,5 +157,5 @@ def build_llm_config(
         model=f"{spec.litellm_prefix}/{model_name}",
         api_key=SecretStr(key) if key else None,
         api_base=_normalize_api_base(base) if base else None,
-        timeout_seconds=timeout_seconds,
+        timeout_seconds=spec.timeout_seconds if timeout_seconds is None else timeout_seconds,
     )
