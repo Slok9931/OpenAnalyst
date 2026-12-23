@@ -1,0 +1,231 @@
+{
+ "prompt_fingerprint": "9a9fb04c37ab114a",
+ "date": "2026-12-23",
+ "source": "https://github.com/Slok9931/OpenAnalyst/actions/runs/51339729000",
+ "results": [
+  {
+   "model": "llama3.1:8b",
+   "setup": "auto",
+   "answerable": [36, 48],
+   "ambiguous": [0, 10],
+   "retries": 7,
+   "total_tokens": 66088,
+   "by_difficulty": {
+    "simple_filter": [10, 10],
+    "aggregation": [6, 10],
+    "join": [5, 10],
+    "time_series": [7, 8],
+    "window_function": [8, 10],
+    "ambiguous": [0, 10]
+   }
+  },
+  {
+   "model": "llama3.1:8b",
+   "setup": "plain",
+   "answerable": [27, 48],
+   "ambiguous": [1, 10],
+   "retries": 14,
+   "total_tokens": 61009,
+   "by_difficulty": {
+    "simple_filter": [10, 10],
+    "aggregation": [6, 10],
+    "join": [5, 10],
+    "time_series": [1, 8],
+    "window_function": [5, 10],
+    "ambiguous": [1, 10]
+   }
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "setup": "auto",
+   "answerable": [33, 48],
+   "ambiguous": [0, 10],
+   "retries": 14,
+   "total_tokens": 76711,
+   "by_difficulty": {
+    "simple_filter": [10, 10],
+    "aggregation": [10, 10],
+    "join": [4, 10],
+    "time_series": [7, 8],
+    "window_function": [2, 10],
+    "ambiguous": [0, 10]
+   }
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "setup": "auto+mode=spec",
+   "answerable": [2, 48],
+   "ambiguous": [0, 10],
+   "retries": 23,
+   "total_tokens": 91783,
+   "by_difficulty": {
+    "simple_filter": [2, 10],
+    "aggregation": [0, 10],
+    "join": [0, 10],
+    "time_series": [0, 8],
+    "window_function": [0, 10],
+    "ambiguous": [0, 10]
+   }
+  },
+  {
+   "model": "qwen2.5-coder:1.5b",
+   "setup": "plain",
+   "answerable": [16, 48],
+   "ambiguous": [2, 10],
+   "retries": 22,
+   "total_tokens": 67718,
+   "by_difficulty": {
+    "simple_filter": [9, 10],
+    "aggregation": [4, 10],
+    "join": [1, 10],
+    "time_series": [1, 8],
+    "window_function": [1, 10],
+    "ambiguous": [2, 10]
+   }
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "setup": "auto",
+   "answerable": [37, 48],
+   "ambiguous": [0, 10],
+   "retries": 8,
+   "total_tokens": 71249,
+   "by_difficulty": {
+    "simple_filter": [10, 10],
+    "aggregation": [9, 10],
+    "join": [3, 10],
+    "time_series": [6, 8],
+    "window_function": [9, 10],
+    "ambiguous": [0, 10]
+   }
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "setup": "auto+list_columns=true",
+   "answerable": [35, 48],
+   "ambiguous": [0, 10],
+   "retries": 10,
+   "total_tokens": 75604,
+   "by_difficulty": {
+    "simple_filter": [10, 10],
+    "aggregation": [9, 10],
+    "join": [4, 10],
+    "time_series": [5, 8],
+    "window_function": [7, 10],
+    "ambiguous": [0, 10]
+   }
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "setup": "auto+mode=spec",
+   "answerable": [10, 48],
+   "ambiguous": [0, 10],
+   "retries": 31,
+   "total_tokens": 113884,
+   "by_difficulty": {
+    "simple_filter": [2, 10],
+    "aggregation": [0, 10],
+    "join": [3, 10],
+    "time_series": [1, 8],
+    "window_function": [4, 10],
+    "ambiguous": [0, 10]
+   }
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "setup": "auto+output=json_schema",
+   "answerable": [23, 48],
+   "ambiguous": [0, 10],
+   "retries": 9,
+   "total_tokens": 70476,
+   "by_difficulty": {
+    "simple_filter": [8, 10],
+    "aggregation": [10, 10],
+    "join": [1, 10],
+    "time_series": [2, 8],
+    "window_function": [2, 10],
+    "ambiguous": [0, 10]
+   }
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "setup": "auto+plan=true",
+   "answerable": [32, 48],
+   "ambiguous": [0, 10],
+   "retries": 8,
+   "total_tokens": 83036,
+   "by_difficulty": {
+    "simple_filter": [10, 10],
+    "aggregation": [10, 10],
+    "join": [3, 10],
+    "time_series": [5, 8],
+    "window_function": [4, 10],
+    "ambiguous": [0, 10]
+   }
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "setup": "auto+samples=3",
+   "answerable": [41, 48],
+   "ambiguous": [0, 10],
+   "retries": 2,
+   "total_tokens": 103869,
+   "by_difficulty": {
+    "simple_filter": [10, 10],
+    "aggregation": [10, 10],
+    "join": [5, 10],
+    "time_series": [7, 8],
+    "window_function": [9, 10],
+    "ambiguous": [0, 10]
+   }
+  },
+  {
+   "model": "qwen2.5-coder:3b",
+   "setup": "plain",
+   "answerable": [23, 48],
+   "ambiguous": [2, 10],
+   "retries": 31,
+   "total_tokens": 79215,
+   "by_difficulty": {
+    "simple_filter": [9, 10],
+    "aggregation": [8, 10],
+    "join": [2, 10],
+    "time_series": [1, 8],
+    "window_function": [3, 10],
+    "ambiguous": [2, 10]
+   }
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "setup": "auto",
+   "answerable": [38, 48],
+   "ambiguous": [3, 10],
+   "retries": 10,
+   "total_tokens": 69505,
+   "by_difficulty": {
+    "simple_filter": [10, 10],
+    "aggregation": [8, 10],
+    "join": [6, 10],
+    "time_series": [7, 8],
+    "window_function": [7, 10],
+    "ambiguous": [3, 10]
+   }
+  },
+  {
+   "model": "qwen2.5-coder:7b",
+   "setup": "plain",
+   "answerable": [36, 48],
+   "ambiguous": [0, 10],
+   "retries": 10,
+   "total_tokens": 59554,
+   "by_difficulty": {
+    "simple_filter": [10, 10],
+    "aggregation": [10, 10],
+    "join": [6, 10],
+    "time_series": [5, 8],
+    "window_function": [5, 10],
+    "ambiguous": [0, 10]
+   }
+  }
+ ]
+}

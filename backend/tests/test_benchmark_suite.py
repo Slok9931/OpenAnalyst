@@ -1,3 +1,4 @@
+import json
 from collections import Counter
 from functools import cache
 from pathlib import Path
@@ -8,6 +9,7 @@ from pydantic import ValidationError
 from app.data.duckdb_store import convert_to_parquet
 from app.data.query_runner import read_column_types, run_query
 from app.data.sql_validator import validate_sql
+from benchmarks.fingerprint import RESULTS_PATH, prompt_fingerprint
 from benchmarks.suite import Difficulty, Question, dataset_path, load_suite, rows_match
 
 SUITE = load_suite()
@@ -70,3 +72,12 @@ def test_an_answerable_question_needs_expected_rows() -> None:
             question="?",
             sql="SELECT 1",
         )
+
+
+def test_the_prompts_are_the_ones_that_were_benchmarked() -> None:
+    recorded = json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
+
+    assert recorded["prompt_fingerprint"] == prompt_fingerprint(), (
+        "The prompts changed. Run the benchmark, then update benchmarks/results.json and "
+        "docs/benchmarks.md. See docs/benchmarks.md for how."
+    )
