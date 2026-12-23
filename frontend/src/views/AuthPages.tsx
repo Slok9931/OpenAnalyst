@@ -12,6 +12,7 @@ import { api } from '../api/client';
 import { errorMessage } from '../api/errors';
 import { Logo } from '@/components/brand';
 import { Preview } from '@/components/preview';
+import { ErrorAlert } from '../components/Page';
 
 const Brand = () => (
   <Link to="/" className="flex items-center gap-2 text-lg font-bold">
@@ -19,7 +20,6 @@ const Brand = () => (
     OpenAnalyst
   </Link>
 );
-import { ErrorAlert } from '../components/Page';
 import { useAuthStore } from '../store/authStore';
 
 const ICON = 'text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2';
@@ -52,14 +52,14 @@ function AuthForm({ mode }: { mode: 'login' | 'register' }) {
 
   return (
     <main className="grid min-h-svh bg-background lg:grid-cols-2">
-      <aside className="relative hidden flex-col justify-between gap-10 overflow-hidden bg-[#01183f] p-12 text-white lg:flex">
+      <aside className="relative hidden flex-col justify-between gap-10 overflow-hidden bg-auth-panel p-12 text-auth-panel-foreground lg:flex">
         <Logo className="pointer-events-none absolute inset-e-48 -bottom-24 w-3xl text-white/5" />
         <Brand />
         <div className="relative mx-auto w-full max-w-md space-y-8">
           <p className="text-4xl leading-tight font-bold tracking-tight">Answers you can check.</p>
           <Preview />
         </div>
-        <p className="relative text-sm text-[#b8c6e6]">Your AI data analyst.</p>
+        <p className="relative text-sm opacity-75">Your AI data analyst.</p>
       </aside>
       <div className="flex items-center justify-center p-6">
         <div className="w-full max-w-sm space-y-7">

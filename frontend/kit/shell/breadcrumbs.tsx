@@ -29,10 +29,12 @@ export function BreadcrumbLabelProvider({ children }: { children: React.ReactNod
  */
 export function useBreadcrumbLabel(label: string | null) {
   const context = useContext(LabelContext)
+  // The setter is stable; the context object is not, and depending on it would loop.
+  const setLabel = context?.setLabel
   useEffect(() => {
-    context?.setLabel(label)
-    return () => context?.setLabel(null)
-  }, [context, label])
+    setLabel?.(label)
+    return () => setLabel?.(null)
+  }, [setLabel, label])
 }
 
 export function titleFor(href: string, links: NavLink[]): string | null {

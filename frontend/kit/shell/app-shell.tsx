@@ -73,7 +73,7 @@ export function AppShell({ config, badges, actions, aside, home: homeTitle, chil
   // The sidebar layout's SidebarInset is already the page's <main>, so the content there is a <div>.
   const Content = layout === "top" ? "main" : "div"
   const main = (
-    <Content className={cn("flex w-full min-w-0 flex-1 flex-col gap-6 bg-page p-4 md:p-6", contentWidth === "contained" && "mx-auto max-w-7xl")}>
+    <Content className={cn("flex w-full min-w-0 flex-1 flex-col gap-6 bg-page p-4 md:p-6 rounded-b-xl", contentWidth === "contained" && "mx-auto max-w-7xl")}>
       {children}
     </Content>
   )
@@ -91,7 +91,7 @@ export function AppShell({ config, badges, actions, aside, home: homeTitle, chil
     return (
       <BreadcrumbLabelProvider>
         <div className="flex min-h-svh flex-col">
-          <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:px-6">
+          <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur supports-backdrop-filter:bg-background/80 md:px-6">
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
               <SheetTrigger render={<Button variant="ghost" size="icon" className="lg:hidden" aria-label="Open navigation" />}>
                 <MenuIcon />
@@ -112,7 +112,7 @@ export function AppShell({ config, badges, actions, aside, home: homeTitle, chil
             </Sheet>
             <Link href="/" className="flex items-center gap-2 font-medium">
               <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                <Brand className="size-4" />
+                <Brand className="w-5" />
               </span>
               <span className="sr-only sm:not-sr-only">{config.brand.name}</span>
             </Link>
@@ -148,7 +148,7 @@ export function AppShell({ config, badges, actions, aside, home: homeTitle, chil
         <AppSidebar config={config} badges={badges} />
         {/* min-w-0 lets wide tables scroll inside their card instead of widening the page. */}
         <SidebarInset className="min-w-0">
-          <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:rounded-t-xl">
+          <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur supports-backdrop-filter:bg-background/80 md:rounded-t-xl">
             <SidebarTrigger className="-ms-1" />
             <Separator orientation="vertical" className="me-1 data-vertical:h-4 data-vertical:self-center" />
             <Breadcrumbs links={links} home={home} />

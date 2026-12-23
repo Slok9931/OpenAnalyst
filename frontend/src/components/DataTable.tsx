@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { cn } from '@/lib/utils';
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 import { errorMessage } from '../api/errors';
@@ -47,6 +48,7 @@ export function DataTable({ datasetId }: { datasetId: string }) {
   }
   if (!preview.data) return <ErrorAlert message={errorMessage(preview.error)} />;
 
+  const isNumber = (dtype: string) => /INT|DOUBLE|FLOAT|DECIMAL|REAL/i.test(dtype);
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const spacer = (height: number) =>
     height > 0 && (
@@ -64,7 +66,7 @@ export function DataTable({ datasetId }: { datasetId: string }) {
         aria-label="Data preview"
         aria-busy={preview.isFetching}
         tabIndex={0}
-        className="max-h-[60vh] bg-card overflow-auto rounded-lg border"
+        className="bg-card max-h-[62vh] overflow-auto rounded-xl border shadow-(--surface-shadow)"
       >
         <table className="w-full table-fixed text-sm" aria-rowcount={total + 1}>
           <colgroup>
@@ -75,10 +77,10 @@ export function DataTable({ datasetId }: { datasetId: string }) {
           <TableHeader className="bg-muted sticky top-0">
             <TableRow aria-rowindex={1}>
               {columns.map((column) => (
-                <TableHead key={column.name} className="truncate" title={column.name}>
+                <TableHead key={column.name} className={cn('truncate px-3', isNumber(column.dtype) && 'text-right')} title={`${column.name} (${column.dtype})`}>
                   {column.name}
                   <span className="text-muted-foreground ml-2 text-xs font-normal">
-                    {column.dtype}
+                    {column.dtype.toLowerCase()}
                   </span>
                 </TableHead>
               ))}
@@ -98,7 +100,7 @@ export function DataTable({ datasetId }: { datasetId: string }) {
                     <TableCell
                       key={column.name}
                       title={format(value)}
-                      className={value === null ? 'text-muted-foreground italic' : 'truncate'}
+                      className={cn('truncate px-3', value === null && 'text-muted-foreground italic', isNumber(column.dtype) && 'text-right tabular-nums')}
                     >
                       {format(value)}
                     </TableCell>

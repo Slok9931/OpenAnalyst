@@ -33,7 +33,7 @@ import { Segmented } from "../ui-patterns/segmented"
 import { SwapIcon, useCopied } from "../ui-patterns/swap-icon"
 import { crossFade } from "./cross-fade"
 import { useCustomizer, useKitTheme } from "./customizer-provider"
-import { findPreset, parseThemeCss, themeCss } from "./presets"
+import { findPreset, nearestRadius, parseThemeCss, themeCss } from "./presets"
 import type { CustomizerSettings } from "./settings"
 
 const RADIUS_OPTIONS = [
@@ -42,14 +42,6 @@ const RADIUS_OPTIONS = [
   { value: "0.625rem", label: "MD" },
   { value: "0.875rem", label: "LG" },
 ]
-
-/** A preset's own radius, snapped to the nearest option the panel offers. */
-function nearestRadius(radius: string): string {
-  const rem = radius.endsWith("px") ? parseFloat(radius) / 16 : parseFloat(radius)
-  return RADIUS_OPTIONS.reduce((best, option) =>
-    Math.abs(parseFloat(option.value) - rem) < Math.abs(parseFloat(best.value) - rem) ? option : best
-  ).value
-}
 
 /** A theme's primary, secondary, accent and muted side by side. */
 function Swatches({ colors }: { colors: readonly string[] }) {

@@ -19,20 +19,20 @@ export default function Landing() {
   useEffect(() => { if (signedIn) router.replace("/datasets") }, [signedIn, router])
   return (
     <div className="min-h-svh bg-background">
-      <div className="relative overflow-hidden bg-[#01183f] text-white">
-        <Logo className="pointer-events-none absolute -end-40 -bottom-32 w-[56rem] text-white/[0.04]" />
+      <div className="relative overflow-hidden bg-auth-panel text-auth-panel-foreground">
+        <Logo className="pointer-events-none absolute inset-e-40 -bottom-32 w-4xl text-white/4" />
         <header className="relative mx-auto flex h-20 max-w-6xl items-center justify-between px-5">
           <span className="flex items-center gap-2.5 text-lg font-bold"><Logo className="w-11" />OpenAnalyst</span>
           <nav className="flex items-center gap-5 text-sm font-medium">
             <Link href="/login" className="hover:underline">Sign in</Link>
-            <Link href="/register" className="rounded-lg bg-white px-4 py-2 text-[#01183f] hover:bg-white/90">Create account</Link>
+            <Link href="/register" className="rounded-lg bg-auth-panel-foreground px-4 py-2 text-auth-panel hover:opacity-90">Create account</Link>
           </nav>
         </header>
         <section className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 lg:grid-cols-[1.1fr_1fr] lg:py-24">
           <div>
-            <h1 className="text-5xl leading-[1.05] font-bold tracking-tight sm:text-6xl">Ask your spreadsheet a question.</h1>
-            <p className="mt-6 max-w-md text-lg text-[#b8c6e6]">Get an answer, a chart and the query behind it, using your own model key.</p>
-            <Link href="/register" className="mt-8 inline-block rounded-xl bg-[#8db0f7] px-6 py-3.5 font-semibold text-[#01183f] hover:bg-[#a6c2fa]">Upload your first file</Link>
+            <h1 className="text-5xl leading-[1.05] font-bold sm:text-6xl">Ask your spreadsheet a question.</h1>
+            <p className="mt-6 max-w-md text-lg opacity-75">Get an answer, a chart and the query behind it, using your own model key.</p>
+            <Link href="/register" className="mt-8 inline-block rounded-xl bg-auth-panel-foreground px-6 py-3.5 font-semibold text-auth-panel hover:opacity-90">Upload your first file</Link>
           </div>
           <Preview />
         </section>

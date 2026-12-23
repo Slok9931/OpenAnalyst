@@ -57,3 +57,11 @@ export function themeCss(light: TokenMap, dark: TokenMap, radius: string): strin
       .join("\n")
   return `:root {\n  --radius: ${radius};\n${lines(light)}\n}\n\n.dark {\n${lines(dark)}\n}\n`
 }
+
+export const RADIUS_VALUES = ["0rem", "0.375rem", "0.625rem", "0.875rem"]
+
+/** A preset's own radius, snapped to the nearest one the customizer offers. */
+export function nearestRadius(radius: string): string {
+  const rem = (value: string) => (value.endsWith("px") ? parseFloat(value) / 16 : parseFloat(value))
+  return RADIUS_VALUES.reduce((best, value) => (Math.abs(rem(value) - rem(radius)) < Math.abs(rem(best) - rem(radius)) ? value : best))
+}

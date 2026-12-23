@@ -1,12 +1,13 @@
 'use client';
-import { ArrowLeft, ChartColumn, Columns3, Rows3, Table2 } from 'lucide-react';
+import { ArrowLeft, ChartColumn, MessagesSquare, Table2 } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { Link, useParams } from '@/src/router';
 
-import { Button, buttonVariants } from '@/components/ui/button';
-import { Card } from '@/components/ui/card';
+import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
+import { useBreadcrumbLabel } from '@/kit/shell/breadcrumbs';
 
 import { errorMessage } from '../api/errors';
 import { DataTable } from '../components/DataTable';
@@ -20,39 +21,31 @@ export function DatasetDetailPage() {
   const { datasetId = '' } = useParams();
   const dataset = useDataset(datasetId);
 
+  useBreadcrumbLabel(dataset.data?.name ?? null);
+
   if (dataset.isPending) return <Skeleton role="status" aria-label="Loading" className="h-32" />;
   if (dataset.isError) return <ErrorAlert message={errorMessage(dataset.error)} />;
 
-  const stats = [
-    { label: 'Rows', icon: Rows3, value: dataset.data.row_count.toLocaleString() },
-    { label: 'Columns', icon: Columns3, value: dataset.data.column_count.toLocaleString() },
-  ];
+  const { name, original_filename, row_count, column_count } = dataset.data;
 
   return (
-    <Page title={dataset.data.name} description={dataset.data.original_filename}>
-      <Link to="/datasets" className={buttonVariants({variant: "outline", size: "sm"})}>
-          <ArrowLeft />
-          All datasets
-        </Link>
-      <Link to={`/chat?dataset=${datasetId}`} className={`${buttonVariants({ size: "lg" })} ms-2`}>Ask about this dataset</Link>
-      <dl className="grid grid-cols-2 gap-4">
-        {stats.map(({ label, value, icon: Icon }) => (
-          <Card key={label} className="gap-1 rounded-2xl px-6">
-            <dt className="text-muted-foreground flex items-center gap-2 text-sm">
-              <Icon className="size-4" />
-              {label}
-            </dt>
-            <dd className="text-3xl font-semibold">{value}</dd>
-          </Card>
-        ))}
-      </dl>
-      <Tabs defaultValue="data" key={datasetId}>
-        <TabsList>
-          <TabsTrigger value="data">
+    <Page
+      title={name}
+      description={`${original_filename}, ${row_count.toLocaleString()} rows, ${column_count.toLocaleString()} columns`}
+      actions={
+        <>
+          <Link to="/datasets" className={buttonVariants({ variant: 'outline', size: 'lg' })}><ArrowLeft />All datasets</Link>
+          <Link to={`/chat?dataset=${datasetId}`} className={buttonVariants({ size: 'lg' })}><MessagesSquare />Ask about this dataset</Link>
+        </>
+      }
+    >
+      <Tabs defaultValue="data" key={datasetId} className="gap-4">
+        <TabsList variant="line" className="w-full justify-start border-b pb-1">
+          <TabsTrigger value="data" className="flex-none px-3">
             <Table2 />
             Data
           </TabsTrigger>
-          <TabsTrigger value="profile">
+          <TabsTrigger value="profile" className="flex-none px-3">
             <ChartColumn />
             Profile
           </TabsTrigger>

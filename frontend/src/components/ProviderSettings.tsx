@@ -87,7 +87,7 @@ function SavedList({ onServer }: { onServer: boolean }) {
 
   return (
     <div className="space-y-2">
-      <h2 className="font-medium">Saved providers</h2>
+      <h2 className="border-t pt-5 font-semibold">Saved providers</h2>
       {error && <ErrorAlert message={errorMessage(error)} />}
       {saved.length === 0 && !(onServer && server.isPending) && (
         <p className="text-muted-foreground text-sm">No providers saved yet.</p>
@@ -110,9 +110,9 @@ export function ProviderSettings() {
   const onServer = registry.data?.key_storage_mode === 'server';
 
   return (
-    <Card>
+    <Card className="shadow-(--surface-shadow)">
       <CardHeader>
-        <CardTitle>Providers</CardTitle>
+        <CardTitle className="font-semibold">Model providers</CardTitle>
         {registry.data && (
           <CardDescription>
             {onServer
