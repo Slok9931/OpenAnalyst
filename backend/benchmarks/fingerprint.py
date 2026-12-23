@@ -1,0 +1,31 @@
+"""Identify the prompts, so a test can tell whether they changed since the last benchmark."""
+
+import hashlib
+import json
+from pathlib import Path
+
+from app.llm import explanation, planner, query_spec, router, text_to_sql
+from app.llm.examples import LIBRARY_PATH
+from app.llm.strategy import Strategy
+
+RESULTS_PATH = Path(__file__).resolve().parent / "results.json"
+
+
+def prompt_fingerprint() -> str:
+    strategy = Strategy(list_columns=True)
+    messages = text_to_sql.build_messages("schema", "question", (), strategy, ["column"])
+    parts = [
+        *(message.content for message in messages),
+        text_to_sql.STRUCTURED_PROMPT,
+        query_spec.SPEC_PROMPT,
+        json.dumps(query_spec.QuerySpec.model_json_schema(), sort_keys=True),
+        planner.PLAN_PROMPT,
+        *router.OPTIONS,
+        explanation.SYSTEM_PROMPT,
+        LIBRARY_PATH.read_text(encoding="utf-8"),
+    ]
+    return hashlib.sha256("\x00".join(parts).encode()).hexdigest()[:16]
+
+
+if __name__ == "__main__":
+    print(prompt_fingerprint())

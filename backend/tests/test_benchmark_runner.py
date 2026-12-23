@@ -200,3 +200,37 @@ def test_the_profile_is_the_starting_point_for_single_options() -> None:
     assert auto.examples == plain.examples == 1
     assert plain == Strategy(examples=1)
     assert auto.disable_thinking
+
+
+def test_shards_cover_every_question_once() -> None:
+    parts = [
+        run.select_questions(
+            SUITE.questions, datasets=None, difficulties=None, limit=None, shard=(part, 3)
+        )
+        for part in (1, 2, 3)
+    ]
+
+    ids = [question.id for part in parts for question in part]
+    assert sorted(ids) == sorted(question.id for question in SUITE.questions)
+
+
+def test_a_run_below_the_required_accuracy_fails(capsys: pytest.CaptureFixture) -> None:
+    client = FakeClient(lambda kind, _: "SQL" if kind == "route" else "no idea")
+
+    code = asyncio.run(
+        run.run_benchmark(
+            client,
+            NoCatalog(),
+            [Contender(TARGET)],
+            [COUNT],
+            delay_seconds=0,
+            output=None,
+            min_accuracy=0.5,
+            annotate="small",
+        )
+    )
+
+    printed = capsys.readouterr()
+    assert code == 1 and "below 50.0%" in printed.err
+    notice = next(line for line in printed.out.splitlines() if line.startswith("::notice"))
+    assert json.loads(notice.split("::", 2)[2])["missed"] == {COUNT.id: "wrong"}

@@ -19,6 +19,7 @@ _CLARIFY = (
     "answers and the schema does not settle it, such as revenue over an unstated period when "
     "several are plausible. Prefer a sensible assumption to asking."
 )
+OPTIONS = (_SQL, _PYTHON, _CLARIFY)
 
 
 class Route(BaseModel):

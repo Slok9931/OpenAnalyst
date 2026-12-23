@@ -19,7 +19,15 @@ from app.llm.resolver import ResolvedProvider
 from app.llm.retry import RetryingLLMClient, RetryPolicy
 from app.llm.strategy import DEFAULT_STRATEGY, Strategy, choose_strategy
 from app.llm.text_to_sql import PROMPT_VERSION
-from benchmarks.runner import BenchmarkAborted, Contender, ModelReport, QuestionResult, run_model
+from benchmarks.fingerprint import prompt_fingerprint
+from benchmarks.runner import (
+    BenchmarkAborted,
+    Contender,
+    ModelReport,
+    QuestionResult,
+    Status,
+    run_model,
+)
 from benchmarks.suite import Difficulty, Question, load_suite
 
 
@@ -51,6 +59,7 @@ def select_questions(
     datasets: Sequence[str] | None,
     difficulties: Sequence[str] | None,
     limit: int | None,
+    shard: tuple[int, int] = (1, 1),
 ) -> list[Question]:
     selected = [
         question
@@ -58,7 +67,28 @@ def select_questions(
         if (not datasets or question.dataset in datasets)
         and (not difficulties or question.difficulty.value in difficulties)
     ]
-    return selected[:limit]
+    part, parts = shard
+    return selected[:limit][part - 1 :: parts]
+
+
+def parse_shard(value: str) -> tuple[int, int]:
+    part, _, parts = value.partition("/")
+    if not (part.isdigit() and parts.isdigit() and 1 <= int(part) <= int(parts)):
+        raise argparse.ArgumentTypeError("use PART/PARTS, such as 1/3")
+    return int(part), int(parts)
+
+
+def format_annotation(report: ModelReport, label: str) -> str:
+    """A GitHub Actions notice, so the numbers can be read without downloading anything."""
+    summary = {
+        "label": label,
+        "fingerprint": prompt_fingerprint(),
+        **report.summary(),
+        "missed": {r.id: r.status.value for r in report.results if r.status is not Status.CORRECT},
+    }
+    text = json.dumps(summary, separators=(",", ":"))
+    escaped = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    return f"::notice title=Benchmark::{escaped}"
 
 
 def format_report(reports: Sequence[ModelReport]) -> str:
@@ -90,6 +120,7 @@ def write_report(path: Path, reports: Sequence[ModelReport]) -> None:
     payload = {
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "prompt_version": PROMPT_VERSION,
+        "prompt_fingerprint": prompt_fingerprint(),
         "models": [
             {
                 "provider": report.provider,
@@ -124,6 +155,8 @@ async def run_benchmark(
     output: Path | None,
     fallback: Contender | None = None,
     explain: bool = True,
+    min_accuracy: float = 0.0,
+    annotate: str | None = None,
 ) -> int:
     reports: list[ModelReport] = []
     failed = False
@@ -151,6 +184,12 @@ async def run_benchmark(
             write_report(output, reports)
     if reports:
         print(format_report(reports))
+    for report in reports:
+        if annotate:
+            print(format_annotation(report, annotate))
+        if report.accuracy < min_accuracy:
+            print(f"Accuracy {report.accuracy:.1%} is below {min_accuracy:.1%}", file=sys.stderr)
+            failed = True
     return 1 if failed else 0
 
 
@@ -165,6 +204,9 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser.add_argument("--dataset", action="append")
     parser.add_argument("--difficulty", action="append", choices=[d.value for d in Difficulty])
     parser.add_argument("--limit", type=int)
+    parser.add_argument("--shard", type=parse_shard, default=(1, 1), help="run one part, as 1/3")
+    parser.add_argument("--min-accuracy", type=float, default=0.0, help="fail below this, 0 to 1")
+    parser.add_argument("--annotate", metavar="LABEL", help="print a GitHub Actions notice")
     parser.add_argument("--delay", type=float, default=0.0, help="seconds between questions")
     parser.add_argument(
         "--profile",
@@ -200,6 +242,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         datasets=args.dataset,
         difficulties=args.difficulty,
         limit=args.limit,
+        shard=args.shard,
     )
     if not questions:
         print("No questions match those filters", file=sys.stderr)
@@ -242,6 +285,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             output=args.output,
             fallback=backup,
             explain=not args.skip_explanations,
+            min_accuracy=args.min_accuracy,
+            annotate=args.annotate,
         )
     )
 
