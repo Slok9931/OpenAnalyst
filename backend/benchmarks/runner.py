@@ -271,7 +271,7 @@ async def run_question(
         status=answer.status,
         sql=answer.sql or (attempts[-1].sql if attempts else None),
         error=answer.error,
-        retries=max(len(attempts) - 1, 0),
+        retries=max(sum(not attempt.sample for attempt in attempts) - 1, 0),
         latency_seconds=round(time.perf_counter() - started, 3),
         total_tokens=metered.total_tokens,
         cost_usd=metered.cost_usd,

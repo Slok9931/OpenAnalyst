@@ -20,6 +20,8 @@ class Strategy(BaseModel):
     list_columns: bool = False
     # Plan hard questions in a separate call first. See app/llm/planner.py.
     plan: bool = False
+    # Write this many queries for a hard question and keep the result most of them agree on.
+    samples: int = Field(default=1, ge=1, le=7)
     examples: int = Field(default=0, ge=0, le=5)
 
     def apply_to(self, config: LLMConfig) -> LLMConfig:
