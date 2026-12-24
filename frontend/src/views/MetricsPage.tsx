@@ -33,8 +33,29 @@ export function MetricsPage() {
 
   return (
     <Page title="Metrics" description="Say once what a term means. Every question about a dataset with these columns uses your formula.">
-      <form onSubmit={(event: FormEvent) => { event.preventDefault(); save.mutate(form); }} className={`${PANEL} space-y-4 p-5`}>
-        <div className="grid gap-3 sm:grid-cols-[14rem_1fr]">
+      <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
+        <div className="space-y-4 max-lg:order-last">
+      {metrics.isPending && <Skeleton role="status" aria-label="Loading metrics" className="h-32" />}
+      {(metrics.isError || remove.isError) && <ErrorAlert message={errorMessage(metrics.error ?? remove.error)} />}
+      {metrics.data?.length === 0 && <p className="text-muted-foreground text-sm">No metrics yet.</p>}
+      {metrics.data && metrics.data.length > 0 && (
+        <ul className={`${PANEL} divide-y`}>
+          {metrics.data.map((metric) => (
+            <li key={metric.id} className="flex items-center gap-2 px-5 py-3">
+              <div className="min-w-0 flex-1">
+                <h3 className="font-semibold wrap-break-word">{metric.name}</h3>
+                <code className="text-muted-foreground text-sm wrap-break-word">{metric.expression}</code>
+              </div>
+              <Button variant="ghost" size="icon-sm" aria-label={`Edit ${metric.name}`} onClick={() => { setForm({ id: metric.id, name: metric.name, expression: metric.expression }); save.reset(); nameInput.current?.focus(); }}><Pencil /></Button>
+              <Button variant="ghost" size="icon-sm" aria-label={`Delete ${metric.name}`} disabled={remove.isPending} onClick={() => remove.mutate(metric.id)}><Trash2 /></Button>
+            </li>
+          ))}
+        </ul>
+      )}
+        </div>
+      <form onSubmit={(event: FormEvent) => { event.preventDefault(); save.mutate(form); }} className={`${PANEL} space-y-4 p-5 lg:sticky lg:top-20`}>
+        <h2 className="font-semibold">{form.id ? 'Change this metric' : 'New metric'}</h2>
+        <div className="grid gap-3">
           <label className="text-sm font-medium">Name
             <Input ref={nameInput} className="mt-1" required maxLength={60} placeholder="revenue" value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} />
           </label>
@@ -49,23 +70,7 @@ export function MetricsPage() {
           {form.id && <Button type="button" variant="outline" onClick={() => { setForm(EMPTY); save.reset(); }}>Cancel</Button>}
         </div>
       </form>
-      {metrics.isPending && <Skeleton role="status" aria-label="Loading metrics" className="h-32" />}
-      {(metrics.isError || remove.isError) && <ErrorAlert message={errorMessage(metrics.error ?? remove.error)} />}
-      {metrics.data?.length === 0 && <p className="text-muted-foreground text-center text-sm">No metrics yet.</p>}
-      {metrics.data && metrics.data.length > 0 && (
-        <ul className={`${PANEL} divide-y`}>
-          {metrics.data.map((metric) => (
-            <li key={metric.id} className="flex items-center gap-2 px-5 py-3">
-              <div className="min-w-0 flex-1">
-                <h2 className="font-semibold wrap-break-word">{metric.name}</h2>
-                <code className="text-muted-foreground text-sm wrap-break-word">{metric.expression}</code>
-              </div>
-              <Button variant="ghost" size="icon-sm" aria-label={`Edit ${metric.name}`} onClick={() => { setForm({ id: metric.id, name: metric.name, expression: metric.expression }); save.reset(); nameInput.current?.focus(); }}><Pencil /></Button>
-              <Button variant="ghost" size="icon-sm" aria-label={`Delete ${metric.name}`} disabled={remove.isPending} onClick={() => remove.mutate(metric.id)}><Trash2 /></Button>
-            </li>
-          ))}
-        </ul>
-      )}
+      </div>
     </Page>
   );
 }

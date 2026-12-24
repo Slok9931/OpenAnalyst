@@ -2,6 +2,7 @@
 
 /** Theme colours as `rgb()` strings, which ECharts can parse (it cannot read `oklch` or CSS variables). */
 export interface ChartColors {
+  /** The strongest chart colour of the theme. */
   primary: string;
   card: string;
   text: string;
@@ -34,11 +35,13 @@ export function themeOption(option: any, colors: ChartColors): any {
   const series = list(option.series);
   const label = { color: colors.muted };
   const line = { lineStyle: { color: colors.border } };
-  const axis = (value: any) => {
+  // The name of a vertical axis goes above it, where long numbers cannot run into it.
+  const axis = (value: any, vertical = false) => {
     const styled = list(value).map((a) => ({
       ...a,
+      ...(vertical && a.name && { nameLocation: 'end', nameGap: 14 }),
       axisLabel: { hideOverlap: true, ...a.axisLabel, ...label },
-      nameTextStyle: { ...a.nameTextStyle, ...label },
+      nameTextStyle: { ...a.nameTextStyle, ...label, ...(vertical && { align: 'left' }) },
       axisLine: { ...a.axisLine, ...line },
       splitLine: { ...a.splitLine, ...line },
     }));
@@ -81,7 +84,7 @@ export function themeOption(option: any, colors: ChartColors): any {
     textStyle: { ...option.textStyle, ...label },
     series: themed,
     ...(option.xAxis && { xAxis: axis(option.xAxis) }),
-    ...(option.yAxis && { yAxis: axis(option.yAxis) }),
+    ...(option.yAxis && { yAxis: axis(option.yAxis, true) }),
     ...(option.legend && { legend: { ...option.legend, textStyle: label } }),
     ...(option.title && { title: list(option.title).map((t) => ({ ...t, textStyle: { color: colors.text } })) }),
     ...(option.visualMap && {

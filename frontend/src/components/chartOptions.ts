@@ -3,6 +3,8 @@ import type { Schemas } from '../api/client';
 // No colours here: EChart paints every chart from the selected theme (see chartTheme.ts).
 const GRID = { left: 8, right: 16, top: 16, bottom: 8, containLabel: true };
 const short = (text: string) => (text.length > 18 ? `${text.slice(0, 17)}…` : text);
+/** A date without its time if that is midnight, as in months and days. */
+export const plainDate = (text: string) => text.replace(/^(\d{4}-\d\d-\d\d)[T ]00:00:00(\.0+)?$/, '$1');
 export const format = (value: number) =>
   value.toLocaleString(undefined, { maximumSignificantDigits: 4 });
 
@@ -14,6 +16,19 @@ export function barsOption(labels: string[], values: number[], unit = '') {
     xAxis: { type: 'value', axisLabel: { formatter: `{value}${unit}`, hideOverlap: true } },
     yAxis: { type: 'category', data: labels, inverse: true, axisTick: { show: false }, axisLabel: { formatter: short } },
     series: [{ type: 'bar', data: values, barMaxWidth: 22 }],
+  };
+}
+
+/** One bar per day, up to today, with zero for the days that are left out. */
+export function daysOption(days: Schemas['UsageDay'][], count: number, now = Date.now()) {
+  const tokens = new Map(days.map((day) => [day.date, day.total_tokens]));
+  const dates = Array.from({ length: count }, (_, i) => new Date(now - (count - 1 - i) * 86_400_000).toISOString().slice(0, 10));
+  return {
+    grid: GRID,
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    xAxis: { type: 'category', data: dates, axisTick: { show: false }, axisLabel: { hideOverlap: true, formatter: (date: string) => date.slice(5) } },
+    yAxis: { type: 'value' },
+    series: [{ type: 'bar', data: dates.map((date) => tokens.get(date) ?? 0), barMaxWidth: 22 }],
   };
 }
 

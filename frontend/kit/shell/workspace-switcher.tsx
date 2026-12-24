@@ -8,7 +8,7 @@ export function WorkspaceSwitcher({ workspaces }: { workspaces: Workspace[]; lab
   return (
     <SidebarMenu>
       <SidebarMenuItem>
-        <SidebarMenuButton size="lg" render={<Link href="/datasets" />}>
+        <SidebarMenuButton size="lg" render={<Link href="/home" />}>
           <Mark className="h-6! w-10! shrink-0 group-data-[collapsible=icon]:w-8!" />
           <span className="grid leading-tight">
             <span className="font-semibold">{name}</span>

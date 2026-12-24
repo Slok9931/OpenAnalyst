@@ -4,10 +4,10 @@ import { useEffect, useId, useRef, useState } from "react"
 import { cn } from "@/lib/utils"
 
 type Option = { value: string; label: string; hint?: string }
-type Props = { value: string; options: Option[]; onChange: (value: string) => void; label: string; placeholder?: string; className?: string; up?: boolean; input?: React.ComponentProps<"input"> }
+type Props = { value: string; options: Option[]; onChange: (value: string) => void; label: string; placeholder?: string; className?: string; up?: boolean; quiet?: boolean; input?: React.ComponentProps<"input"> }
 
-/** A listbox dropdown. With `input`, a combobox that also accepts typed text. */
-export function Dropdown({ value, options, onChange, label, placeholder = "Select", className, up, input }: Props) {
+/** A listbox dropdown. `quiet` leaves out the box, for use inside another control. With `input`, a combobox that also accepts typed text. */
+export function Dropdown({ value, options, onChange, label, placeholder = "Select", className, up, quiet, input }: Props) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(-1)
   const [typed, setTyped] = useState(false)
@@ -36,7 +36,7 @@ export function Dropdown({ value, options, onChange, label, placeholder = "Selec
         <input {...input} {...aria} autoComplete="off" className={box} value={value} onClick={show}
           onChange={(e) => { onChange(e.target.value); setTyped(true); setActive(-1); setOpen(true) }} />
       ) : (
-        <button type="button" {...aria} className={cn(box, "justify-between")} onClick={() => (open ? setOpen(false) : show())}>
+        <button type="button" {...aria} className={cn(box, "justify-between", quiet && "h-8 border-transparent bg-transparent px-2 text-muted-foreground hover:bg-muted hover:text-foreground")} onClick={() => (open ? setOpen(false) : show())}>
           <span className={cn("truncate", !current && "text-muted-foreground")}>{current?.label ?? placeholder}</span>
           <ChevronDownIcon className={cn("text-muted-foreground size-4 shrink-0 transition-transform", open && "rotate-180")} />
         </button>

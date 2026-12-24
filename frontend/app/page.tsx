@@ -16,7 +16,7 @@ const STEPS = [
 export default function Landing() {
   const signedIn = useAuthStore((state) => state.tokens !== null)
   const router = useRouter()
-  useEffect(() => { if (signedIn) router.replace("/datasets") }, [signedIn, router])
+  useEffect(() => { if (signedIn) router.replace("/home") }, [signedIn, router])
   return (
     <div className="min-h-svh bg-background">
       <div className="relative overflow-hidden bg-auth-panel text-auth-panel-foreground">

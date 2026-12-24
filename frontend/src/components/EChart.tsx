@@ -37,7 +37,7 @@ export interface EChartProps {
 
 function readColors(host: HTMLElement): ChartColors {
   const read = (token: string) => `rgb(${resolveCssColor(host, `var(--${token})`).map((v) => Math.round(v * 255)).join(', ')})`;
-  return { primary: read('primary'), card: read('card'), text: read('foreground'), muted: read('muted-foreground'), border: read('border') };
+  return { primary: read('chart-1'), card: read('card'), text: read('foreground'), muted: read('muted-foreground'), border: read('border') };
 }
 
 export function EChart({ option, label, height = 260 }: EChartProps) {
@@ -58,7 +58,8 @@ export function EChart({ option, label, height = 260 }: EChartProps) {
     if (!colors) return;
     const element = ref.current!;
     const chart = init(element);
-    chart.setOption({ textStyle: { fontFamily: getComputedStyle(element).fontFamily }, ...themeOption(option, colors) });
+    const themed = themeOption(option, colors);
+    chart.setOption({ ...themed, textStyle: { fontFamily: getComputedStyle(element).fontFamily, ...themed.textStyle } });
     const observer = new ResizeObserver(() => chart.resize());
     observer.observe(element);
     return () => {

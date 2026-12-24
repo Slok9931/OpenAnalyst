@@ -35,7 +35,7 @@ export function StatTest({ datasetId, columns }: { datasetId: string; columns: S
   return (
     <section className={`${PANEL} space-y-4 p-5`}>
       <div>
-        <h2 className="font-semibold">Are two columns related?</h2>
+        <h2 className="text-base font-semibold">Are two columns related?</h2>
         <p className="text-muted-foreground text-sm">Pick two columns. The right test is chosen for you and explained in plain English.</p>
       </div>
       {options.length < 2 ? <p className="text-muted-foreground text-sm">This needs at least two numeric or category columns.</p> : (

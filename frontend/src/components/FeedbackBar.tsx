@@ -56,14 +56,14 @@ export function FeedbackBar({ conversationId, messageId, sql, initial = null }: 
   const error = save.error ?? withdraw.error;
   const edited = correction.trim() !== '' && correction.trim() !== (sql ?? '').trim();
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-1">
+    <>
+      <div className="flex flex-wrap items-center">
         <Button variant="ghost" size="icon-sm" aria-label="Good answer" aria-pressed={saved?.rating === 'up'} disabled={busy} className="aria-pressed:text-primary" onClick={() => rate('up')}><ThumbsUp /></Button>
         <Button variant="ghost" size="icon-sm" aria-label="Bad answer" aria-pressed={saved?.rating === 'down'} disabled={busy} className="aria-pressed:text-destructive" onClick={() => rate('down')}><ThumbsDown /></Button>
         {saved?.use_as_example && !open && <span className="text-muted-foreground ms-1 text-xs">Used as an example for your similar questions. Press the thumb again to remove it.</span>}
       </div>
       {open && sql && (
-        <form onSubmit={submit} className="bg-muted/50 space-y-3 rounded-lg border p-3">
+        <form onSubmit={submit} className="bg-muted/50 order-last w-full space-y-3 rounded-lg border p-3">
           {open === 'down' && (
             <div className="space-y-1.5">
               <label htmlFor={`${id}-sql`} className="text-sm font-medium">What should the query have been? (optional)</label>
@@ -80,7 +80,7 @@ export function FeedbackBar({ conversationId, messageId, sql, initial = null }: 
           </div>
         </form>
       )}
-      {error && <p role="alert" className="text-destructive text-sm">{errorMessage(error)}</p>}
-    </div>
+      {error && <p role="alert" className="text-destructive order-last w-full text-sm">{errorMessage(error)}</p>}
+    </>
   );
 }

@@ -1,15 +1,15 @@
-import { ChartPieIcon, DatabaseIcon, GitCompareArrowsIcon, LayoutDashboardIcon, MessagesSquareIcon, SettingsIcon, SigmaIcon } from "lucide-react"
+import { ChartPieIcon, DatabaseIcon, GitCompareArrowsIcon, HouseIcon, LayoutDashboardIcon, SettingsIcon, SigmaIcon } from "lucide-react"
 import type { NavGroup, NavLink } from "@/kit/shell/types"
 
 export const NAV: NavGroup[] = [
-  { label: "Analyze", items: [
+  { items: [
+    { title: "Home", href: "/home", icon: HouseIcon, shortcut: "h" },
     { title: "Datasets", href: "/datasets", icon: DatabaseIcon, shortcut: "d" },
-    { title: "Chat", href: "/chat", icon: MessagesSquareIcon, shortcut: "c" },
-    { title: "Compare models", href: "/compare", icon: GitCompareArrowsIcon, shortcut: "m" },
     { title: "Dashboards", href: "/dashboards", icon: LayoutDashboardIcon, shortcut: "b" },
   ] },
-  { label: "Workspace", items: [
+  { label: "Tools", items: [
     { title: "Metrics", href: "/metrics", icon: SigmaIcon, shortcut: "e" },
+    { title: "Compare models", href: "/compare", icon: GitCompareArrowsIcon, shortcut: "m" },
     { title: "Usage", href: "/usage", icon: ChartPieIcon, shortcut: "u" },
   ] },
 ]

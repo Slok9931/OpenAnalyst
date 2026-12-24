@@ -14,3 +14,8 @@ test('server colours are replaced by the theme primary', () => {
 test('a colour the user asked for wins over the theme', () => {
   expect(themeOption({ ...bar, userColor: '#b5523b' }, colors).color[0]).toBe('rgb(181, 82, 59)');
 });
+
+test('the name of a vertical axis sits above it', () => {
+  const { xAxis, yAxis } = themeOption({ xAxis: { name: 'region', nameLocation: 'middle' }, yAxis: { name: 'revenue', nameLocation: 'middle' }, series: [] }, colors);
+  expect([xAxis.nameLocation, yAxis.nameLocation]).toEqual(['middle', 'end']);
+});

@@ -120,7 +120,7 @@ export function OllamaSetup() {
           <Button disabled={!ready || test.isPending || save.isPending} onClick={() => void finish().catch(() => undefined)}>{saved ? 'Test again' : 'Test and save'}</Button>
           <TestStatus test={test} />
           {save.isError && <ErrorAlert message={errorMessage(save.error)} />}
-          {saved && ready && <p>Saved. <Link to="/chat" className="text-primary font-medium underline underline-offset-4">Ask your first question</Link></p>}
+          {saved && ready && <p>Saved. <Link to="/home" className="text-primary font-medium underline underline-offset-4">Ask your first question</Link></p>}
         </Step>
       </ol>
     </div>
