@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.api.v1.analysis import query_runner
 from app.api.v1.ask import MAX_SAVED_ROWS
 from app.api.v1.datasets import AuthenticatedUser, DatabaseSession, owned_dataset_file
-from app.api.v1.limits import room_for_dashboard
+from app.api.v1.limits import counts_as_query, room_for_dashboard
 from app.data.query_runner import (
     QueryExecutionError,
     QueryMemoryError,
@@ -162,7 +162,12 @@ def delete_dashboard(dashboard_id: UUID, db: DatabaseSession, user: Authenticate
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
-@router.post("/{dashboard_id}/items", response_model=DashboardResponse, status_code=201)
+@router.post(
+    "/{dashboard_id}/items",
+    response_model=DashboardResponse,
+    status_code=201,
+    dependencies=[Depends(counts_as_query)],
+)
 def pin_item(
     dashboard_id: UUID, body: DashboardItemCreate, db: DatabaseSession, user: AuthenticatedUser
 ) -> Dashboard:
@@ -198,7 +203,11 @@ def unpin_item(
     return dashboard
 
 
-@router.post("/{dashboard_id}/refresh", response_model=DashboardResponse)
+@router.post(
+    "/{dashboard_id}/refresh",
+    response_model=DashboardResponse,
+    dependencies=[Depends(counts_as_query)],
+)
 def refresh_dashboard(
     dashboard_id: UUID, db: DatabaseSession, user: AuthenticatedUser
 ) -> Dashboard:

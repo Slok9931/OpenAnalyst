@@ -42,6 +42,9 @@ services:
       REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-true}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
       MAX_REQUEST_SIZE_MB: ${MAX_UPLOAD_MB:-50}
+      UPLOADS_PER_HOUR: ${UPLOADS_PER_HOUR:-60}
+      QUERIES_PER_HOUR: ${QUERIES_PER_HOUR:-600}
+      STORAGE_MB_PER_USER: ${STORAGE_MB_PER_USER:-2000}
       KEY_STORAGE_MODE: browser
       # Users must not make the server open connections of their choice.
       DATABASE_CONNECTORS_ENABLED: "false"

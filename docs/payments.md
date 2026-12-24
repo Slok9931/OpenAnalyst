@@ -12,6 +12,8 @@ starts on Free and can buy Pro under **Settings → Plan**.
 | Compare models | No | Yes |
 | Import from a database | No | Yes, if the server allows it |
 
+On both plans, the server's own quotas apply too, such as `STORAGE_MB_PER_USER`. The README lists them.
+
 Everything else is in both plans, including the SQL behind each answer. The server enforces the
 limits; the numbers are in `backend/app/billing/plans.py`.
 

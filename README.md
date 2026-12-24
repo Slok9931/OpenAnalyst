@@ -255,8 +255,12 @@ Backend configuration is loaded by Pydantic Settings from environment variables 
 | `CORS_ORIGINS` | Allowed frontend origins | `http://localhost:5173` |
 | `RATE_LIMIT_REQUESTS` | Requests allowed per client within the rate-limit window | `120` |
 | `RATE_LIMIT_WINDOW_SECONDS` | Rate-limit window length in seconds | `60` |
+| `UPLOADS_PER_HOUR` | Uploads and imports for each user. `0` means no limit, also below | `60` |
+| `QUERIES_PER_HOUR` | Questions, queries and analyses for each user | `600` |
+| `SANDBOX_MINUTES_PER_DAY` | Python analysis time for each user | `30` |
+| `STORAGE_MB_PER_USER` | Total size of a user's uploaded files | `5000` |
 
-The API rate limiter stores counters in process memory. Each server worker enforces its own limit; use a shared store such as Redis when deploying multiple workers or instances.
+Rate limits and quotas are counted in the memory of the API process, so run one process, as the Docker setup does. More of them need a shared store such as Redis.
 
 > **Never commit `.env` files or API keys.** `.env` is listed in `.gitignore`.
 

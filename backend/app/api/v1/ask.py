@@ -11,15 +11,17 @@ import asyncio
 import json
 import logging
 import threading
+import time
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any, cast
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.api.v1.limits import counts_as_query
 from app.api.v1.providers import (
     LLM,
     AppSettings,
@@ -28,6 +30,7 @@ from app.api.v1.providers import (
     DatabaseSession,
     OptionalEncryptor,
 )
+from app.core.quotas import QuotaExceeded, sandbox_seconds
 from app.data.assumptions import describe_assumptions
 from app.data.conversations import (
     add_message,
@@ -176,6 +179,8 @@ def describe_failure(error: Exception, target: ResolvedProvider) -> tuple[str, s
             timeout_seconds=target.config.timeout_seconds,
         )
         return diagnosis.code, diagnosis.message
+    if isinstance(error, QuotaExceeded):
+        return error.code, error.detail
     if isinstance(error, PythonGenerationError | SandboxError):
         return "python_error", str(error)
     if isinstance(error, SQLGenerationError):
@@ -197,7 +202,11 @@ def describe_failure(error: Exception, target: ResolvedProvider) -> tuple[str, s
     return "internal_error", "An internal error occurred"
 
 
-@router.post("/{dataset_id}/ask", response_class=StreamingResponse)
+@router.post(
+    "/{dataset_id}/ask",
+    response_class=StreamingResponse,
+    dependencies=[Depends(counts_as_query)],
+)
 async def ask_dataset(
     dataset_id: UUID,
     body: AskRequest,
@@ -376,6 +385,7 @@ async def ask_dataset(
                 return
 
             if route.kind == "python":
+                sandbox_seconds.check(user.id, settings.sandbox_minutes_per_day * 60)
                 purpose("python_generation")
                 yield stage("writing_code")
                 code = await generate_python(
@@ -384,7 +394,11 @@ async def ask_dataset(
                 code = masker.restore_code(code) if masker else code
                 yield sse_event("code", {"code": code})
                 yield stage("running")
-                output = await asyncio.to_thread(_run_code, code, path)
+                started = time.monotonic()
+                try:
+                    output = await asyncio.to_thread(_run_code, code, path)
+                finally:
+                    sandbox_seconds.add(user.id, time.monotonic() - started)
                 if output.error:
                     save(output.error, None, {"error": "python_error", "code": code})
                     yield sse_event("error", {"code": "python_error", "message": output.error})
@@ -496,7 +510,11 @@ async def ask_dataset(
     )
 
 
-@router.post("/{dataset_id}/query", response_model=QueryResponse)
+@router.post(
+    "/{dataset_id}/query",
+    response_model=QueryResponse,
+    dependencies=[Depends(counts_as_query)],
+)
 def run_edited_sql(
     dataset_id: UUID, body: QueryRequest, db: DatabaseSession, user: AuthenticatedUser
 ) -> QueryResponse:

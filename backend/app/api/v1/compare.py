@@ -24,7 +24,7 @@ from app.api.v1.ask import (
     sse_event,
 )
 from app.api.v1.datasets import owned_dataset_file
-from app.api.v1.limits import can_compare
+from app.api.v1.limits import can_compare, counts_as_query
 from app.api.v1.providers import (
     LLM,
     AppSettings,
@@ -53,7 +53,7 @@ router = APIRouter(prefix="/datasets", tags=["ask"])
 @router.post(
     "/{dataset_id}/compare",
     response_class=StreamingResponse,
-    dependencies=[Depends(can_compare)],
+    dependencies=[Depends(can_compare), Depends(counts_as_query)],
 )
 async def compare_models(
     dataset_id: UUID,
