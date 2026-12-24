@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.billing.plans import as_utc
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.login_guard import login_guard
@@ -25,6 +26,7 @@ from app.schemas.auth import (
     CurrentUserResponse,
     DeleteAccountRequest,
     RefreshRequest,
+    SignInOptions,
     TokenResponse,
 )
 
@@ -48,7 +50,8 @@ def get_current_user(
     except ValueError:
         user_uuid = None
     user = db.get(User, user_uuid) if user_uuid is not None else None
-    if user is None or not user.is_active:
+    expired = user is not None and user.expires_at and as_utc(user.expires_at) < datetime.now(UTC)
+    if user is None or not user.is_active or expired:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid or inactive user",
@@ -60,6 +63,13 @@ def get_current_user(
 @router.get("/me", response_model=CurrentUserResponse)
 def current_user(user: Annotated[User, Depends(get_current_user)]) -> User:
     return user
+
+
+@router.get("/options", response_model=SignInOptions)
+def sign_in_options() -> SignInOptions:
+    """What the sign-in page may offer."""
+    settings = get_settings()
+    return SignInOptions(registration=settings.registration_enabled, demo=settings.demo_mode)
 
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)

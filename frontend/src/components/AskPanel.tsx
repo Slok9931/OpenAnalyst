@@ -245,7 +245,7 @@ export function AskPanel({ dataset }: { dataset: Schemas['DatasetDetailResponse'
               </div>
             )}
             {turns.length > 0 && (
-              <ul ref={list} className="space-y-10 pb-4 [&>li:last-child]:min-h-[calc(100svh-27rem)]">
+              <ul ref={list} className="space-y-10 pb-4 [&>li:last-child]:min-h-[calc(100svh-27rem-var(--notice,0px))]">
                 {turns.map((turn, i) => <AnswerCard key={`${conversationId}-${i}`} turn={turn} datasetId={datasetId} conversationId={conversationId} onRun={(sql) => void run(i, sql)}
                   onAsk={i === turns.length - 1 && !busy && providerId ? (question) => void ask(question) : undefined} />)}
               </ul>

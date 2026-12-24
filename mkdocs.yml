@@ -34,6 +34,7 @@ nav:
       - Model benchmarks: benchmarks.md
   - Run a server:
       - Deploy on Oracle Cloud: deploy-oracle.md
+      - Let people try it: demo.md
       - Monitoring: monitoring.md
       - Data and backups: data.md
       - Selling Pro: payments.md

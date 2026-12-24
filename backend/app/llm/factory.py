@@ -15,7 +15,12 @@ def get_llm_client() -> LLMClient:
         max_retries=settings.llm_max_retries,
         base_delay_seconds=settings.llm_retry_base_delay_seconds,
     )
-    return RetryingLLMClient(LiteLLMClient(), policy)
+    client: LLMClient = RetryingLLMClient(LiteLLMClient(), policy)
+    if settings.demo_mode:
+        from app.llm.demo_client import DemoLLMClient
+
+        client = DemoLLMClient(client)
+    return client
 
 
 @lru_cache

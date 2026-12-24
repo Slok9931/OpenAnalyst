@@ -66,4 +66,5 @@ class Quota:
 
 uploads = Quota("uploads", HOUR)
 queries = Quota("questions and queries", HOUR)
+demos = Quota("demo accounts", HOUR)  # For each address, not each user.
 sandbox_seconds = Quota("Python analysis", DAY)

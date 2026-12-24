@@ -3,7 +3,7 @@ import { API_URL } from './config';
 import { toApiError } from './errors';
 
 // A 401 from these means bad credentials, not an expired access token.
-const NO_AUTH_PATHS = ['/api/v1/auth/register', '/api/v1/auth/login', '/api/v1/auth/refresh'];
+const NO_AUTH_PATHS = ['/api/v1/demo', '/api/v1/auth/options', '/api/v1/auth/register', '/api/v1/auth/login', '/api/v1/auth/refresh'];
 
 let refreshing: Promise<void> | null = null;
 

@@ -6,6 +6,8 @@
 >
 > **Name:** *OpenAnalyst* signals "open" (open source, open to any model provider).
 
+![The demo: asking which region brings in the most revenue, the answer with its chart, and a dashboard](docs/images/demo.gif)
+
 ---
 
 ## ✨ Why OpenAnalyst?
@@ -190,6 +192,8 @@ NEXT_PUBLIC_DEMO_LOGIN=1 npm run dev    # adds "Open the demo account" to the si
 
 The stand-in picks SQL by simple rules and is not a language model. Without `NEXT_PUBLIC_DEMO_LOGIN`, sign in with the password `demo-password` and add your own model in Settings.
 
+To give visitors of a public server something similar, see [Let people try it](docs/demo.md).
+
 ### 4. Or run everything with Docker
 ```bash
 ./deploy/init-env.sh            # once: creates .env with new secrets
@@ -237,6 +241,7 @@ Backend configuration is loaded by Pydantic Settings from environment variables 
 | `SECRET_KEY` | JWT signing secret | *(generate a long random string)* |
 | `ENVIRONMENT` | `production` refuses to start with the default or a short `SECRET_KEY` | `development` |
 | `REGISTRATION_ENABLED` | Whether new accounts can be created | `true` |
+| `DEMO_MODE` | Adds **Try the demo** to the sign-in page: made-up data and no key. See [Let people try it](./docs/demo.md) | `false` |
 | `CUSTOM_MODEL_ADDRESSES_ENABLED` | Lets users enter a model address, for Ollama and OpenAI-compatible servers. Set to `false` on a shared server, because the server calls the addresses users enter | `true` |
 | `KEY_STORAGE_MODE` | `browser` (keys sent per request) or `server` (encrypted at rest) | `browser` |
 | `ENCRYPTION_KEY` | Required if `KEY_STORAGE_MODE=server` | *(32-byte base64 key)* |

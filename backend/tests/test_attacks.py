@@ -81,11 +81,13 @@ def test_the_public_routes_are_the_expected_ones() -> None:
         for path in (
             "health",
             "health/ready",
+            "auth/options",
             "auth/register",
             "auth/login",
             "auth/refresh",
             "auth/logout",
             "billing/webhook",
+            "demo",
             "shared",
         )
     }

@@ -38,6 +38,8 @@ def as_utc(moment: datetime) -> datetime:
 
 
 def is_pro(user: User, settings: Settings) -> bool:
+    if user.expires_at is not None:
+        return True  # A demo shows everything.
     if not settings.billing_enabled or user.email in settings.pro_email_list:
         return True
     return user.pro_until is not None and as_utc(user.pro_until) > datetime.now(UTC)

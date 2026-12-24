@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     secret_key: str = DEFAULT_SECRET_KEY
     # Turn off to stop strangers from creating accounts. Existing accounts keep working.
     registration_enabled: bool = True
+    # Let visitors look around with made-up data, without an account or a key. See docs/demo.md.
+    demo_mode: bool = False
     python_analysis_enabled: bool = False
     key_storage_mode: Literal["browser", "server"] = "browser"
     encryption_key: SecretStr | None = None
@@ -91,6 +93,13 @@ class Settings(BaseSettings):
         """Half a setup would quietly give everyone Pro for free."""
         if bool(self.razorpay_key_id) != (self.razorpay_key_secret is not None):
             raise ValueError("Set both RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET, or neither")
+        return self
+
+    @model_validator(mode="after")
+    def demo_keeps_no_keys(self) -> "Settings":
+        """A visitor may try their own key, which must not stay on the server."""
+        if self.demo_mode and self.key_storage_mode == "server":
+            raise ValueError("DEMO_MODE needs KEY_STORAGE_MODE=browser")
         return self
 
     @property
