@@ -129,3 +129,20 @@ def test_me_declares_bearer_authentication_in_openapi(client: TestClient) -> Non
 
     assert schema["paths"]["/api/v1/auth/me"]["get"]["security"] == [{"HTTPBearer": []}]
     assert "HTTPBearer" in schema["components"]["securitySchemes"]
+
+
+def test_a_password_can_be_reset_from_the_terminal(client: TestClient) -> None:
+    from app.core.database import get_db
+    from app.main import app
+    from app.reset_password import reset
+
+    account = {"email": "forgot@example.com", "password": "the-old-password"}
+    client.post("/api/v1/auth/register", json=account)
+    db = next(app.dependency_overrides[get_db]())
+    assert reset(db, "nobody@example.com", "a-new-password") == "No account has this email"
+    assert "at least 8" in (reset(db, "forgot@example.com", "short") or "")
+    assert reset(db, " Forgot@Example.com ", "a-new-password") is None
+    db.close()
+    assert client.post("/api/v1/auth/login", json=account).status_code == 401
+    account["password"] = "a-new-password"
+    assert client.post("/api/v1/auth/login", json=account).status_code == 200

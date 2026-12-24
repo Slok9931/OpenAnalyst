@@ -26,7 +26,7 @@ Open **Compute > Instances > Create instance**:
 2. **Shape:** Ampere, `VM.Standard.A1.Flex`, with 2 OCPUs and 12 GB of memory, or whatever your free limit is. Check that it says "Always Free-eligible".
 3. **Networking:** the network from step 2, its **public** subnet, and a public IPv4 address.
 4. **SSH keys:** download the private key. It is the only way into the server.
-5. **Advanced options > Management > Cloud-init script:** paste [`deploy/oracle/cloud-init.yaml`](../deploy/oracle/cloud-init.yaml).
+5. **Advanced options > Management > Cloud-init script:** paste [`deploy/oracle/cloud-init.yaml`](https://github.com/Slok9931/OpenAnalyst/blob/main/deploy/oracle/cloud-init.yaml).
 
 "Out of capacity" means the region has no free servers at the moment. Try another availability domain, or again later.
 

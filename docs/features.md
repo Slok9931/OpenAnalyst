@@ -69,4 +69,4 @@ What is not hidden:
 - column names, column descriptions and metric names
 - phone numbers in unusual formats, or stored as plain digits in a column that is not selected
 
-This lowers the risk but does not make data anonymous. For data that must not leave your machine, [run a local model](providers.md#run-everything-locally).
+This lowers the risk but does not make data anonymous. For data that must not leave your machine, [run a local model](local-models.md).

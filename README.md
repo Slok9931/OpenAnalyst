@@ -209,8 +209,8 @@ docker compose -f docker-compose.yml -f docker-compose.tunnel.yml logs tunnel | 
 Then create your account and set `REGISTRATION_ENABLED=false` in `.env`, so strangers cannot sign up. Run the first command again to apply it.
 
 ### 5. First run
-1. Open the app and pick a **sample dataset** (no key needed to browse the profile).
-2. Go to **Settings → Providers**, add your API key (or an Ollama URL), and click **Test connection**.
+1. Create an account, open **Datasets** and upload a file, such as `sample_data/ratings.csv`. Its profile and insights need no key.
+2. Go to **Settings → Model providers**, add your API key (or an Ollama URL), and click **Test connection**.
 3. Ask: *"Which category has the highest average rating?"*
 
 ---
@@ -271,8 +271,9 @@ Rate limits and quotas are counted in the memory of the API process, so run one 
 
 ## 📚 Guides
 
+- [Quickstart](./docs/quickstart.md) and [questions and answers](./docs/faq.md)
 - [Dashboards, sharing, imports, metrics and privacy](./docs/features.md)
-- [Providers and running everything locally](./docs/providers.md)
+- [Providers](./docs/providers.md) and [local models](./docs/local-models.md)
 - [Selling Pro with Razorpay](./docs/payments.md)
 - [What is kept, for how long, and backups](./docs/data.md)
 - [Monitoring](./docs/monitoring.md) and [releasing](./docs/releasing.md)

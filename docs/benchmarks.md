@@ -2,7 +2,7 @@
 
 How well small local models answer questions about a dataset, and which prompt options help them.
 
-Measured on 2026-12-23 on GitHub-hosted runners (CPU only) with Ollama. [Full run](https://github.com/Slok9931/OpenAnalyst/actions/runs/51339729000) · [raw numbers](../backend/benchmarks/results.json)
+Measured on 2026-12-23 on GitHub-hosted runners (CPU only) with Ollama. [Full run](https://github.com/Slok9931/OpenAnalyst/actions/runs/51339729000) · [raw numbers](https://github.com/Slok9931/OpenAnalyst/blob/main/backend/benchmarks/results.json)
 
 ## Before and after
 
@@ -35,7 +35,7 @@ Each row adds one option to the profile, on `qwen2.5-coder:3b`.
 - **JSON-schema output** made the model write simpler and more often wrong queries.
 - **Query-spec mode** is the opposite of what we expected. The forms compile correctly, but the models leave filters and groupings empty. With `qwen2.5-coder:1.5b` it scored 2/48 (4%).
 
-Options that lowered the score stay available for experiments and are off by default. See [strategy.py](../backend/app/llm/strategy.py).
+Options that lowered the score stay available for experiments and are off by default. See [strategy.py](https://github.com/Slok9931/OpenAnalyst/blob/main/backend/app/llm/strategy.py).
 
 ## Known limits
 

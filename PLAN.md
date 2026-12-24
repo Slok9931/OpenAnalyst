@@ -279,7 +279,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] CI/CD: build images, run tests, deploy on tag
 - [ ] Hosting: a VPS or container platform; managed Postgres; object storage for files
 - [x] Monitoring: error tracking, uptime checks, log aggregation (with redaction)
-- [ ] Documentation site: quickstart, provider setup guides, local-model guide, security model, FAQ
+- [x] Documentation site: quickstart, provider setup guides, local-model guide, security model, FAQ
 - [ ] Demo video/GIF and a public **demo mode** using sample data (no key needed)
 - [ ] Launch: tag `v1.0.0`, write release notes, share (GitHub, relevant communities)
 - [ ] Set up issue templates, a contribution guide, and a feedback channel

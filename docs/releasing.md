@@ -44,3 +44,11 @@ sudo /opt/openanalyst/deploy/update.sh v1.0.0
 It makes a backup, fetches the images and waits until the app answers. If it does not, the version
 before comes back. The database is not taken back: use `deploy/restore.sh` if the older version cannot
 read it.
+
+## The documentation site
+
+Every pull request builds the site from `docs/` and fails on a broken link. To publish it, choose
+**GitHub Actions** under **Settings → Pages → Source**, and add the Actions variable `PUBLISH_DOCS` with
+the value `true`. From then on it is updated with every change on `main`.
+
+To see it on your computer: `pip install -r docs/requirements.txt && mkdocs serve`.
