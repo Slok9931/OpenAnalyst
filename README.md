@@ -2,7 +2,7 @@
 
 **An open-source, bring-your-own-key AI Data Analyst. Upload a dataset, ask questions in plain English, and get verified answers, charts, and reproducible code, using any LLM provider you choose, including fully local models.**
 
-> **Status:** 🚧 In development. See [PLAN.md](./PLAN.md) for the roadmap.
+> **Status:** Beta. It works from upload to dashboard, and contributions are welcome: start with a [good first issue](https://github.com/Slok9931/OpenAnalyst/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and the [contribution guide](./CONTRIBUTING.md). [PLAN.md](./PLAN.md) shows what is next.
 >
 > **Name:** *OpenAnalyst* signals "open" (open source, open to any model provider).
 
