@@ -370,6 +370,26 @@ export interface paths {
         patch: operations["update_dashboard_api_v1_dashboards__dashboard_id__patch"];
         trace?: never;
     };
+    "/api/v1/dashboards/{dashboard_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Dashboard
+         * @description The dashboard as one HTML file, which also prints well.
+         */
+        get: operations["export_dashboard_api_v1_dashboards__dashboard_id__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/dashboards/{dashboard_id}/items": {
         parameters: {
             query?: never;
@@ -2730,7 +2750,7 @@ export interface operations {
     export_conversation_api_v1_conversations__conversation_id__export_get: {
         parameters: {
             query?: {
-                format?: "ipynb" | "py";
+                format?: "ipynb" | "py" | "html";
             };
             header?: never;
             path: {
@@ -2893,6 +2913,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DashboardResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_dashboard_api_v1_dashboards__dashboard_id__export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dashboard_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/html": string;
                 };
             };
             /** @description Validation Error */

@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Response, status
+from fastapi.responses import HTMLResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -18,6 +19,8 @@ from app.data.query_runner import (
 )
 from app.data.sql_validator import SQLValidationError
 from app.data.visualization import visualize
+from app.exports.files import attachment
+from app.exports.report import dashboard_sections, to_html
 from app.models import Dashboard, DashboardItem, User
 from app.schemas.dashboard import (
     MAX_ITEMS,
@@ -97,6 +100,16 @@ def create_dashboard(
 @router.get("/{dashboard_id}", response_model=DashboardResponse)
 def get_dashboard(dashboard_id: UUID, db: DatabaseSession, user: AuthenticatedUser) -> Dashboard:
     return owned_dashboard(db, dashboard_id, user)
+
+
+@router.get("/{dashboard_id}/export", response_class=HTMLResponse)
+def export_dashboard(
+    dashboard_id: UUID, db: DatabaseSession, user: AuthenticatedUser
+) -> HTMLResponse:
+    """The dashboard as one HTML file, which also prints well."""
+    dashboard = owned_dashboard(db, dashboard_id, user)
+    report = to_html(dashboard.name, dashboard_sections(dashboard.items))
+    return HTMLResponse(report, headers=attachment(dashboard.name, "html"))
 
 
 @router.patch("/{dashboard_id}", response_model=DashboardResponse)

@@ -3,6 +3,7 @@ from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
+from fastapi.responses import HTMLResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -13,6 +14,7 @@ from app.data.query_runner import read_column_types
 from app.data.sql_validator import SQLValidationError, validate_sql
 from app.exports.files import attachment, safe_stem
 from app.exports.notebook import build_cells, to_notebook, to_script
+from app.exports.report import conversation_sections, to_html
 from app.exports.steps import steps_from_messages
 from app.llm.text_to_sql import TABLE_NAME
 from app.models import Conversation, Feedback, Message
@@ -148,11 +150,14 @@ def export_conversation(
     conversation_id: UUID,
     db: DatabaseSession,
     user: AuthenticatedUser,
-    format: Literal["ipynb", "py"] = "ipynb",
+    format: Literal["ipynb", "py", "html"] = "ipynb",
 ) -> Response:
     """The questions, SQL or code, results and charts as a file that can be run again."""
     conversation = _owned(db, conversation_id, user.id)
     steps = steps_from_messages(conversation.messages)
+    if format == "html":
+        report = to_html(conversation.title, conversation_sections(steps))
+        return HTMLResponse(report, headers=attachment(conversation.title, format))
     name = conversation.dataset.name if conversation.dataset else "dataset"
     data_file = f"{safe_stem(name)}.parquet"
     cells = build_cells(conversation.title, data_file, steps)

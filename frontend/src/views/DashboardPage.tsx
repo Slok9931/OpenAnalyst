@@ -18,6 +18,7 @@ import { api } from '../api/client';
 import { errorMessage } from '../api/errors';
 import { ChartBody } from '../components/ChartBody';
 import { moveItem, toLayout } from '../components/dashboardLayout';
+import { ExportMenu } from '../components/ExportMenu';
 import { ErrorAlert, Page, PANEL } from '../components/Page';
 import { ShareDialog } from '../components/ShareDialog';
 import { type Dashboard, type DashboardItem, useDashboard, useDashboardChange } from '../hooks/useDashboards';
@@ -100,6 +101,12 @@ function Board({ dashboard }: { dashboard: Dashboard }) {
       actions={
         <>
           <ShareDialog dashboardId={id} />
+          {items.length > 0 && (
+            <ExportMenu size="lg" items={[
+              { label: 'Report (.html)', path: `dashboards/${id}/export`, fallback: 'dashboard.html' },
+              { label: 'Print or save as PDF', path: `dashboards/${id}/export` },
+            ]} />
+          )}
           <Button variant="outline" size="lg" disabled={refresh.isPending || items.length === 0} onClick={() => refresh.mutate()}><RefreshCw className={refresh.isPending ? 'animate-spin' : ''} /> Refresh</Button>
           <Button variant="outline" size="icon-lg" aria-label="Delete this dashboard" onClick={() => setDeleting(true)}><Trash2 /></Button>
         </>

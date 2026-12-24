@@ -185,6 +185,8 @@ export function ChatPage() {
             <ExportMenu items={[
               { label: 'Jupyter notebook (.ipynb)', path: `conversations/${conversationId}/export?format=ipynb`, fallback: 'analysis.ipynb' },
               { label: 'Python script (.py)', path: `conversations/${conversationId}/export?format=py`, fallback: 'analysis.py' },
+              { label: 'Report (.html)', path: `conversations/${conversationId}/export?format=html`, fallback: 'report.html' },
+              { label: 'Print or save as PDF', path: `conversations/${conversationId}/export?format=html` },
               { label: 'Dataset (.parquet)', path: `datasets/${datasetId}/download`, fallback: 'dataset.parquet' },
             ]} />
           </div>
