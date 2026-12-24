@@ -273,8 +273,8 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 ## Phase 10: Deploy & Launch (Week 20)
 
 ### Tasks
-- [ ] Production `docker-compose.yml` (API, worker/sandbox, Postgres, reverse proxy)
-- [ ] Reverse proxy with HTTPS (Caddy or Nginx); env-based config; secrets via your platform's secret manager
+- [x] Production `docker-compose.yml` (API, Postgres, reverse proxy; the Python sandbox stays off on a public server)
+- [x] Reverse proxy with HTTPS (Caddy); env-based config; secrets are generated on the server
 - [ ] CI/CD: build images, run tests, deploy on tag
 - [ ] Hosting: a VPS or container platform; managed Postgres; object storage for files
 - [ ] Monitoring: error tracking, uptime checks, log aggregation (with redaction)

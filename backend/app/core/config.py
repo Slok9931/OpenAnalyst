@@ -2,8 +2,11 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEFAULT_SECRET_KEY = "change-me-for-local-development"
+MIN_SECRET_KEY_CHARS = 32
 
 
 class Settings(BaseSettings):
@@ -15,7 +18,10 @@ class Settings(BaseSettings):
 
     app_name: str = "OpenAnalyst API"
     database_url: str = "sqlite:///./openanalyst.db"
-    secret_key: str = "change-me-for-local-development"
+    environment: Literal["development", "production"] = "development"
+    secret_key: str = DEFAULT_SECRET_KEY
+    # Turn off to stop strangers from creating accounts. Existing accounts keep working.
+    registration_enabled: bool = True
     python_analysis_enabled: bool = False
     key_storage_mode: Literal["browser", "server"] = "browser"
     encryption_key: SecretStr | None = None
@@ -25,6 +31,8 @@ class Settings(BaseSettings):
     sandbox_backend: Literal["docker", "e2b", "local-dev"] = "docker"
     # Turn off on a shared server, where users should not reach your internal network.
     database_connectors_enabled: bool = True
+    # Ollama and other addresses users type in. Turn off on a shared server for the same reason.
+    custom_model_addresses_enabled: bool = True
     max_upload_mb: int = Field(default=200, gt=0)
     upload_storage_dir: Path = Path("./storage/uploads")
     max_request_size_mb: int = Field(default=200, gt=0)
@@ -41,6 +49,16 @@ class Settings(BaseSettings):
         if isinstance(value, str) and not value.strip():
             return None
         return value
+
+    @model_validator(mode="after")
+    def production_needs_its_own_secret(self) -> "Settings":
+        """Anyone could sign in as anyone with the published default key."""
+        weak = self.secret_key == DEFAULT_SECRET_KEY or len(self.secret_key) < MIN_SECRET_KEY_CHARS
+        if self.environment == "production" and weak:
+            raise ValueError(
+                f"Set SECRET_KEY to a random value of at least {MIN_SECRET_KEY_CHARS} characters"
+            )
+        return self
 
     @property
     def previous_encryption_key_list(self) -> list[str]:

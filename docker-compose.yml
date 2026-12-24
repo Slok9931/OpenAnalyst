@@ -1,0 +1,84 @@
+# The whole app behind one address. Run deploy/init-env.sh first, which creates .env with
+# secrets. See docs/deploy-oracle.md for a server on Oracle Cloud.
+name: openanalyst
+
+services:
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [frontend, backend]
+    ports:
+      - "${HTTP_PORT:-80}:80"
+      - "${HTTPS_PORT:-443}:443"
+      - "${HTTPS_PORT:-443}:443/udp"
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-http://localhost}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    networks: [web]
+    logging: &logging
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    networks: [web]
+    logging: *logging
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    init: true
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: postgresql+psycopg://openanalyst:${POSTGRES_PASSWORD:?Run deploy/init-env.sh first}@db/openanalyst
+      SECRET_KEY: ${SECRET_KEY:?Run deploy/init-env.sh first}
+      CORS_ORIGINS: ""
+      UPLOAD_STORAGE_DIR: /data/uploads
+      REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-true}
+      MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
+      MAX_REQUEST_SIZE_MB: ${MAX_UPLOAD_MB:-50}
+      KEY_STORAGE_MODE: browser
+      # Users must not make the server open connections of their choice.
+      DATABASE_CONNECTORS_ENABLED: "false"
+      CUSTOM_MODEL_ADDRESSES_ENABLED: "false"
+      PYTHON_ANALYSIS_ENABLED: "false"
+    volumes: ["uploads:/data/uploads"]
+    networks: [web, database]
+    mem_limit: ${BACKEND_MEMORY:-4g}
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"]
+      interval: 15s
+      start_period: 60s
+    logging: *logging
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: openanalyst
+      POSTGRES_DB: openanalyst
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run deploy/init-env.sh first}
+    volumes: ["database:/var/lib/postgresql/data"]
+    networks: [database]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openanalyst -h 127.0.0.1"]
+      interval: 5s
+      retries: 20
+    logging: *logging
+
+networks:
+  web:
+  database:
+    internal: true
+
+volumes:
+  certificates:
+  database:
+  uploads:

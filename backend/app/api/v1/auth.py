@@ -8,6 +8,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.database import get_db
 from app.core.security import create_token_pair, decode_token, hash_password, verify_password
 from app.models import RevokedRefreshToken, User
@@ -49,6 +50,10 @@ def current_user(user: Annotated[User, Depends(get_current_user)]) -> User:
 
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
 def register(credentials: Credentials, db: DatabaseSession) -> TokenResponse:
+    if not get_settings().registration_enabled:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN, detail="New accounts are closed on this server"
+        )
     email = str(credentials.email).lower()
     existing_user = db.scalar(select(User).where(User.email == email))
     if existing_user is not None:

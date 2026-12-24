@@ -5,6 +5,7 @@ from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, SecretStr
 
+from app.core.config import get_settings
 from app.llm.errors import LLMConfigurationError
 from app.llm.types import LLMConfig
 
@@ -95,7 +96,9 @@ PROVIDERS: Mapping[str, ProviderSpec] = MappingProxyType({spec.id: spec for spec
 
 
 def list_providers() -> list[ProviderSpec]:
-    return list(_SPECS)
+    """The providers this server allows."""
+    own_address = get_settings().custom_model_addresses_enabled
+    return [spec for spec in _SPECS if own_address or not spec.supports_api_base]
 
 
 def get_provider(provider_id: str) -> ProviderSpec:
@@ -134,6 +137,8 @@ def build_llm_config(
     timeout_seconds: float | None = None,
 ) -> LLMConfig:
     spec = get_provider(provider_id)
+    if spec.supports_api_base and not get_settings().custom_model_addresses_enabled:
+        raise LLMConfigurationError(f"{spec.display_name} is turned off on this server")
 
     model_name = model.strip()
     if not model_name:

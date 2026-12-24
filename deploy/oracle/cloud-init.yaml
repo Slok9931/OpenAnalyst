@@ -1,0 +1,6 @@
+#cloud-config
+# Paste this into "Cloud-init script" when creating the server. It installs everything on the
+# first start, which takes about 10 minutes. The log is /var/log/cloud-init-output.log
+runcmd:
+  - curl -fsSL --retry 5 https://raw.githubusercontent.com/Slok9931/OpenAnalyst/main/deploy/oracle/setup.sh -o /root/setup-openanalyst.sh
+  - bash /root/setup-openanalyst.sh

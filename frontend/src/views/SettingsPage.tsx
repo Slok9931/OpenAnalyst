@@ -13,6 +13,7 @@ import { api } from '../api/client';
 import { OllamaSetup } from '../components/OllamaSetup';
 import { Page, PANEL } from '../components/Page';
 import { ProviderSettings } from '../components/ProviderSettings';
+import { useProviderRegistry } from '../hooks/useProviders';
 import { useHealth } from '../hooks/useHealth';
 import { useUrlState } from '../hooks/useUrlState';
 import { signOut } from '../sign-out';
@@ -67,13 +68,16 @@ export function SettingsPage() {
 
   const { params, set } = useUrlState();
   const tab = params.get('tab') ?? 'account';
+  // A shared server can turn off models that run on addresses users choose.
+  const registry = useProviderRegistry().data;
+  const tabs = TABS.filter(([id]) => id !== 'local' || !registry || registry.providers.some((item) => item.id === 'ollama'));
   const email = me.data?.email;
 
   return (
     <Page title="Settings" description="Your account, model providers and appearance.">
       <div className="grid items-start gap-8 md:grid-cols-[14rem_1fr]">
         <nav aria-label="Settings sections" className="flex gap-1 overflow-x-auto md:flex-col">
-          {TABS.map(([id, label, Icon]) => (
+          {tabs.map(([id, label, Icon]) => (
             <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => set({ tab: id })}
               className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium whitespace-nowrap ${tab === id ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}>
               <Icon className="size-4" />{label}

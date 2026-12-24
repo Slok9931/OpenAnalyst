@@ -61,3 +61,14 @@ jobs:
         working-directory: frontend
       - run: npm run lint && npm test -- --run && npm run build
         working-directory: frontend
+  # The same processor type as Oracle's free servers.
+  deploy:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck deploy/*.sh deploy/oracle/setup.sh
+      - run: ./deploy/init-env.sh && docker compose up -d --build --wait --wait-timeout 300
+      - run: ./deploy/smoke.sh
+      - run: ./deploy/backup.sh && ./deploy/restore.sh "$(find backups -name "database-*" | sed 's/.*database-//; s/.sql.gz//')" && ./deploy/smoke.sh
+      - if: failure()
+        run: docker compose logs --tail 100

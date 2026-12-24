@@ -19,3 +19,4 @@ coverage/
 .DS_Store
 storage/
 frontend/openapi.json
+backups/
