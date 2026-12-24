@@ -1,0 +1,19 @@
+# Share the app from a computer without a public address, through a free Cloudflare link:
+#   docker compose -f docker-compose.yml -f docker-compose.tunnel.yml up -d --build
+#   docker compose logs tunnel | grep trycloudflare.com
+# The link changes whenever the tunnel restarts, and works only while this computer is awake.
+services:
+  proxy:
+    # Reachable from this computer and the tunnel only, not from the local network.
+    ports: !override
+      - "127.0.0.1:${HTTP_PORT:-8088}:80"
+    volumes:
+      - ./deploy/Caddyfile.tunnel:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    depends_on: [proxy]
+    command: tunnel --no-autoupdate --url http://proxy:80
+    networks: [web]
