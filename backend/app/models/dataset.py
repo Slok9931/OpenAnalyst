@@ -20,6 +20,9 @@ class Dataset(Base):
     name: Mapped[str] = mapped_column(String(255))
     original_filename: Mapped[str] = mapped_column(String(255))
     storage_path: Mapped[str] = mapped_column(String(1024))
+    # Set once the data was cleaned. `storage_path` is then the cleaned copy.
+    original_path: Mapped[str | None] = mapped_column(String(1024))
+    cleaning_log: Mapped[list[dict[str, Any]] | None] = mapped_column(JSON)
     file_format: Mapped[str] = mapped_column(String(32))
     file_size_bytes: Mapped[int] = mapped_column(BigInteger)
     row_count: Mapped[int | None] = mapped_column(BigInteger)

@@ -307,10 +307,11 @@ def delete_dataset(
     user: AuthenticatedUser,
 ) -> Response:
     dataset = _get_owned_dataset(db, dataset_id, user)
-    storage_path = Path(dataset.storage_path)
+    files = {Path(dataset.storage_path), Path(dataset.original_path or dataset.storage_path)}
     db.delete(dataset)
     db.commit()
-    storage_path.unlink(missing_ok=True)
+    for file in files:
+        file.unlink(missing_ok=True)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

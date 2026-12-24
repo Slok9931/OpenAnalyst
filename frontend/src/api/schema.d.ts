@@ -146,6 +146,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/datasets/{dataset_id}/cleaning": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Cleaning
+         * @description Suggested fixes, and the ones applied so far.
+         */
+        get: operations["get_cleaning_api_v1_datasets__dataset_id__cleaning_get"];
+        put?: never;
+        /**
+         * Apply Cleaning
+         * @description Apply the steps the user approved, in an order that works.
+         */
+        post: operations["apply_cleaning_api_v1_datasets__dataset_id__cleaning_post"];
+        /**
+         * Restore Original
+         * @description Undo every step.
+         */
+        delete: operations["restore_original_api_v1_datasets__dataset_id__cleaning_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/datasets/{dataset_id}/cleaning/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Undo Step
+         * @description Undo one step and keep the others.
+         */
+        delete: operations["undo_step_api_v1_datasets__dataset_id__cleaning__entry_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/conversations": {
         parameters: {
             query?: never;
@@ -534,6 +582,76 @@ export interface components {
              * Format: binary
              */
             file: string;
+        };
+        /** CleaningLogEntry */
+        CleaningLogEntry: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            step: components["schemas"]["CleaningStep"];
+            /** Title */
+            title: string;
+            /** Affected */
+            affected: number;
+            /**
+             * Applied At
+             * Format: date-time
+             */
+            applied_at: string;
+        };
+        /** CleaningRequest */
+        CleaningRequest: {
+            /** Steps */
+            steps: components["schemas"]["CleaningStep"][];
+        };
+        /** CleaningResponse */
+        CleaningResponse: {
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /** Row Count */
+            row_count: number;
+            /** Column Count */
+            column_count: number;
+            /** Suggestions */
+            suggestions: components["schemas"]["CleaningSuggestion"][];
+            /** Log */
+            log: components["schemas"]["CleaningLogEntry"][];
+        };
+        /** CleaningStep */
+        CleaningStep: {
+            /**
+             * Operation
+             * @enum {string}
+             */
+            operation: "trim_text" | "placeholders_to_missing" | "merge_spellings" | "convert_to_number" | "convert_to_date" | "drop_column" | "drop_duplicates" | "drop_missing" | "fill_missing";
+            /** Column */
+            column?: string | null;
+            /** Method */
+            method?: ("mean" | "median" | "mode" | "value") | null;
+            /** Value */
+            value?: string | null;
+            /** Date Format */
+            date_format?: ("%Y-%m-%d" | "%Y/%m/%d" | "%d/%m/%Y" | "%m/%d/%Y" | "%d-%m-%Y" | "%m-%d-%Y" | "%d.%m.%Y" | "%d %b %Y" | "%d %B %Y" | "%b %d, %Y" | "%B %d, %Y" | "%Y-%m-%d %H:%M:%S" | "%d/%m/%Y %H:%M" | "%m/%d/%Y %H:%M") | null;
+        };
+        /** CleaningSuggestion */
+        CleaningSuggestion: {
+            step: components["schemas"]["CleaningStep"];
+            /** Title */
+            title: string;
+            /** Detail */
+            detail: string;
+            /** Affected */
+            affected: number;
+            /**
+             * Recommended
+             * @description Safe enough to be selected by default
+             */
+            recommended: boolean;
         };
         /** ColumnProfile */
         ColumnProfile: {
@@ -1698,6 +1816,135 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_cleaning_api_v1_datasets__dataset_id__cleaning_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleaningResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    apply_cleaning_api_v1_datasets__dataset_id__cleaning_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CleaningRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleaningResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    restore_original_api_v1_datasets__dataset_id__cleaning_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleaningResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    undo_step_api_v1_datasets__dataset_id__cleaning__entry_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CleaningResponse"];
+                };
             };
             /** @description Validation Error */
             422: {
