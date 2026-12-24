@@ -17,6 +17,7 @@ class Step(BaseModel):
     rows: list[list[Any]] = []
     row_count: int = 0
     chart: dict[str, Any] | None = None  # A saved Visualization.
+    assumptions: list[str] = []
     code: str | None = None
     python: dict[str, Any] | None = None  # A saved SandboxOutput.
 
@@ -41,6 +42,7 @@ def steps_from_messages(messages: Iterable[Message]) -> list[Step]:
             rows=rows,
             row_count=metadata.get("row_count", len(rows)),
             chart=metadata.get("chart"),
+            assumptions=[item["text"] for item in metadata.get("assumptions") or []],
             code=metadata.get("code"),
             python=metadata.get("python"),
         )

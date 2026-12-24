@@ -16,3 +16,8 @@ it('reads events split across chunks', async () => {
 
   expect(patches).toEqual([{ stage: 'running' }, { answer: 'Hi' }]);
 });
+
+it('keeps the assumptions behind an answer', () => {
+  const items = [{ kind: 'filter', text: 'Only rows where "year" = 2024' }];
+  expect(toPatch('assumptions', { items })).toEqual({ assumptions: items });
+});

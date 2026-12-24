@@ -165,6 +165,7 @@ def test_exports_a_conversation_and_its_data(client: TestClient, fake: FakeClien
     data = client.get(f"/api/v1/datasets/{dataset_id}/download", headers=owner)
 
     assert notebook.headers["content-disposition"].count("Total by region") == 1
+    assert "All dates" not in notebook.text and "Assumptions" not in notebook.text
     assert "South has 30." in json.dumps(json.loads(notebook.text))
     assert "DATA_PATH = 's.parquet'" in script.text and "SUM(" in script.text
     assert data.content.startswith(b"PAR1") and "s.parquet" in data.headers["content-disposition"]

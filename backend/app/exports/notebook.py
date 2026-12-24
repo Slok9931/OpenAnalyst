@@ -130,6 +130,8 @@ def build_cells(title: str, data_file: str, steps: Sequence[Step]) -> list[Cell]
         text = f"## {number}. {step.question}"
         if step.answer:
             text += f"\n\n{'Not answered: ' if step.failed else ''}{step.answer}"
+        if step.assumptions:
+            text += "\n\nAssumptions:\n\n" + "\n".join(f"- {item}" for item in step.assumptions)
         cells.append(Cell(kind="markdown", source=text))
         if step.failed:
             continue

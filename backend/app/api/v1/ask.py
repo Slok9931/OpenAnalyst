@@ -1,7 +1,7 @@
 """Ask a question about a dataset. The answer is streamed as server-sent events.
 
 Events, in order: `conversation`, `stage` (planning, writing_sql, running, explaining), `sql`, `result`,
-`chart`, `answer`, `done`. The `fixing` stage means a failed or empty query is being retried,
+`chart`, `assumptions`, `answer`, `done`. The `fixing` stage means a failed or empty query is being retried,
 and `escalating` that the fallback model takes over.
 Python analysis sends `code` and `python` in place of `sql`, `result` and `chart`. A failure ends the stream with `error` instead of `done`.
 The question is saved at the start and the reply at the end.
@@ -30,6 +30,7 @@ from app.api.v1.providers import (
     DatabaseSession,
     OptionalEncryptor,
 )
+from app.data.assumptions import describe_assumptions
 from app.data.conversations import (
     add_message,
     create_conversation,
@@ -448,6 +449,11 @@ async def ask_dataset(
             yield _event("result", result.model_dump())
             chart = visualize(result).model_dump()
             yield _event("chart", chart)
+            assumptions = [
+                item.model_dump()
+                for item in describe_assumptions(sql, profile, returned_rows=len(result.rows))
+            ]
+            yield _event("assumptions", {"items": assumptions})
 
             yield stage("explaining")
             purpose("explanation")
@@ -467,6 +473,7 @@ async def ask_dataset(
                     "result": saved,
                     "row_count": len(result.rows),
                     "chart": chart,
+                    "assumptions": assumptions,
                     "from_model": answer.from_model,
                     "usage": usage(),
                     "attempts": tried(),
@@ -534,4 +541,9 @@ def run_edited_sql(
         raise HTTPException(status_code=422, detail="The query could not be run") from None
     except _ServerBusy:
         raise HTTPException(status_code=503, detail="The server is busy") from None
-    return QueryResponse(sql=sql, result=result, chart=visualize(result))
+    return QueryResponse(
+        sql=sql,
+        result=result,
+        chart=visualize(result),
+        assumptions=describe_assumptions(sql, dataset.profile, returned_rows=len(result.rows)),
+    )

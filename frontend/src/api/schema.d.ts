@@ -473,6 +473,16 @@ export interface components {
             /** Conversation Id */
             conversation_id?: string | null;
         };
+        /** Assumption */
+        Assumption: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "filter" | "dates" | "missing" | "conversion" | "rows";
+            /** Text */
+            text: string;
+        };
         /** Body_upload_dataset_api_v1_datasets_post */
         Body_upload_dataset_api_v1_datasets_post: {
             /**
@@ -1160,6 +1170,11 @@ export interface components {
             sql: string;
             result: components["schemas"]["QueryResult"];
             chart: components["schemas"]["Visualization"];
+            /**
+             * Assumptions
+             * @default []
+             */
+            assumptions: components["schemas"]["Assumption"][];
         };
         /** QueryResult */
         QueryResult: {

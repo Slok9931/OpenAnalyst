@@ -222,7 +222,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 
 ### Trust & reproducibility
 - [x] Export analysis as **`.ipynb`** and `.py` (with the SQL/code, results, and charts)
-- [ ] "Assumptions" panel: show what the model assumed (null handling, date ranges, filters)
+- [x] "Assumptions" panel: show what the model assumed (null handling, date ranges, filters)
 - [ ] Feedback buttons (👍/👎) with optional correction, which feeds the few-shot library with user consent
 
 ### Analysis depth

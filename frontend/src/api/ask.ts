@@ -12,6 +12,10 @@ export interface Chart {
   kpi: { label: string; value: number } | null;
   note: string | null;
 }
+export interface Assumption {
+  kind: 'filter' | 'dates' | 'missing' | 'conversion' | 'rows';
+  text: string;
+}
 export interface Turn {
   question: string;
   stage?: string;
@@ -24,6 +28,7 @@ export interface Turn {
     texts: string[];
   };
   chart?: Chart;
+  assumptions?: Assumption[];
   answer?: string;
   error?: string;
   warning?: string;
@@ -49,6 +54,7 @@ export function toPatch(event: string, data: any): Partial<Turn> {
   if (event === 'python') return { python: data };
   if (event === 'result') return { result: data };
   if (event === 'chart') return { chart: data };
+  if (event === 'assumptions') return { assumptions: data.items };
   if (event === 'answer') return { answer: data.text };
   if (event === 'error') return { error: data.message, sql: data.sql, stage: undefined };
   if (event === 'done') return { usage: data, stage: undefined };

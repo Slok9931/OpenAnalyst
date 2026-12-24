@@ -66,6 +66,14 @@ export function AnswerCard({ turn, onRun }: { turn: Turn; onRun: (sql: string) =
         )}
         {chart?.note && <p className="text-muted-foreground text-sm">{chart.note}</p>}
         {result && <ResultTable columns={result.columns.map((c) => c.name)} rows={result.rows} />}
+        {turn.assumptions && turn.assumptions.length > 0 && (
+          <details className="group" open>
+            <summary className={SUMMARY}><ChevronRight className={CHEVRON} />Assumptions</summary>
+            <ul className="text-muted-foreground mt-2 list-disc space-y-1 ps-6 text-sm">
+              {turn.assumptions.map((item) => <li key={item.text} className="wrap-break-word">{item.text}</li>)}
+            </ul>
+          </details>
+        )}
         {turn.sql && (
           <details className="group">
             <summary className={SUMMARY}><ChevronRight className={CHEVRON} />SQL query</summary>

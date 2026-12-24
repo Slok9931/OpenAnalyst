@@ -2,6 +2,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.data.assumptions import Assumption
 from app.data.query_runner import QueryResult
 from app.data.sql_validator import MAX_SQL_CHARS
 from app.data.visualization import Visualization
@@ -29,3 +30,4 @@ class QueryResponse(BaseModel):
     sql: str
     result: QueryResult
     chart: Visualization
+    assumptions: list[Assumption] = []
