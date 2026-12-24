@@ -20,7 +20,7 @@
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
     "@fontsource-variable/hanken-grotesk": "^5",
-    "@hookform/resolvers": "^5.9.2",
+    "@hookform/resolvers": "^7.0.24",
     "@tailwindcss/postcss": "^4.3.3",
     "@tanstack/react-query": "^5.104.5",
     "@tanstack/react-table": "^9.3.1",
