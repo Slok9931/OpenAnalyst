@@ -233,7 +233,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 
 ### Sharing & organization
 - [x] Pin charts to **dashboards**; drag-to-arrange layout; save/load
-- [ ] Shareable read-only links (with expiry)
+- [x] Shareable read-only links (with expiry)
 - [ ] Export dashboards/reports to HTML and PDF
 
 ### BYOK differentiators

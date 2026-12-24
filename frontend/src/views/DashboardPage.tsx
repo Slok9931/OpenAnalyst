@@ -19,6 +19,7 @@ import { errorMessage } from '../api/errors';
 import { ChartBody } from '../components/ChartBody';
 import { moveItem, toLayout } from '../components/dashboardLayout';
 import { ErrorAlert, Page, PANEL } from '../components/Page';
+import { ShareDialog } from '../components/ShareDialog';
 import { type Dashboard, type DashboardItem, useDashboard, useDashboardChange } from '../hooks/useDashboards';
 
 /** Text that turns into an input when pressed, and saves on Enter or when left. */
@@ -98,6 +99,7 @@ function Board({ dashboard }: { dashboard: Dashboard }) {
       description={<EditableText value={dashboard.name} label="Dashboard name" max={120} onSave={(name) => update.mutate({ name })} />}
       actions={
         <>
+          <ShareDialog dashboardId={id} />
           <Button variant="outline" size="lg" disabled={refresh.isPending || items.length === 0} onClick={() => refresh.mutate()}><RefreshCw className={refresh.isPending ? 'animate-spin' : ''} /> Refresh</Button>
           <Button variant="outline" size="icon-lg" aria-label="Delete this dashboard" onClick={() => setDeleting(true)}><Trash2 /></Button>
         </>

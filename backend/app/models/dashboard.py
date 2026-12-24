@@ -8,6 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.models.base import Base
 
 if TYPE_CHECKING:
+    from app.models.share_link import ShareLink
     from app.models.user import User
 
 
@@ -27,6 +28,9 @@ class Dashboard(Base):
         back_populates="dashboard",
         cascade="all, delete-orphan",
         order_by="DashboardItem.position",
+    )
+    share_links: Mapped[list["ShareLink"]] = relationship(
+        back_populates="dashboard", cascade="all, delete-orphan"
     )
 
 
