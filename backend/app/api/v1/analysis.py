@@ -10,6 +10,7 @@ from app.api.v1.ask import ServerBusy, run_limited
 from app.api.v1.datasets import AuthenticatedUser, DatabaseSession, owned_dataset_file
 from app.api.v1.limits import counts_as_query
 from app.data.dataset_checks import build_profile_with_checks
+from app.data.file_cache import FileCache
 from app.data.forecast import forecast_series
 from app.data.insights import find_insights
 from app.data.query_runner import QueryExecutionError, QueryResult, read_column_types
@@ -25,9 +26,12 @@ from app.schemas.analysis import (
     TestRequest,
     TestResponse,
 )
-from app.schemas.insights import InsightsResponse
+from app.schemas.insights import Insight, InsightsResponse
 
 router = APIRouter(prefix="/datasets", tags=["analysis"])
+
+
+_insights: FileCache[list[Insight]] = FileCache()
 
 
 def query_runner(path: Path) -> RunQuery:
@@ -56,7 +60,8 @@ def get_insights(
 ) -> InsightsResponse:
     """Top findings, trends, anomalies and correlations, strongest first."""
     dataset, path = owned_dataset_file(db, dataset_id, user)
-    found = find_insights(path, _profile(dataset, path), query_runner(path))
+    profile = _profile(dataset, path)
+    found = _insights.get(path, lambda: find_insights(path, profile, query_runner(path)))
     return InsightsResponse(dataset_id=dataset.id, insights=found)
 
 

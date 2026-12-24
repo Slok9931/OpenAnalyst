@@ -258,7 +258,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Security review: OWASP top 10 checklist, dependency scanning (`pip-audit`, `npm audit`), secret scanning in CI
 - [x] Penetration-style tests on upload, auth, sandbox, and share links
 - [x] Per-user quotas and rate limits (uploads, queries, sandbox time)
-- [ ] Performance: profile slow endpoints, cache profiles and schema summaries, index metadata tables
+- [x] Performance: profile slow endpoints, cache profiles and schema summaries, index metadata tables
 - [ ] Load test chat and upload endpoints
 - [ ] Accessibility pass (keyboard navigation, chart alt text/summary)
 - [ ] E2E tests (Playwright): signup → upload → add key → ask → export

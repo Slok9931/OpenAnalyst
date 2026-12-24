@@ -9,12 +9,21 @@ from sqlalchemy.orm import Session
 from app.api.v1.datasets import AuthenticatedUser, DatabaseSession, owned_dataset_file
 from app.data.cleaning import ORDER, CleaningError, apply_steps, describe_step, suggest_steps
 from app.data.dataset_checks import build_profile_with_checks
+from app.data.file_cache import FileCache
 from app.models import Dataset
-from app.schemas.cleaning import CleaningLogEntry, CleaningRequest, CleaningResponse
+from app.schemas.cleaning import (
+    CleaningLogEntry,
+    CleaningRequest,
+    CleaningResponse,
+    CleaningSuggestion,
+)
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/datasets", tags=["cleaning"])
+
+
+_suggestions: FileCache[list[CleaningSuggestion]] = FileCache()
 
 
 def _log(dataset: Dataset) -> list[CleaningLogEntry]:
@@ -28,7 +37,9 @@ def _response(dataset: Dataset) -> CleaningResponse:
         dataset_id=dataset.id,
         row_count=dataset.row_count or 0,
         column_count=dataset.column_count or 0,
-        suggestions=suggest_steps(path, profile) if profile else [],
+        suggestions=(
+            _suggestions.get(path, lambda: suggest_steps(path, profile)) if profile else []
+        ),
         log=_log(dataset),
     )
 
