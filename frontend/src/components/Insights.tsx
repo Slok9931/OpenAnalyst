@@ -1,6 +1,6 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
-import { ChevronRight, CircleAlert, GitCompareArrows, Lightbulb, SearchX, TrendingUp } from 'lucide-react';
+import { ChartNoAxesColumn, ChevronRight, CircleAlert, GitCompareArrows, Lightbulb, SearchX, TrendingUp } from 'lucide-react';
 
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -17,6 +17,7 @@ const KINDS = {
   anomaly: ['Anomaly', CircleAlert],
   correlation: ['Correlation', GitCompareArrows],
   quality: ['Data quality', SearchX],
+  overview: ['Overview', ChartNoAxesColumn],
 } as const;
 
 export default function Insights({ datasetId }: { datasetId: string }) {
@@ -31,11 +32,12 @@ export default function Insights({ datasetId }: { datasetId: string }) {
 
   if (insights.isPending) return <Skeleton role="status" aria-label="Looking for insights" className="h-64" />;
   if (insights.isError) return <ErrorAlert message={errorMessage(insights.error)} />;
-  if (insights.data.length === 0) return <p className={`${PANEL} text-muted-foreground p-8 text-center text-sm`}>Nothing stands out in this data. Ask a question to look closer.</p>;
+  if (insights.data.length === 0) return <p className={`${PANEL} text-muted-foreground p-8 text-center text-sm`}>This dataset is too small, or has no columns to compare. Insights need at least 10 rows.</p>;
 
+  const plain = insights.data.every((insight) => insight.kind === 'overview' || insight.kind === 'quality');
   return (
     <div className="space-y-4">
-      <p className="text-muted-foreground text-sm">Calculated from the full dataset. No data is sent to a model.</p>
+      <p className="text-muted-foreground text-sm">{plain && 'No strong pattern stands out, so here is an overview. '}Calculated from the full dataset. No data is sent to a model.</p>
       <ul className="grid gap-4 lg:grid-cols-2">
         {insights.data.map((insight) => {
           const [label, Icon] = KINDS[insight.kind];

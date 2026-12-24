@@ -8,7 +8,7 @@ from app.data.visualization import Visualization
 
 
 class Insight(BaseModel):
-    kind: Literal["finding", "trend", "anomaly", "correlation", "quality"]
+    kind: Literal["finding", "trend", "anomaly", "correlation", "quality", "overview"]
     title: str
     detail: str
     sql: str

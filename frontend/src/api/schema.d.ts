@@ -1752,7 +1752,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "finding" | "trend" | "anomaly" | "correlation" | "quality";
+            kind: "finding" | "trend" | "anomaly" | "correlation" | "quality" | "overview";
             /** Title */
             title: string;
             /** Detail */
