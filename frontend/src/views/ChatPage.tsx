@@ -89,6 +89,7 @@ export function ChatPage() {
         const meta = m.result_metadata ?? {};
         Object.assign(loaded.at(-1)!, {
           sql: m.sql_query, code: meta.code, python: meta.python, result: meta.result, chart: meta.chart, assumptions: meta.assumptions, usage: meta.usage,
+          messageId: meta.error ? undefined : m.id, feedback: m.feedback,
           [meta.error ? 'error' : 'answer']: m.content,
         });
       }
@@ -136,7 +137,7 @@ export function ChatPage() {
   async function run(index: number, sql: string) {
     try {
       const data = await (await request(`datasets/${datasetId}/query`, { sql })).json();
-      patch(index, { ...data, answer: undefined, error: undefined, usage: undefined });
+      patch(index, { ...data, answer: undefined, error: undefined, usage: undefined, messageId: undefined });
     } catch (error) {
       patch(index, { error: errorMessage(error) });
     }
@@ -202,7 +203,7 @@ export function ChatPage() {
               </div>
             </div>
           ) : (
-            <ul className="space-y-8 pb-4">{turns.map((turn, i) => <AnswerCard key={i} turn={turn} onRun={(sql) => void run(i, sql)} />)}<li ref={end} aria-hidden="true" /></ul>
+            <ul className="space-y-8 pb-4">{turns.map((turn, i) => <AnswerCard key={i} turn={turn} conversationId={conversationId} onRun={(sql) => void run(i, sql)} />)}<li ref={end} aria-hidden="true" /></ul>
           )}
           </div>
         </div>

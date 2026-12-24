@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- event payloads and ECharts options are untyped JSON */
+import type { Schemas } from './client';
 import { authFetch } from './authFetch';
 import { API_URL } from './config';
 
@@ -32,6 +33,8 @@ export interface Turn {
   answer?: string;
   error?: string;
   warning?: string;
+  messageId?: string;
+  feedback?: Schemas['FeedbackItem'] | null;
   usage?: { total_tokens: number; cost_usd: number | null };
 }
 
@@ -57,7 +60,7 @@ export function toPatch(event: string, data: any): Partial<Turn> {
   if (event === 'assumptions') return { assumptions: data.items };
   if (event === 'answer') return { answer: data.text };
   if (event === 'error') return { error: data.message, sql: data.sql, stage: undefined };
-  if (event === 'done') return { usage: data, stage: undefined };
+  if (event === 'done') return { usage: data, messageId: data.message_id ?? undefined, stage: undefined };
   return {};
 }
 

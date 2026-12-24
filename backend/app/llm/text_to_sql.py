@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict
 
 from app.llm.client import LLMClient
 from app.llm.errors import LLMInvalidRequestError
-from app.llm.examples import format_examples, similar_examples
+from app.llm.examples import format_examples, format_own_examples, similar_examples
 from app.llm.query_spec import SPEC_PROMPT, QuerySpec, compile_spec
 from app.llm.replies import TABLE_NAME, SQLGenerationError, parse_json, strip_thinking
 from app.llm.strategy import DEFAULT_STRATEGY, Strategy
@@ -111,6 +111,7 @@ def build_messages(
         )
     ]
     examples = format_examples(similar_examples(question, strategy.examples))
+    examples += format_own_examples(question, strategy.own_examples)
     prompt = SYSTEM_PROMPT if strategy.output == "text" else STRUCTURED_PROMPT
     system = Message(role="system", content=prompt + examples)
     return [system, *earlier, Message(role="user", content=user)]

@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Annotated, Any, Literal
 from uuid import UUID
 
@@ -7,15 +8,20 @@ from sqlalchemy.orm import Session
 
 from app.api.v1.providers import AuthenticatedUser, DatabaseSession
 from app.data.conversations import get_owned_conversation
+from app.data.feedback import make_example, question_of
+from app.data.query_runner import read_column_types
+from app.data.sql_validator import SQLValidationError, validate_sql
 from app.exports.files import attachment, safe_stem
 from app.exports.notebook import build_cells, to_notebook, to_script
 from app.exports.steps import steps_from_messages
-from app.models import Conversation
+from app.llm.text_to_sql import TABLE_NAME
+from app.models import Conversation, Feedback, Message
 from app.schemas.conversation import (
     ConversationDetail,
     ConversationItem,
     ConversationListResponse,
 )
+from app.schemas.feedback import FeedbackItem, FeedbackRequest
 
 router = APIRouter(prefix="/conversations", tags=["conversations"])
 
@@ -73,6 +79,68 @@ def get_trace(
         if message.id == message_id and "trace" in metadata:
             return {**metadata["trace"], "attempts": metadata.get("attempts", [])}
     raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Trace not found")
+
+
+def _answer(db: Session, conversation_id: UUID, message_id: UUID, owner_id: UUID) -> Message:
+    for message in _owned(db, conversation_id, owner_id).messages:
+        if message.id == message_id and message.role == "assistant":
+            return message
+    raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Answer not found")
+
+
+@router.put("/{conversation_id}/messages/{message_id}/feedback", response_model=FeedbackItem)
+def rate_answer(
+    conversation_id: UUID,
+    message_id: UUID,
+    body: FeedbackRequest,
+    db: DatabaseSession,
+    user: AuthenticatedUser,
+) -> Feedback:
+    """Rate an answer. A corrected or approved query becomes an example only with consent."""
+    message = _answer(db, conversation_id, message_id, user.id)
+    dataset = message.conversation.dataset
+    correction = (body.correction or "").strip() or None
+    sql = correction or (message.sql_query if body.rating == "up" else None)
+    columns: dict[str, str] = {}
+    if correction or body.use_as_example:
+        if dataset is None or not Path(dataset.storage_path).exists():
+            raise HTTPException(status.HTTP_409_CONFLICT, detail="The dataset no longer exists")
+        columns = read_column_types(Path(dataset.storage_path))
+    if correction:
+        try:
+            correction = sql = validate_sql(correction, columns, table_name=TABLE_NAME)
+        except SQLValidationError as exc:
+            raise HTTPException(422, detail=f"The corrected query does not work: {exc}") from None
+
+    example = None
+    if body.use_as_example:
+        question = question_of(message)
+        if sql is None or question is None:
+            raise HTTPException(422, detail="Add a corrected query to use this as an example")
+        example = make_example(question, sql, columns).model_dump()
+
+    feedback = message.feedback or Feedback(owner_id=user.id, message_id=message.id)
+    feedback.rating = body.rating
+    feedback.correction = correction
+    feedback.use_as_example = body.use_as_example
+    feedback.example = example
+    db.add(feedback)
+    db.commit()
+    return feedback
+
+
+@router.delete(
+    "/{conversation_id}/messages/{message_id}/feedback", status_code=status.HTTP_204_NO_CONTENT
+)
+def withdraw_feedback(
+    conversation_id: UUID, message_id: UUID, db: DatabaseSession, user: AuthenticatedUser
+) -> Response:
+    """Remove a rating, and the example made from it."""
+    message = _answer(db, conversation_id, message_id, user.id)
+    if message.feedback is not None:
+        db.delete(message.feedback)
+        db.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
 @router.get("/{conversation_id}/export", response_class=Response)

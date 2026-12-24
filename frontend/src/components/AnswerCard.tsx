@@ -5,6 +5,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 
 import type { Turn } from '../api/ask';
+import { FeedbackBar } from './FeedbackBar';
 import { ErrorAlert, PANEL } from './Page';
 import { ResultTable } from './ResultTable';
 
@@ -17,7 +18,7 @@ const STAGES: Record<string, string> = {
 const SUMMARY = 'flex w-fit cursor-pointer list-none items-center gap-1.5 text-sm font-medium [&::-webkit-details-marker]:hidden';
 const CHEVRON = 'text-muted-foreground size-4 transition-transform group-open:rotate-90';
 
-export function AnswerCard({ turn, onRun }: { turn: Turn; onRun: (sql: string) => void }) {
+export function AnswerCard({ turn, conversationId, onRun }: { turn: Turn; conversationId: string | null; onRun: (sql: string) => void }) {
   const [sql, setSql] = useState(turn.sql ?? '');
   useEffect(() => setSql(turn.sql ?? ''), [turn.sql]);
   const [copied, setCopied] = useState(false);
@@ -94,6 +95,7 @@ export function AnswerCard({ turn, onRun }: { turn: Turn; onRun: (sql: string) =
             </div>
           </details>
         )}
+        {conversationId && turn.messageId && <FeedbackBar key={turn.messageId} conversationId={conversationId} messageId={turn.messageId} sql={turn.sql} initial={turn.feedback} />}
         {usage && (
           <p className="text-muted-foreground border-t pt-3 text-xs">
             {usage.total_tokens.toLocaleString()} tokens

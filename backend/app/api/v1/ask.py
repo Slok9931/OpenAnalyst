@@ -39,6 +39,7 @@ from app.data.conversations import (
     recent_turns,
 )
 from app.data.dataset_checks import build_profile_with_checks
+from app.data.feedback import own_examples
 from app.data.query_runner import (
     QueryExecutionError,
     QueryMemoryError,
@@ -297,9 +298,11 @@ async def ask_dataset(
         )
         for target in targets
     ]
+    learned = own_examples(db, user.id)
     tiers = []
     for client, target in zip(clients, targets, strict=True):
         strategy = choose_strategy(target.spec, target.model)
+        strategy = strategy.model_copy(update={"own_examples": learned})
         config = strategy.apply_to(target.config)
         tiers.append(Tier(cast(LLMClient, client), config, strategy))
 
@@ -315,12 +318,17 @@ async def ask_dataset(
             "cost_usd": sum(known) if len(known) == len(costs) else None,
         }
 
+    reply_id: UUID | None = None
+
     def save(content: str, sql: str | None, metadata: dict[str, Any]) -> None:
+        nonlocal reply_id
         if pending:
             metadata = {**metadata, "full_question": question}
         metadata = {**metadata, "trace": trace.export()}
         try:
-            add_message(db, saved_id, role="assistant", content=content, sql=sql, metadata=metadata)
+            reply_id = add_message(
+                db, saved_id, role="assistant", content=content, sql=sql, metadata=metadata
+            )
         except SQLAlchemyError:
             db.rollback()
             logger.warning("Could not save the reply")
@@ -341,6 +349,10 @@ async def ask_dataset(
         save(message, sql, {"error": code, "attempts": tried()})
         return _event("error", {"code": code, "message": message, "sql": sql})
 
+    def done() -> str:
+        message_id = str(reply_id) if reply_id else None
+        return _event("done", {**usage(), "message_id": message_id})
+
     def stage(name: str) -> str:
         trace.stage(name)
         return _event("stage", {"stage": name})
@@ -353,7 +365,7 @@ async def ask_dataset(
             if is_destructive_request(typed):
                 save(DESTRUCTIVE_REFUSAL, None, {"from_model": False})
                 yield _event("answer", {"text": DESTRUCTIVE_REFUSAL, "from_model": False})
-                yield _event("done", usage())
+                yield done()
                 return
             yield stage("planning")
             schema, columns, hidden = await asyncio.to_thread(
@@ -377,7 +389,7 @@ async def ask_dataset(
             if route.kind == "clarify":
                 save(route.question, None, {"clarification": True, "full_question": question})
                 yield _event("answer", {"text": route.question, "from_model": True})
-                yield _event("done", usage())
+                yield done()
                 return
 
             if route.kind == "python":
@@ -400,7 +412,7 @@ async def ask_dataset(
                 yield _event("python", python)
                 save(text, None, {"code": code, "python": python, "usage": usage()})
                 yield _event("answer", {"text": text, "from_model": True})
-                yield _event("done", usage())
+                yield done()
                 return
 
             purpose("sql_generation")
@@ -441,7 +453,7 @@ async def ask_dataset(
             if outcome.sql is None or outcome.result is None:
                 save(outcome.refusal or "", None, {"from_model": True, "attempts": tried()})
                 yield _event("answer", {"text": outcome.refusal, "from_model": True})
-                yield _event("done", usage())
+                yield done()
                 return
             sql, result = outcome.sql, outcome.result
             yield _event("sql", {"sql": sql})
@@ -481,7 +493,7 @@ async def ask_dataset(
                 },
             )
             yield _event("answer", {"text": answer.text, "from_model": answer.from_model})
-            yield _event("done", usage())
+            yield done()
         except LLMCancelledError:
             return
         except LLMError as exc:
