@@ -2,7 +2,7 @@
 import { useTheme } from 'next-themes';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Check, KeyRound, LogOut, Palette, UserRound } from 'lucide-react';
+import { Check, HardDrive, KeyRound, LogOut, Palette, UserRound } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -11,12 +11,13 @@ import { useCustomizer, useKitTheme } from '@/kit/customizer/customizer-provider
 import { nearestRadius } from '@/kit/customizer/presets';
 
 import { api } from '../api/client';
+import { OllamaSetup } from '../components/OllamaSetup';
 import { Page, PANEL } from '../components/Page';
 import { ProviderSettings } from '../components/ProviderSettings';
 import { useHealth } from '../hooks/useHealth';
 import { useAuthStore } from '../store/authStore';
 
-const TABS = [['account', 'Account', UserRound], ['providers', 'Model providers', KeyRound], ['appearance', 'Appearance', Palette]] as const;
+const TABS = [['account', 'Account', UserRound], ['providers', 'Model providers', KeyRound], ['local', 'Local models', HardDrive], ['appearance', 'Appearance', Palette]] as const;
 const MODES = [['light', 'Light', 'bg-[#f3f5fa]'], ['dark', 'Dark', 'bg-[#080e1c]'], ['system', 'System', 'bg-[linear-gradient(105deg,#f3f5fa_50%,#080e1c_50%)]']] as const;
 
 function Appearance() {
@@ -74,7 +75,7 @@ export function SettingsPage() {
     }
   }
 
-  const [tab, setTab] = useState('account');
+  const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get('tab') ?? 'account');
   const email = me.data?.email;
 
   return (
@@ -103,6 +104,7 @@ export function SettingsPage() {
             </div>
           )}
           {tab === 'providers' && <ProviderSettings />}
+          {tab === 'local' && <OllamaSetup />}
           {tab === 'appearance' && <Appearance />}
         </div>
       </div>

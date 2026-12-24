@@ -240,7 +240,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] **Side-by-side model comparison** for one question (SQL, result, cost, latency)
 - [x] Usage & cost dashboard per provider/model
 - [x] **PII masking mode:** detect and mask emails, phones, names in samples sent to models
-- [ ] Local-first mode guide (Ollama setup wizard)
+- [x] Local-first mode guide (Ollama setup wizard)
 
 ### Data sources
 - [ ] Connectors: PostgreSQL/MySQL (read-only), Google Sheets

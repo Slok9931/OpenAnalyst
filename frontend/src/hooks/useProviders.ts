@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { api, type Schemas } from '../api/client';
 import { useProviderStore } from '../store/providerStore';
@@ -27,6 +27,30 @@ export function useConnectionTest() {
     gcTime: 0,
     mutationFn: async (body: Schemas['ProviderSelection']) =>
       (await api.POST('/api/v1/providers/test', { body })).data!,
+  });
+}
+
+export interface NewProvider {
+  name: string;
+  provider: string;
+  model: string;
+  apiKey: string | null;
+  baseUrl: string | null;
+}
+
+/** Save a provider where the server says keys belong: on the server or in this browser. */
+export function useSaveProvider(onSuccess?: () => void) {
+  const queryClient = useQueryClient();
+  const onServer = useProviderRegistry().data?.key_storage_mode === 'server';
+  const addLocal = useProviderStore((state) => state.add);
+  return useMutation({
+    gcTime: 0,
+    mutationFn: async ({ apiKey, baseUrl, ...rest }: NewProvider) => {
+      if (!onServer) return addLocal({ ...rest, apiKey, baseUrl });
+      await api.POST('/api/v1/providers/configs', { body: { ...rest, api_key: apiKey, base_url: baseUrl } });
+      await queryClient.invalidateQueries({ queryKey: ['provider-configs'] });
+    },
+    onSuccess,
   });
 }
 

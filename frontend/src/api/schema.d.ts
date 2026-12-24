@@ -644,6 +644,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/providers/ollama/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ollama Status
+         * @description Whether Ollama answers, what it has installed, and which models suit this app.
+         */
+        get: operations["ollama_status_api_v1_providers_ollama_status_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/providers/configs": {
         parameters: {
             query?: never;
@@ -1605,6 +1625,16 @@ export interface components {
             /** Insights */
             insights: components["schemas"]["Insight"][];
         };
+        /** InstalledModel */
+        InstalledModel: {
+            /** Name */
+            name: string;
+            /**
+             * Size
+             * @default 0
+             */
+            size: number;
+        };
         /** KPI */
         KPI: {
             /** Label */
@@ -1699,6 +1729,21 @@ export interface components {
             provider: string;
             /** Models */
             models: components["schemas"]["ModelEntry"][];
+        };
+        /** OllamaStatus */
+        OllamaStatus: {
+            /** Reachable */
+            reachable: boolean;
+            /**
+             * Installed
+             * @default []
+             */
+            installed: components["schemas"]["InstalledModel"][];
+            /**
+             * Recommended
+             * @default []
+             */
+            recommended: components["schemas"]["RecommendedModel"][];
         };
         /** OutlierColumn */
         OutlierColumn: {
@@ -1886,6 +1931,27 @@ export interface components {
             columns: components["schemas"]["ResultColumn"][];
             /** Rows */
             rows: unknown[][];
+        };
+        /** RecommendedModel */
+        RecommendedModel: {
+            /** Name */
+            name: string;
+            /** Download Gb */
+            download_gb: number;
+            /** Memory Gb */
+            memory_gb: number;
+            /** Accuracy Pct */
+            accuracy_pct: number;
+            /**
+             * Installed
+             * @default false
+             */
+            installed: boolean;
+            /**
+             * Suggested
+             * @default false
+             */
+            suggested: boolean;
         };
         /** RefreshRequest */
         RefreshRequest: {
@@ -3592,6 +3658,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProviderRegistryResponse"];
+                };
+            };
+        };
+    };
+    ollama_status_api_v1_providers_ollama_status_get: {
+        parameters: {
+            query?: {
+                api_base?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OllamaStatus"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

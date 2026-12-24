@@ -29,6 +29,20 @@ POST /api/v1/providers/test
 
 or use a saved configuration with `{"config_id": "..."}`. The answer is always HTTP 200 with `ok` and, on failure, an `error` object.
 
+## Run everything locally
+
+With Ollama no question, sample or result leaves your machine. **Settings → Local models** walks you through it: it checks that Ollama answers, suggests a model for the memory of the machine, gives you the download command, then tests and saves the model.
+
+| Model | Download | Memory | Right answers in [our benchmark](benchmarks.md) |
+|---|---|---|---|
+| `qwen2.5-coder:1.5b` | 1.0 GB | 4 GB | 69% |
+| `qwen2.5-coder:3b` | 1.9 GB | 8 GB | 77% |
+| `qwen2.5-coder:7b` | 4.7 GB | 16 GB | 79% |
+
+- Memory is what the machine should have in total, as a rough guide. A model that does not fit is swapped to disk, which is very slow and makes a laptop hot.
+- The first question after a pause is slow, because Ollama loads the model again. `ollama stop <model>` frees the memory at once.
+- If the backend runs in Docker, `localhost` is the container. Use `http://host.docker.internal:11434` and start Ollama with `OLLAMA_HOST=0.0.0.0`, on a network you trust: Ollama has no password.
+
 ## Error codes
 
 | Code | Meaning | What to do |
