@@ -47,6 +47,13 @@ services:
       DATABASE_CONNECTORS_ENABLED: "false"
       CUSTOM_MODEL_ADDRESSES_ENABLED: "false"
       PYTHON_ANALYSIS_ENABLED: "false"
+      # Free and Pro plans, off without the keys. See docs/payments.md.
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      PRO_MONTHLY_INR: ${PRO_MONTHLY_INR:-499}
+      PRO_YEARLY_INR: ${PRO_YEARLY_INR:-4999}
+      PRO_EMAILS: ${PRO_EMAILS:-}
     volumes: ["uploads:/data/uploads"]
     networks: [web, database]
     mem_limit: ${BACKEND_MEMORY:-4g}

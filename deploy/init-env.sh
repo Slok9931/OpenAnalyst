@@ -18,5 +18,9 @@ POSTGRES_PASSWORD=$(openssl rand -hex 24)
 # Set to false once your own accounts exist, to stop strangers from signing up.
 REGISTRATION_ENABLED=true
 MAX_UPLOAD_MB=50
+# Fill in both keys to sell Pro. See docs/payments.md.
+RAZORPAY_KEY_ID=
+RAZORPAY_KEY_SECRET=
+RAZORPAY_WEBHOOK_SECRET=
 END
 echo "Created .env for ${1:-http://localhost}"
