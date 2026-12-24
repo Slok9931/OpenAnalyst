@@ -10,6 +10,7 @@ from uuid import UUID, uuid4
 
 import duckdb
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
+from fastapi.responses import FileResponse
 from pydantic import ValidationError
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -22,6 +23,7 @@ from app.data.csv_loader import CsvLoadError, detect_encoding
 from app.data.dataset_checks import build_profile_with_checks
 from app.data.duckdb_store import DatasetConversionError, convert_to_parquet
 from app.data.json_values import json_value
+from app.exports.files import attachment
 from app.models import Dataset, User
 from app.schemas.dataset import (
     DatasetColumnItem,
@@ -255,6 +257,14 @@ def _get_owned_dataset(db: Session, dataset_id: UUID, user: User) -> Dataset:
     return dataset
 
 
+def owned_dataset_file(db: Session, dataset_id: UUID, user: User) -> tuple[Dataset, Path]:
+    dataset = _get_owned_dataset(db, dataset_id, user)
+    path = Path(dataset.storage_path)
+    if not path.exists():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Dataset file not found")
+    return dataset, path
+
+
 def _known_dataset_columns(dataset: Dataset) -> set[str] | None:
     items = _dataset_column_items(dataset, {})
     return {item.name for item in items} if items else None
@@ -302,6 +312,19 @@ def delete_dataset(
     db.commit()
     storage_path.unlink(missing_ok=True)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/{dataset_id}/download", response_class=FileResponse)
+def download_dataset(
+    dataset_id: UUID, db: DatabaseSession, user: AuthenticatedUser
+) -> FileResponse:
+    """The dataset as Parquet, which exported notebooks and scripts read."""
+    dataset, path = owned_dataset_file(db, dataset_id, user)
+    return FileResponse(
+        path,
+        media_type="application/vnd.apache.parquet",
+        headers=attachment(dataset.name, "parquet"),
+    )
 
 
 @router.get("/{dataset_id}/preview", response_model=DatasetPreviewResponse)

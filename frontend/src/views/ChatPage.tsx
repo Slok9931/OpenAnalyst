@@ -16,6 +16,7 @@ import { readEvents, request, toPatch, type Turn } from '../api/ask';
 import { errorMessage } from '../api/errors';
 import { AnswerCard } from '../components/AnswerCard';
 import { editChart } from '../components/chartEdit';
+import { ExportMenu } from '../components/ExportMenu';
 import { PANEL } from '../components/Page';
 import { useDatasets } from '../hooks/useDatasets';
 import { useProviderRegistry } from '../hooks/useProviders';
@@ -178,6 +179,15 @@ export function ChatPage() {
           <Dropdown label="Conversation" className="flex-1" value={conversationId ?? ''} onChange={(id) => void open(id)} options={[{ value: '', label: 'New conversation' }, ...conversations.map((c) => ({ value: c.id, label: c.title }))]} />
           {conversationId && <Button variant="outline" size="icon" className="size-10" aria-label="Delete this conversation" onClick={() => setDeleting(conversationId)}><Trash2 /></Button>}
         </div>
+        {conversationId && turns.length > 0 && !busy && (
+          <div className="mx-auto mb-3 flex w-full max-w-3xl justify-end px-1">
+            <ExportMenu items={[
+              { label: 'Jupyter notebook (.ipynb)', path: `conversations/${conversationId}/export?format=ipynb`, fallback: 'analysis.ipynb' },
+              { label: 'Python script (.py)', path: `conversations/${conversationId}/export?format=py`, fallback: 'analysis.py' },
+              { label: 'Dataset (.parquet)', path: `datasets/${datasetId}/download`, fallback: 'dataset.parquet' },
+            ]} />
+          </div>
+        )}
         {/* Messages scroll here, above the input, so nothing ever passes behind it. */}
         <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto h-full w-full max-w-3xl px-1">

@@ -1,4 +1,4 @@
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException, Query, Response, status
@@ -7,6 +7,9 @@ from sqlalchemy.orm import Session
 
 from app.api.v1.providers import AuthenticatedUser, DatabaseSession
 from app.data.conversations import get_owned_conversation
+from app.exports.files import attachment, safe_stem
+from app.exports.notebook import build_cells, to_notebook, to_script
+from app.exports.steps import steps_from_messages
 from app.models import Conversation
 from app.schemas.conversation import (
     ConversationDetail,
@@ -70,6 +73,27 @@ def get_trace(
         if message.id == message_id and "trace" in metadata:
             return {**metadata["trace"], "attempts": metadata.get("attempts", [])}
     raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Trace not found")
+
+
+@router.get("/{conversation_id}/export", response_class=Response)
+def export_conversation(
+    conversation_id: UUID,
+    db: DatabaseSession,
+    user: AuthenticatedUser,
+    format: Literal["ipynb", "py"] = "ipynb",
+) -> Response:
+    """The questions, SQL or code, results and charts as a file that can be run again."""
+    conversation = _owned(db, conversation_id, user.id)
+    steps = steps_from_messages(conversation.messages)
+    name = conversation.dataset.name if conversation.dataset else "dataset"
+    data_file = f"{safe_stem(name)}.parquet"
+    cells = build_cells(conversation.title, data_file, steps)
+    content, media_type = (
+        (to_notebook(cells), "application/x-ipynb+json")
+        if format == "ipynb"
+        else (to_script(cells), "text/x-python")
+    )
+    return Response(content, media_type=media_type, headers=attachment(conversation.title, format))
 
 
 @router.delete("/{conversation_id}", status_code=status.HTTP_204_NO_CONTENT)

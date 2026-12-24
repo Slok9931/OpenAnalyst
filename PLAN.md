@@ -221,7 +221,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 **Goal:** features that make people come back. Build in this order of impact.
 
 ### Trust & reproducibility
-- [ ] Export analysis as **`.ipynb`** and `.py` (with the SQL/code, results, and charts)
+- [x] Export analysis as **`.ipynb`** and `.py` (with the SQL/code, results, and charts)
 - [ ] "Assumptions" panel: show what the model assumed (null handling, date ranges, filters)
 - [ ] Feedback buttons (👍/👎) with optional correction, which feeds the few-shot library with user consent
 
