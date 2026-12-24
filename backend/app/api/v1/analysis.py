@@ -9,14 +9,21 @@ from fastapi import APIRouter, HTTPException
 from app.api.v1.ask import ServerBusy, run_limited
 from app.api.v1.datasets import AuthenticatedUser, DatabaseSession, owned_dataset_file
 from app.data.dataset_checks import build_profile_with_checks
+from app.data.forecast import forecast_series
 from app.data.insights import find_insights
 from app.data.query_runner import QueryExecutionError, QueryResult, read_column_types
 from app.data.sql_validator import validate_sql
-from app.data.stat_tests import AnalysisError, run_test
-from app.data.timeseries import RunQuery
+from app.data.stat_tests import AnalysisError, find_column, run_test
+from app.data.timeseries import RunQuery, SeriesError, load_series
+from app.data.visualization import column_kind
 from app.llm.text_to_sql import TABLE_NAME
 from app.models import Dataset
-from app.schemas.analysis import TestRequest, TestResponse
+from app.schemas.analysis import (
+    ForecastRequest,
+    ForecastResponse,
+    TestRequest,
+    TestResponse,
+)
 from app.schemas.insights import InsightsResponse
 
 router = APIRouter(prefix="/datasets", tags=["analysis"])
@@ -64,3 +71,31 @@ def compare_columns(
         raise HTTPException(422, detail=str(error)) from None
     except QueryExecutionError:
         raise HTTPException(422, detail="The columns could not be compared") from None
+
+
+@router.post("/{dataset_id}/forecast", response_model=ForecastResponse)
+def forecast(
+    dataset_id: UUID, body: ForecastRequest, db: DatabaseSession, user: AuthenticatedUser
+) -> ForecastResponse:
+    """Forecast a measure, or the number of rows, over time."""
+    dataset, path = owned_dataset_file(db, dataset_id, user)
+    profile = _profile(dataset, path)
+    try:
+        day = find_column(profile, body.date_column)
+        if not day["dtype"].startswith(("DATE", "TIMESTAMP")):
+            raise AnalysisError(
+                f'"{body.date_column}" does not hold dates. If it is text, turn it into dates '
+                "in the Clean tab first."
+            )
+        if body.value_column:
+            value = find_column(profile, body.value_column)
+            if column_kind("", value["dtype"]) != "number":
+                raise AnalysisError(f'"{body.value_column}" is not a number')
+        series = load_series(
+            query_runner(path), body.date_column, body.value_column, body.aggregate, body.period
+        )
+        return forecast_series(series, body.horizon)
+    except (AnalysisError, SeriesError) as error:
+        raise HTTPException(422, detail=str(error)) from None
+    except QueryExecutionError:
+        raise HTTPException(422, detail="The forecast could not be calculated") from None

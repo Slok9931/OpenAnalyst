@@ -32,3 +32,37 @@ class TestResponse(BaseModel):
     sql: str
     result: QueryResult
     chart: Visualization
+
+
+class ForecastRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    date_column: str = ColumnName
+    value_column: str | None = Field(
+        default=None, max_length=1000, description="Leave out to forecast the number of rows"
+    )
+    aggregate: Literal["sum", "avg"] = "sum"
+    period: Literal["day", "week", "month", "quarter", "year"] | None = Field(
+        default=None, description="Chosen from the range of dates if left out"
+    )
+    horizon: int = Field(default=6, ge=1, le=60, description="Periods to forecast")
+
+
+class ForecastPoint(BaseModel):
+    date: str
+    value: float
+    low: float
+    high: float
+
+
+class ForecastResponse(BaseModel):
+    label: str
+    period: str
+    method: str
+    history: list[tuple[str, float]]
+    forecast: list[ForecastPoint]
+    typical_error: float
+    summary: str
+    notes: list[str]
+    sql: str
+    chart: Visualization

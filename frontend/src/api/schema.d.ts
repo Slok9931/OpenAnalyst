@@ -44,6 +44,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/datasets/{dataset_id}/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Forecast
+         * @description Forecast a measure, or the number of rows, over time.
+         */
+        post: operations["forecast_api_v1_datasets__dataset_id__forecast_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/datasets/{dataset_id}/ask": {
         parameters: {
             query?: never;
@@ -1111,6 +1131,69 @@ export interface components {
              */
             use_as_example: boolean;
         };
+        /** ForecastPoint */
+        ForecastPoint: {
+            /** Date */
+            date: string;
+            /** Value */
+            value: number;
+            /** Low */
+            low: number;
+            /** High */
+            high: number;
+        };
+        /** ForecastRequest */
+        ForecastRequest: {
+            /** Date Column */
+            date_column: string;
+            /**
+             * Value Column
+             * @description Leave out to forecast the number of rows
+             */
+            value_column?: string | null;
+            /**
+             * Aggregate
+             * @default sum
+             * @enum {string}
+             */
+            aggregate: "sum" | "avg";
+            /**
+             * Period
+             * @description Chosen from the range of dates if left out
+             */
+            period?: ("day" | "week" | "month" | "quarter" | "year") | null;
+            /**
+             * Horizon
+             * @description Periods to forecast
+             * @default 6
+             */
+            horizon: number;
+        };
+        /** ForecastResponse */
+        ForecastResponse: {
+            /** Label */
+            label: string;
+            /** Period */
+            period: string;
+            /** Method */
+            method: string;
+            /** History */
+            history: [
+                string,
+                number
+            ][];
+            /** Forecast */
+            forecast: components["schemas"]["ForecastPoint"][];
+            /** Typical Error */
+            typical_error: number;
+            /** Summary */
+            summary: string;
+            /** Notes */
+            notes: string[];
+            /** Sql */
+            sql: string;
+            chart: components["schemas"]["Visualization"];
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -1694,6 +1777,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TestResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    forecast_api_v1_datasets__dataset_id__forecast_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForecastRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForecastResponse"];
                 };
             };
             /** @description Validation Error */

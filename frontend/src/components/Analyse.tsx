@@ -1,6 +1,7 @@
 'use client';
 import { useDatasetProfile } from '../hooks/useDatasets';
 import { errorMessage } from '../api/errors';
+import { Forecast } from './Forecast';
 import { ErrorAlert } from './Page';
 import { StatTest } from './StatTest';
 
@@ -13,6 +14,7 @@ export default function Analyse({ datasetId }: { datasetId: string }) {
   return (
     <div className="space-y-6">
       <StatTest datasetId={datasetId} columns={profile.data.columns} />
+      <Forecast datasetId={datasetId} columns={profile.data.columns} />
     </div>
   );
 }
