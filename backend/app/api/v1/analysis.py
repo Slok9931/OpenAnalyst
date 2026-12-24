@@ -1,6 +1,7 @@
 """Analyses that are computed without a model."""
 
 from pathlib import Path
+from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter, HTTPException
@@ -9,10 +10,13 @@ from app.api.v1.ask import ServerBusy, run_limited
 from app.api.v1.datasets import AuthenticatedUser, DatabaseSession, owned_dataset_file
 from app.data.dataset_checks import build_profile_with_checks
 from app.data.insights import find_insights
-from app.data.query_runner import QueryResult, read_column_types
+from app.data.query_runner import QueryExecutionError, QueryResult, read_column_types
 from app.data.sql_validator import validate_sql
+from app.data.stat_tests import AnalysisError, run_test
 from app.data.timeseries import RunQuery
 from app.llm.text_to_sql import TABLE_NAME
+from app.models import Dataset
+from app.schemas.analysis import TestRequest, TestResponse
 from app.schemas.insights import InsightsResponse
 
 router = APIRouter(prefix="/datasets", tags=["analysis"])
@@ -31,15 +35,32 @@ def query_runner(path: Path) -> RunQuery:
     return run
 
 
+def _profile(dataset: Dataset, path: Path) -> dict[str, Any]:
+    profile = dataset.profile or build_profile_with_checks(path)
+    if profile is None:
+        raise HTTPException(503, detail="The dataset could not be profiled")
+    return profile
+
+
 @router.get("/{dataset_id}/insights", response_model=InsightsResponse)
 def get_insights(
     dataset_id: UUID, db: DatabaseSession, user: AuthenticatedUser
 ) -> InsightsResponse:
     """Top findings, trends, anomalies and correlations, strongest first."""
     dataset, path = owned_dataset_file(db, dataset_id, user)
-    profile = dataset.profile or build_profile_with_checks(path)
-    if profile is None:
-        raise HTTPException(503, detail="The dataset could not be profiled")
-    return InsightsResponse(
-        dataset_id=dataset.id, insights=find_insights(path, profile, query_runner(path))
-    )
+    found = find_insights(path, _profile(dataset, path), query_runner(path))
+    return InsightsResponse(dataset_id=dataset.id, insights=found)
+
+
+@router.post("/{dataset_id}/tests", response_model=TestResponse)
+def compare_columns(
+    dataset_id: UUID, body: TestRequest, db: DatabaseSession, user: AuthenticatedUser
+) -> TestResponse:
+    """Test whether two columns are related. The test is chosen from what they hold."""
+    dataset, path = owned_dataset_file(db, dataset_id, user)
+    try:
+        return run_test(query_runner(path), _profile(dataset, path), body.column_a, body.column_b)
+    except AnalysisError as error:
+        raise HTTPException(422, detail=str(error)) from None
+    except QueryExecutionError:
+        raise HTTPException(422, detail="The columns could not be compared") from None

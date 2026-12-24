@@ -228,7 +228,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 ### Analysis depth
 - [x] **One-click auto-insights** after upload: top findings, anomalies, trends, correlations
 - [x] Data cleaning assistant: suggest fixes (fill/drop/impute, type fixes) that the user approves; keep a reversible cleaning log
-- [ ] Statistical test helper with plain-English explanations
+- [x] Statistical test helper with plain-English explanations
 - [ ] Simple forecasting for time series
 
 ### Sharing & organization

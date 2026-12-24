@@ -24,6 +24,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/datasets/{dataset_id}/tests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Compare Columns
+         * @description Test whether two columns are related. The test is chosen from what they hold.
+         */
+        post: operations["compare_columns_api_v1_datasets__dataset_id__tests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/datasets/{dataset_id}/ask": {
         parameters: {
             query?: never;
@@ -1415,6 +1435,48 @@ export interface components {
             /** Dtype */
             dtype: string;
         };
+        /** TestRequest */
+        TestRequest: {
+            /** Column A */
+            column_a: string;
+            /** Column B */
+            column_b: string;
+        };
+        /** TestResponse */
+        TestResponse: {
+            /**
+             * Test
+             * @enum {string}
+             */
+            test: "welch_t" | "anova" | "chi_square" | "pearson";
+            /** Test Name */
+            test_name: string;
+            /** Question */
+            question: string;
+            /** Statistic */
+            statistic: number;
+            /** P Value */
+            p_value: number;
+            /** Significant */
+            significant: boolean;
+            /** Effect Name */
+            effect_name: string;
+            /** Effect Size */
+            effect_size: number;
+            /**
+             * Effect Label
+             * @enum {string}
+             */
+            effect_label: "negligible" | "small" | "medium" | "large";
+            /** Summary */
+            summary: string;
+            /** Warnings */
+            warnings: string[];
+            /** Sql */
+            sql: string;
+            result: components["schemas"]["QueryResult"];
+            chart: components["schemas"]["Visualization"];
+        };
         /** TokenResponse */
         TokenResponse: {
             /** Access Token */
@@ -1597,6 +1659,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["InsightsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compare_columns_api_v1_datasets__dataset_id__tests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TestResponse"];
                 };
             };
             /** @description Validation Error */
