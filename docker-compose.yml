@@ -50,6 +50,7 @@ services:
       STORAGE_MB_PER_USER: ${STORAGE_MB_PER_USER:-2000}
       CONVERSATION_RETENTION_DAYS: ${CONVERSATION_RETENTION_DAYS:-0}
       USAGE_RETENTION_DAYS: ${USAGE_RETENTION_DAYS:-400}
+      SENTRY_DSN: ${SENTRY_DSN:-}
       KEY_STORAGE_MODE: browser
       # Users must not make the server open connections of their choice.
       DATABASE_CONNECTORS_ENABLED: "false"

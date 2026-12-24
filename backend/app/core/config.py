@@ -56,6 +56,8 @@ class Settings(BaseSettings):
     # Days to keep conversations nobody opened again, and the log of model calls. 0 means forever.
     conversation_retention_days: int = Field(default=0, ge=0)
     usage_retention_days: int = Field(default=400, ge=0)
+    # Where to send unexpected errors: Sentry, or a server of your own that speaks its protocol.
+    sentry_dsn: SecretStr | None = None
     jwt_algorithm: Literal["HS256"] = "HS256"
     access_token_expire_minutes: int = Field(default=15, gt=0)
     refresh_token_expire_days: int = Field(default=7, gt=0)
@@ -65,6 +67,7 @@ class Settings(BaseSettings):
         "encryption_key_previous",
         "razorpay_key_secret",
         "razorpay_webhook_secret",
+        "sentry_dsn",
         mode="before",
     )
     @classmethod

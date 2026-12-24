@@ -80,6 +80,7 @@ def test_the_public_routes_are_the_expected_ones() -> None:
         f"{API}/{path}"
         for path in (
             "health",
+            "health/ready",
             "auth/register",
             "auth/login",
             "auth/refresh",

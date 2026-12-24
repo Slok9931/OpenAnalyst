@@ -1,0 +1,42 @@
+# Keep the logs of every container for 30 days and search them in a browser:
+#   docker compose -f docker-compose.yml -f docker-compose.logs.yml up -d
+# See docs/monitoring.md. Without this file, read them with `docker compose logs`.
+x-logging: &shipped
+  logging:
+    driver: syslog
+    options:
+      # UDP, so that the app keeps running when this service does not.
+      syslog-address: udp://127.0.0.1:${LOGS_INPUT_PORT:-5514}
+      syslog-format: rfc5424micro
+      tag: "{{.Name}}"
+      max-size: !reset null
+      max-file: !reset null
+
+services:
+  logs:
+    image: victoriametrics/victoria-logs:v1.56.0
+    restart: unless-stopped
+    command:
+      - -storageDataPath=/logs
+      - -retentionPeriod=30d
+      - -retention.maxDiskSpaceUsageBytes=2GB
+      - -memory.allowedBytes=128MB
+      - -syslog.listenAddr.udp=:5514
+    # This computer only: the search page has no password.
+    ports:
+      - "127.0.0.1:${LOGS_INPUT_PORT:-5514}:5514/udp"
+      - "127.0.0.1:${LOGS_PORT:-9428}:9428"
+    volumes: ["logs:/logs"]
+    mem_limit: 256m
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging:
+      driver: json-file
+      options: { max-size: 10m, max-file: "3" }
+  proxy: *shipped
+  frontend: *shipped
+  backend: *shipped
+  db: *shipped
+
+volumes:
+  logs:
