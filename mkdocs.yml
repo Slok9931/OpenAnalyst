@@ -4,6 +4,8 @@ site_url: https://slok9931.github.io/OpenAnalyst/
 repo_url: https://github.com/Slok9931/OpenAnalyst
 repo_name: Slok9931/OpenAnalyst
 edit_uri: edit/main/docs/
+# Release notes are shown on GitHub.
+exclude_docs: releases/
 copyright: OpenAnalyst, your AI data analyst.
 theme:
   name: material
