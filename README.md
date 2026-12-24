@@ -192,8 +192,12 @@ The stand-in picks SQL by simple rules and is not a language model. Without `NEX
 
 ### 4. Or run everything with Docker
 ```bash
-docker compose up --build
+./deploy/init-env.sh            # once: creates .env with new secrets
+docker compose up -d --build
 ```
+Open http://localhost. This runs the app the way a public server does, with PostgreSQL. Database imports, Python analysis and models at your own address, such as Ollama, are off, so use steps 2 and 3 for those.
+
+To put it on the internet, see [Deploy on Oracle Cloud](docs/deploy-oracle.md). It works the same on any Ubuntu server.
 
 ### 5. First run
 1. Open the app and pick a **sample dataset** (no key needed to browse the profile).
@@ -222,6 +226,9 @@ Backend configuration is loaded by Pydantic Settings from environment variables 
 |---|---|---|
 | `DATABASE_URL` | App database | `postgresql+psycopg://user:pass@localhost/openanalyst` |
 | `SECRET_KEY` | JWT signing secret | *(generate a long random string)* |
+| `ENVIRONMENT` | `production` refuses to start with the default or a short `SECRET_KEY` | `development` |
+| `REGISTRATION_ENABLED` | Whether new accounts can be created | `true` |
+| `CUSTOM_MODEL_ADDRESSES_ENABLED` | Lets users enter a model address, for Ollama and OpenAI-compatible servers. Set to `false` on a shared server, because the server calls the addresses users enter | `true` |
 | `KEY_STORAGE_MODE` | `browser` (keys sent per request) or `server` (encrypted at rest) | `browser` |
 | `ENCRYPTION_KEY` | Required if `KEY_STORAGE_MODE=server` | *(32-byte base64 key)* |
 | `ENCRYPTION_KEY_PREVIOUS` | Comma-separated retired master keys, kept only while rotating | *(32-byte base64 keys)* |

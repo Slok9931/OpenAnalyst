@@ -31,6 +31,8 @@ const nextConfig: NextConfig = {
         images: { unoptimized: true },
       }
     : {}),
+  // A small server with only the files it needs, for the Docker image.
+  ...(process.env.STANDALONE === "1" ? { output: "standalone" as const } : {}),
 }
 
 export default nextConfig
