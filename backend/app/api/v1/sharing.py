@@ -6,11 +6,12 @@ from datetime import UTC, datetime, timedelta
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Header, HTTPException, Response, status
+from fastapi import APIRouter, Depends, Header, HTTPException, Response, status
 from sqlalchemy import delete, select
 
 from app.api.v1.dashboards import owned_dashboard
 from app.api.v1.datasets import AuthenticatedUser, DatabaseSession
+from app.api.v1.limits import can_share
 from app.models import ShareLink
 from app.schemas.share import (
     ShareCreate,
@@ -43,7 +44,12 @@ def list_shares(
     return ShareListResponse(items=[ShareItem.model_validate(link) for link in links])
 
 
-@router.post("/dashboards/{dashboard_id}/shares", response_model=ShareCreated, status_code=201)
+@router.post(
+    "/dashboards/{dashboard_id}/shares",
+    response_model=ShareCreated,
+    status_code=201,
+    dependencies=[Depends(can_share)],
+)
 def create_share(
     dashboard_id: UUID, body: ShareCreate, db: DatabaseSession, user: AuthenticatedUser
 ) -> ShareCreated:

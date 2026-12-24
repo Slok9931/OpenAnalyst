@@ -36,6 +36,15 @@ class Settings(BaseSettings):
     max_upload_mb: int = Field(default=200, gt=0)
     upload_storage_dir: Path = Path("./storage/uploads")
     max_request_size_mb: int = Field(default=200, gt=0)
+    # Both keys turn the Free and Pro plans on. Without them nobody is limited.
+    razorpay_key_id: str = ""
+    razorpay_key_secret: SecretStr | None = None
+    razorpay_webhook_secret: SecretStr | None = None
+    pro_monthly_inr: int = Field(default=499, gt=0, le=1_000_000)
+    pro_yearly_inr: int = Field(default=4999, gt=0, le=1_000_000)
+    # Accounts that always have Pro, separated by commas. Emails are not verified, so create the
+    # account before you list it here.
+    pro_emails: str = ""
     cors_origins: str = "http://localhost:5173"
     rate_limit_requests: int = Field(default=120, gt=0)
     rate_limit_window_seconds: int = Field(default=60, gt=0)
@@ -43,7 +52,13 @@ class Settings(BaseSettings):
     access_token_expire_minutes: int = Field(default=15, gt=0)
     refresh_token_expire_days: int = Field(default=7, gt=0)
 
-    @field_validator("encryption_key", "encryption_key_previous", mode="before")
+    @field_validator(
+        "encryption_key",
+        "encryption_key_previous",
+        "razorpay_key_secret",
+        "razorpay_webhook_secret",
+        mode="before",
+    )
     @classmethod
     def blank_key_means_unset(cls, value: object) -> object:
         if isinstance(value, str) and not value.strip():
@@ -59,6 +74,21 @@ class Settings(BaseSettings):
                 f"Set SECRET_KEY to a random value of at least {MIN_SECRET_KEY_CHARS} characters"
             )
         return self
+
+    @model_validator(mode="after")
+    def razorpay_needs_both_keys(self) -> "Settings":
+        """Half a setup would quietly give everyone Pro for free."""
+        if bool(self.razorpay_key_id) != (self.razorpay_key_secret is not None):
+            raise ValueError("Set both RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET, or neither")
+        return self
+
+    @property
+    def billing_enabled(self) -> bool:
+        return bool(self.razorpay_key_id) and self.razorpay_key_secret is not None
+
+    @property
+    def pro_email_list(self) -> list[str]:
+        return [email.strip().lower() for email in self.pro_emails.split(",") if email.strip()]
 
     @property
     def previous_encryption_key_list(self) -> list[str]:

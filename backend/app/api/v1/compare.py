@@ -12,7 +12,7 @@ from collections.abc import AsyncIterator
 from typing import Any, cast
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import StreamingResponse
 
 from app.api.v1.ask import (
@@ -24,6 +24,7 @@ from app.api.v1.ask import (
     sse_event,
 )
 from app.api.v1.datasets import owned_dataset_file
+from app.api.v1.limits import can_compare
 from app.api.v1.providers import (
     LLM,
     AppSettings,
@@ -49,7 +50,11 @@ from app.schemas.ask import CompareRequest
 router = APIRouter(prefix="/datasets", tags=["ask"])
 
 
-@router.post("/{dataset_id}/compare", response_class=StreamingResponse)
+@router.post(
+    "/{dataset_id}/compare",
+    response_class=StreamingResponse,
+    dependencies=[Depends(can_compare)],
+)
 async def compare_models(
     dataset_id: UUID,
     body: CompareRequest,

@@ -15,6 +15,12 @@ from app.api.v1.datasets import (
     get_upload_storage_dir,
     store_dataset,
 )
+from app.api.v1.limits import (
+    PlanLimits,
+    can_import_database,
+    file_too_large,
+    room_for_dataset,
+)
 from app.api.v1.providers import AppSettings
 from app.connectors.databases import DatabaseConnection, import_table, list_tables
 from app.connectors.errors import ConnectorError, SourceTooLargeError
@@ -45,7 +51,7 @@ def _errors() -> Iterator[None]:
 @router.post(
     "/database/tables",
     response_model=TableListResponse,
-    dependencies=[Depends(databases_enabled)],
+    dependencies=[Depends(databases_enabled), Depends(can_import_database)],
 )
 def database_tables(body: DatabaseConnection, user: AuthenticatedUser) -> TableListResponse:
     with _errors():
@@ -56,7 +62,11 @@ def database_tables(body: DatabaseConnection, user: AuthenticatedUser) -> TableL
     "/database/import",
     response_model=DatasetUploadResponse,
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(databases_enabled)],
+    dependencies=[
+        Depends(databases_enabled),
+        Depends(can_import_database),
+        Depends(room_for_dataset),
+    ],
 )
 def import_database_table(
     body: DatabaseImport,
@@ -86,6 +96,7 @@ def import_database_table(
     "/google-sheets/import",
     response_model=DatasetUploadResponse,
     status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(room_for_dataset)],
 )
 def import_google_sheet(
     body: SheetImport,
@@ -93,12 +104,19 @@ def import_google_sheet(
     user: AuthenticatedUser,
     storage_dir: StorageDir,
     max_bytes: MaxBytes,
+    limits: PlanLimits,
 ) -> DatasetUploadResponse:
     """Copy a sheet that anyone with the link can view."""
     storage_dir.mkdir(parents=True, exist_ok=True)
     with _errors(), tempfile.TemporaryDirectory(dir=storage_dir) as folder:
         file = Path(folder) / "sheet.csv"
-        _, title = download_sheet(body.url, file, max_bytes)
+        plan_bytes = limits.max_upload_mb * 1024 * 1024
+        try:
+            _, title = download_sheet(body.url, file, min(max_bytes, plan_bytes))
+        except SourceTooLargeError:
+            if plan_bytes >= max_bytes:
+                raise
+            raise file_too_large(limits) from None
         return store_dataset(
             db,
             user,

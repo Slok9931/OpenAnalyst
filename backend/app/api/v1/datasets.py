@@ -16,6 +16,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.api.v1.auth import get_current_user
+from app.api.v1.limits import PlanLimits, file_too_large, room_for_dataset
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.data.chart_data import build_chart_data
@@ -219,13 +220,19 @@ def store_dataset(
     )
 
 
-@router.post("", response_model=DatasetUploadResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=DatasetUploadResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(room_for_dataset)],
+)
 def upload_dataset(
     file: UploadedFile,
     db: DatabaseSession,
     user: AuthenticatedUser,
     storage_dir: Annotated[Path, Depends(get_upload_storage_dir)],
     max_upload_bytes: Annotated[int, Depends(get_max_upload_bytes)],
+    limits: PlanLimits,
 ) -> DatasetUploadResponse:
     original_filename = _safe_filename(file.filename)
     extension = Path(original_filename).suffix.lower()
@@ -248,6 +255,8 @@ def upload_dataset(
                     raise HTTPException(
                         status_code=413, detail="Uploaded file exceeds the size limit"
                     )
+                if file_size > limits.max_upload_mb * 1024 * 1024:
+                    raise file_too_large(limits)
                 output.write(chunk)
 
         if file_size == 0:
