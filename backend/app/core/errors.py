@@ -24,7 +24,7 @@ def install_error_handlers(app: FastAPI) -> None:
         message = exc.detail if isinstance(exc.detail, str) else "Request failed"
         return JSONResponse(
             status_code=exc.status_code,
-            content=error_payload("http_error", message),
+            content=error_payload(getattr(exc, "code", "http_error"), message),
             headers=exc.headers,
         )
 

@@ -199,6 +199,15 @@ Open http://localhost. This runs the app the way a public server does, with Post
 
 To put it on the internet, see [Deploy on Oracle Cloud](docs/deploy-oracle.md). It works the same on any Ubuntu server.
 
+To show it to others from your own computer, add a temporary public link. It needs no Cloudflare account, changes on every restart, and works only while the computer is awake:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.tunnel.yml up -d --build
+docker compose -f docker-compose.yml -f docker-compose.tunnel.yml logs tunnel | grep trycloudflare.com
+```
+
+Then create your account and set `REGISTRATION_ENABLED=false` in `.env`, so strangers cannot sign up. Run the first command again to apply it.
+
 ### 5. First run
 1. Open the app and pick a **sample dataset** (no key needed to browse the profile).
 2. Go to **Settings → Providers**, add your API key (or an Ollama URL), and click **Test connection**.
@@ -239,6 +248,10 @@ Backend configuration is loaded by Pydantic Settings from environment variables 
 | `MAX_UPLOAD_MB` | Upload limit | `200` |
 | `UPLOAD_STORAGE_DIR` | Local directory for uploaded dataset files | `./storage/uploads` |
 | `MAX_REQUEST_SIZE_MB` | Maximum size for any request body | `200` |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | Both keys turn on the Free and Pro plans. Without them every feature is free. See [Selling Pro](./docs/payments.md) | *(empty)* |
+| `RAZORPAY_WEBHOOK_SECRET` | Lets Razorpay report payments and refunds | *(empty)* |
+| `PRO_MONTHLY_INR`, `PRO_YEARLY_INR` | Prices in whole rupees | `499`, `4999` |
+| `PRO_EMAILS` | Comma-separated accounts that always have Pro, such as your own | *(empty)* |
 | `CORS_ORIGINS` | Allowed frontend origins | `http://localhost:5173` |
 | `RATE_LIMIT_REQUESTS` | Requests allowed per client within the rate-limit window | `120` |
 | `RATE_LIMIT_WINDOW_SECONDS` | Rate-limit window length in seconds | `60` |
@@ -253,6 +266,7 @@ The API rate limiter stores counters in process memory. Each server worker enfor
 
 - [Dashboards, sharing, imports, metrics and privacy](./docs/features.md)
 - [Providers and running everything locally](./docs/providers.md)
+- [Selling Pro with Razorpay](./docs/payments.md)
 
 ---
 

@@ -1,7 +1,7 @@
 'use client';
 import { useTheme } from 'next-themes';
 import { useQuery } from '@tanstack/react-query';
-import { Check, HardDrive, KeyRound, LogOut, Palette, UserRound } from 'lucide-react';
+import { Check, HardDrive, KeyRound, LogOut, Palette, Sparkles, UserRound } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -12,13 +12,15 @@ import { nearestRadius } from '@/kit/customizer/presets';
 import { api } from '../api/client';
 import { OllamaSetup } from '../components/OllamaSetup';
 import { Page, PANEL } from '../components/Page';
+import { PlanSettings } from '../components/PlanSettings';
 import { ProviderSettings } from '../components/ProviderSettings';
+import { useBilling } from '../hooks/useBilling';
 import { useProviderRegistry } from '../hooks/useProviders';
 import { useHealth } from '../hooks/useHealth';
 import { useUrlState } from '../hooks/useUrlState';
 import { signOut } from '../sign-out';
 
-const TABS = [['account', 'Account', UserRound], ['providers', 'Model providers', KeyRound], ['local', 'Local models', HardDrive], ['appearance', 'Appearance', Palette]] as const;
+const TABS = [['account', 'Account', UserRound], ['plan', 'Plan', Sparkles], ['providers', 'Model providers', KeyRound], ['local', 'Local models', HardDrive], ['appearance', 'Appearance', Palette]] as const;
 const MODES = [['light', 'Light', 'bg-[#f3f5fa]'], ['dark', 'Dark', 'bg-[#080e1c]'], ['system', 'System', 'bg-[linear-gradient(105deg,#f3f5fa_50%,#080e1c_50%)]']] as const;
 
 function Appearance() {
@@ -71,13 +73,14 @@ export function SettingsPage() {
   // A shared server can turn off models that run on addresses users choose.
   const registry = useProviderRegistry().data;
   const tabs = TABS.filter(([id]) => id !== 'local' || !registry || registry.providers.some((item) => item.id === 'ollama'));
+  const sellsPlans = useBilling().data?.enabled;
   const email = me.data?.email;
 
   return (
     <Page title="Settings" description="Your account, model providers and appearance.">
       <div className="grid items-start gap-8 md:grid-cols-[14rem_1fr]">
         <nav aria-label="Settings sections" className="flex gap-1 overflow-x-auto md:flex-col">
-          {tabs.map(([id, label, Icon]) => (
+          {tabs.filter(([id]) => id !== 'plan' || sellsPlans).map(([id, label, Icon]) => (
             <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => set({ tab: id })}
               className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium whitespace-nowrap ${tab === id ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}>
               <Icon className="size-4" />{label}
@@ -98,6 +101,7 @@ export function SettingsPage() {
               <div className="p-6"><Button variant="outline" size="lg" onClick={() => void signOut()}><LogOut />Sign out</Button></div>
             </div>
           )}
+          {tab === 'plan' && <PlanSettings />}
           {tab === 'providers' && <ProviderSettings />}
           {tab === 'local' && <OllamaSetup />}
           {tab === 'appearance' && <Appearance />}

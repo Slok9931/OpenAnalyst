@@ -14,6 +14,8 @@ import { errorMessage } from '../api/errors';
 import { ChartBody } from '../components/ChartBody';
 import { ErrorAlert, Page, PANEL } from '../components/Page';
 import { PinButton } from '../components/PinButton';
+import { UpgradeNotice } from '../components/UpgradeNotice';
+import { useLimits } from '../hooks/useBilling';
 import { useDatasets } from '../hooks/useDatasets';
 import { useSavedProviders } from '../hooks/useProviders';
 
@@ -43,6 +45,7 @@ export function agreement(names: string[], groups: number[][], index: number): s
 }
 
 export function ComparePage() {
+  const canCompare = useLimits()?.compare_models ?? true;
   const datasets = useDatasets().data?.items ?? [];
   const { providers, select } = useSavedProviders();
   const [chosenDataset, setDataset] = useState('');
@@ -88,6 +91,7 @@ export function ComparePage() {
 
   return (
     <Page title="Compare models" description="Ask several models the same question and see their SQL, results, cost and speed next to each other.">
+      {!canCompare && <UpgradeNotice>Comparing models is part of Pro.</UpgradeNotice>}
       <form onSubmit={submit} className={`${PANEL} space-y-4 p-5`}>
         <div className="flex flex-wrap gap-3">
           <div className="text-sm font-medium">Dataset
@@ -113,7 +117,7 @@ export function ComparePage() {
         <div className="flex flex-wrap items-center gap-3">
           {busy
             ? <Button type="button" variant="outline" size="lg" onClick={stop}><Square /> Stop</Button>
-            : <Button type="submit" size="lg" disabled={!datasetId || !question.trim() || chosen.length < 2}><GitCompareArrows /> Compare</Button>}
+            : <Button type="submit" size="lg" disabled={!canCompare || !datasetId || !question.trim() || chosen.length < 2}><GitCompareArrows /> Compare</Button>}
           <p className="text-muted-foreground text-xs">Your question and column details are sent to every model you pick, and each one costs its usual price. Local models run one after the other.</p>
         </div>
       </form>

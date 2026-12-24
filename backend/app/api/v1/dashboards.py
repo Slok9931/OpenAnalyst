@@ -3,7 +3,7 @@
 from datetime import UTC, datetime
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from fastapi.responses import HTMLResponse
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.api.v1.analysis import query_runner
 from app.api.v1.ask import MAX_SAVED_ROWS
 from app.api.v1.datasets import AuthenticatedUser, DatabaseSession, owned_dataset_file
+from app.api.v1.limits import room_for_dashboard
 from app.data.query_runner import (
     QueryExecutionError,
     QueryMemoryError,
@@ -102,7 +103,12 @@ def list_dashboards(db: DatabaseSession, user: AuthenticatedUser) -> DashboardLi
     return DashboardListResponse(items=items)
 
 
-@router.post("", response_model=DashboardResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=DashboardResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(room_for_dashboard)],
+)
 def create_dashboard(
     body: DashboardCreate, db: DatabaseSession, user: AuthenticatedUser
 ) -> Dashboard:
