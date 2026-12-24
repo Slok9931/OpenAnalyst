@@ -67,7 +67,7 @@ def _number(value: Any) -> str:
 
 def _facts(prompt: str) -> dict[str, str]:
     """The figures the app worked out, such as {"Highest total": "48,514 (North)"}."""
-    block = re.search(r"^Facts about all .*:\n((?:- .*\n)+)", prompt, re.MULTILINE)
+    block = re.search(r"^Facts about .*:\n((?:- .*\n)+)", prompt, re.MULTILINE)
     lines = block.group(1).splitlines() if block else []
     return dict(line.removeprefix("- ").split(": ", 1) for line in lines if ": " in line)
 

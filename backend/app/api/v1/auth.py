@@ -10,9 +10,23 @@ from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.database import get_db
-from app.core.security import create_token_pair, decode_token, hash_password, verify_password
+from app.core.login_guard import login_guard
+from app.core.security import (
+    NO_ACCOUNT_HASH,
+    create_token_pair,
+    decode_token,
+    hash_password,
+    verify_password,
+)
+from app.data.lifecycle import delete_account
 from app.models import RevokedRefreshToken, User
-from app.schemas.auth import Credentials, CurrentUserResponse, RefreshRequest, TokenResponse
+from app.schemas.auth import (
+    Credentials,
+    CurrentUserResponse,
+    DeleteAccountRequest,
+    RefreshRequest,
+    TokenResponse,
+)
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -74,20 +88,32 @@ def register(credentials: Credentials, db: DatabaseSession) -> TokenResponse:
     return TokenResponse(**create_token_pair(str(user.id)))
 
 
+def check_not_guessing(request: Request, email: str) -> str:
+    """The address the request came from, unless it failed too often."""
+    address = request.client.host if request.client else "unknown"
+    if wait := login_guard.seconds_to_wait(email, address):
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Too many failed sign-ins. Try again in a few minutes.",
+            headers={"Retry-After": str(wait)},
+        )
+    return address
+
+
 @router.post("/login", response_model=TokenResponse)
-def login(credentials: Credentials, db: DatabaseSession) -> TokenResponse:
+def login(credentials: Credentials, request: Request, db: DatabaseSession) -> TokenResponse:
     email = str(credentials.email).lower()
+    address = check_not_guessing(request, email)
     user = db.scalar(select(User).where(User.email == email))
-    if (
-        user is None
-        or not user.is_active
-        or not verify_password(credentials.password, user.password_hash)
-    ):
+    matches = verify_password(credentials.password, user.password_hash if user else NO_ACCOUNT_HASH)
+    if user is None or not user.is_active or not matches:
+        login_guard.failed(email, address)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Invalid email or password",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    login_guard.succeeded(email, address)
     return TokenResponse(**create_token_pair(str(user.id)))
 
 
@@ -116,7 +142,13 @@ def refresh_tokens(request: RefreshRequest, db: DatabaseSession) -> TokenRespons
             headers={"WWW-Authenticate": "Bearer"},
         )
     revoke_refresh_token(claims, db)
-    return TokenResponse(**create_token_pair(str(claims["sub"])))
+    try:
+        user = db.get(User, UUID(str(claims["sub"])))
+    except ValueError:
+        user = None
+    if user is None or not user.is_active:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail="Invalid or inactive user")
+    return TokenResponse(**create_token_pair(str(user.id)))
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
@@ -129,4 +161,21 @@ def logout(request: RefreshRequest, db: DatabaseSession) -> Response:
             headers={"WWW-Authenticate": "Bearer"},
         )
     revoke_refresh_token(claims, db)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.post("/delete-account", status_code=status.HTTP_204_NO_CONTENT)
+def delete_my_account(
+    body: DeleteAccountRequest,
+    request: Request,
+    db: DatabaseSession,
+    user: Annotated[User, Depends(get_current_user)],
+) -> Response:
+    """Delete the account and everything in it, for good."""
+    address = check_not_guessing(request, user.email)
+    if not verify_password(body.password, user.password_hash):
+        login_guard.failed(user.email, address)
+        # Not 401, which would tell the browser to renew the session.
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="That is not your password")
+    delete_account(db, user.id)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

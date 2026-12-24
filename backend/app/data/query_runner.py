@@ -20,6 +20,9 @@ DEFAULT_TIMEOUT_SECONDS = 10.0
 DEFAULT_MAX_ROWS = 1000
 MEMORY_LIMIT = "512MB"
 THREADS = 2
+# Long texts in many rows would fill the memory of the server and of the browser.
+MAX_RESULT_CHARS = 20_000_000
+FETCH_ROWS = 100
 
 
 class QueryExecutionError(Exception):
@@ -87,6 +90,24 @@ def _deadline(connection: duckdb.DuckDBPyConnection, seconds: float) -> Iterator
         watcher.join()
 
 
+def _fetch(cursor: duckdb.DuckDBPyConnection, max_rows: int) -> list[tuple[Any, ...]]:
+    rows: list[tuple[Any, ...]] = []
+    size = 0
+    while batch := cursor.fetchmany(min(FETCH_ROWS, max_rows - len(rows))):
+        rows += batch
+        size += sum(
+            len(value) if isinstance(value, str | bytes) else len(str(value))
+            for row in batch
+            for value in row
+            if isinstance(value, str | bytes | list | dict)
+        )
+        if size > MAX_RESULT_CHARS:
+            raise QueryMemoryError("The result is too large. Ask for fewer columns or rows")
+        if len(rows) >= max_rows:
+            break
+    return rows
+
+
 def run_query(
     sql: str,
     parquet_path: Path,
@@ -108,7 +129,7 @@ def run_query(
                 ResultColumn(name=str(item[0]), dtype=str(item[1]))
                 for item in cursor.description or []
             ]
-            rows = cursor.fetchmany(max_rows)
+            rows = _fetch(cursor, max_rows)
         except duckdb.Error as error:
             if expired.is_set():
                 raise QueryTimeoutError(

@@ -9,10 +9,11 @@ import {
 } from 'echarts/components';
 import { type EChartsCoreOption, init, use } from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 
 import { resolveCssColor, watchTheme } from '@/kit/shader/colour';
 
+import { describeChart } from './chartSummary';
 import { type ChartColors, themeOption } from './chartTheme';
 
 use([
@@ -43,6 +44,8 @@ function readColors(host: HTMLElement): ChartColors {
 export function EChart({ option, label, height = 260 }: EChartProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [colors, setColors] = useState<ChartColors>();
+  const summary = useMemo(() => describeChart(option), [option]);
+  const summaryId = useId();
 
   // Follows the selected theme: preset, imported CSS and light or dark.
   useEffect(() => {
@@ -68,5 +71,11 @@ export function EChart({ option, label, height = 260 }: EChartProps) {
     };
   }, [option, height, colors]);
 
-  return <div ref={ref} role="img" aria-label={label} style={{ height }} />;
+  return (
+    <div className="relative">
+      <div ref={ref} role="img" aria-label={label} aria-describedby={summary ? summaryId : undefined} style={{ height }} />
+      {/* The drawing is a canvas, so its figures are also given as text. */}
+      {summary && <p id={summaryId} className="sr-only">{summary}</p>}
+    </div>
+  );
 }

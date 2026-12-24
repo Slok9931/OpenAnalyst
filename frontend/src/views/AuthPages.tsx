@@ -1,7 +1,8 @@
 'use client';
 import { useMutation } from '@tanstack/react-query';
 import { Eye, EyeOff, LoaderCircle, Lock, Mail } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { type FormEvent, useEffect, useState } from 'react';
 import { Link, useLocation } from '@/src/router';
 
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -39,6 +40,9 @@ const ICON = 'text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-
 
 function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const setTokens = useAuthStore((state) => state.setTokens);
+  const signedIn = useAuthStore((state) => state.tokens !== null);
+  const router = useRouter();
+  useEffect(() => { if (signedIn) router.replace('/home'); }, [signedIn, router]);
   const { state } = useLocation();
   const isLogin = mode === 'login';
   const [show, setShow] = useState(false);
@@ -111,7 +115,7 @@ function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                   type="button"
                   aria-label="Show password"
                   aria-pressed={show}
-                  className="text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2"
+                  className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 absolute top-1/2 right-1.5 -translate-y-1/2 rounded-md p-2 outline-none focus-visible:ring-3"
                   onClick={() => setShow(!show)}
                 >
                   {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}

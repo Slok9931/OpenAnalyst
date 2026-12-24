@@ -12,7 +12,7 @@ import duckdb
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from fastapi.responses import FileResponse
 from pydantic import ValidationError
-from sqlalchemy import delete, func, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.v1.auth import get_current_user
@@ -22,10 +22,15 @@ from app.core.database import get_db
 from app.data.chart_data import build_chart_data
 from app.data.csv_loader import CsvLoadError, detect_encoding
 from app.data.dataset_checks import build_profile_with_checks
-from app.data.duckdb_store import DatasetConversionError, convert_to_parquet
+from app.data.duckdb_store import (
+    DatasetConversionError,
+    DatasetTooLargeError,
+    convert_to_parquet,
+)
 from app.data.json_values import json_value
+from app.data.lifecycle import delete_dataset_data
 from app.exports.files import attachment
-from app.models import DashboardItem, Dataset, User
+from app.models import Dataset, User
 from app.schemas.dataset import (
     DatasetColumnItem,
     DatasetColumnsResponse,
@@ -182,6 +187,11 @@ def store_dataset(
     try:
         try:
             converted = convert_to_parquet(source, source_format, converted_path)
+        except DatasetTooLargeError as error:
+            raise HTTPException(status_code=413, detail=str(error)) from error
+        except CsvLoadError as error:
+            # Says what is wrong with the file, such as the row that does not fit.
+            raise HTTPException(status_code=422, detail=str(error)) from error
         except DatasetConversionError as error:
             raise HTTPException(
                 status_code=422, detail="Uploaded dataset could not be parsed"
@@ -336,13 +346,7 @@ def delete_dataset(
     user: AuthenticatedUser,
 ) -> Response:
     dataset = _get_owned_dataset(db, dataset_id, user)
-    files = {Path(dataset.storage_path), Path(dataset.original_path or dataset.storage_path)}
-    # Pinned charts hold rows of the data, so they go with it.
-    db.execute(delete(DashboardItem).where(DashboardItem.dataset_id == dataset_id))
-    db.delete(dataset)
-    db.commit()
-    for file in files:
-        file.unlink(missing_ok=True)
+    delete_dataset_data(db, dataset)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

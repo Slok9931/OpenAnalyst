@@ -237,16 +237,23 @@ def _text_suggestions(
 
     # What the column looks like once those two are applied.
     clean = f"(SELECT {tidy[trim]} AS {column} FROM (SELECT {tidy[blank]} AS {column} FROM data))"
-    filled = _count(connection, f"SELECT COUNT({column}) FROM {clean}")
+    # Each different value is read once, because reading is slow and most columns repeat theirs.
+    connection.execute(
+        f"CREATE OR REPLACE TEMP TABLE written AS SELECT {column}, COUNT(*) AS n "
+        f"FROM {clean} WHERE {column} IS NOT NULL GROUP BY 1"
+    )
+
+    def rows_where(condition: str) -> int:
+        return _count(
+            connection, f"SELECT COALESCE(SUM(n), 0)::BIGINT FROM written WHERE {condition}"
+        )
+
+    filled = rows_where("true")
     if not filled:
         return
     number = CleaningStep(operation="convert_to_number", column=name)
-    parsed = _count(
-        connection, f"SELECT COUNT({_replacement(number, column, 'VARCHAR', '')}) FROM {clean}"
-    )
-    padded = _count(
-        connection, f"SELECT COUNT(*) FROM {clean} WHERE regexp_matches({column}, '^0\\d')"
-    )
+    parsed = rows_where(f"({_replacement(number, column, 'VARCHAR', '')}) IS NOT NULL")
+    padded = rows_where(f"regexp_matches({column}, '^0\\d')")
     # Leading zeros mean a code, such as a postcode.
     if parsed >= filled * MIN_PARSED_SHARE and not padded:
         lost = filled - parsed
@@ -257,8 +264,7 @@ def _text_suggestions(
     def dates_read(step: CleaningStep) -> int:
         expression = _replacement(step, column, "VARCHAR", "")
         # Rejects years such as 24 that the pattern would read as the year 24.
-        valid = f"SELECT COUNT(*) FROM {clean} WHERE year({expression}) BETWEEN 1000 AND 9999"
-        return _count(connection, valid)
+        return rows_where(f"year({expression}) BETWEEN 1000 AND 9999")
 
     def readings(steps: list[CleaningStep]) -> list[tuple[int, CleaningStep]]:
         """The steps that read the most values, if that is enough of them."""
@@ -266,16 +272,19 @@ def _text_suggestions(
         most = max((count for count, _ in counted), default=0)
         return [item for item in counted if item[0] == most >= filled * MIN_PARSED_SHARE]
 
+    # Every way to write a date has a number in it.
+    maybe_dates = rows_where(f"regexp_matches({column}, '\\d')") >= filled * MIN_PARSED_SHARE
+    shapes = get_args(DateFormat) if maybe_dates else ()
     best = readings(
         [
             CleaningStep(operation="convert_to_date", column=name, date_format=shape)
-            for shape in get_args(DateFormat)
+            for shape in shapes
         ]
     )
     # "%b" and "%B" both read "May", which is no real ambiguity.
     if len({str(step.date_format).replace("%B", "%b") for _, step in best}) == 1:
         best = best[:1]
-    if not best or best[0][0] < filled:
+    if maybe_dates and (not best or best[0][0] < filled):
         mixed = readings(_mixed_date_steps(connection, name, clean))
         if mixed and (not best or mixed[0][0] > best[0][0]):
             best = mixed

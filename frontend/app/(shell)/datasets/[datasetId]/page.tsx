@@ -1,4 +1,7 @@
-"use client"
 import { DatasetDetailPage } from "@/src/views/DatasetDetailPage"
 
-export default DatasetDetailPage
+export const metadata = { title: "Dataset" }
+
+export default function Page() {
+  return <DatasetDetailPage />
+}

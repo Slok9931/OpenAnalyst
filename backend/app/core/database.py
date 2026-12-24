@@ -12,7 +12,12 @@ from app.core.config import get_settings
 def get_engine() -> Engine:
     database_url = get_settings().database_url
     connect_args = {"check_same_thread": False} if database_url.startswith("sqlite") else {}
-    return create_engine(database_url, connect_args=connect_args, pool_pre_ping=True)
+    pool: dict[str, int] = {}
+    if database_url not in {"sqlite://", "sqlite:///:memory:"}:
+        # Requests run on up to 40 threads. With fewer connections than that, a request would wait
+        # for one on the event loop and stop everybody else, who could then not give one back.
+        pool = {"pool_size": 10, "max_overflow": 40}
+    return create_engine(database_url, connect_args=connect_args, pool_pre_ping=True, **pool)
 
 
 @lru_cache

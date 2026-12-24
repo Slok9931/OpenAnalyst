@@ -47,7 +47,7 @@ export function UsagePage() {
               <EChart option={byDay} height={240} label={`Tokens per day in the last ${days} days`} />
             </Suspense>
           </div>
-          <div className={`${PANEL} overflow-x-auto`}>
+          <div className={`${PANEL} focus-visible:ring-ring/50 overflow-x-auto outline-none focus-visible:ring-3`} role="region" aria-label="Usage by model" tabIndex={0}>
             <table className="w-full text-sm">
               <thead className="bg-muted">
                 <tr>{['Provider', 'Model', 'Calls', 'Tokens', 'Cost'].map((h, i) => <th key={h} className={`px-4 py-2.5 font-medium ${i > 1 ? 'text-right' : 'text-left'}`}>{h}</th>)}</tr>

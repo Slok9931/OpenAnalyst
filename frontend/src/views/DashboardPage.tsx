@@ -20,7 +20,7 @@ import { ago } from '../components/ago';
 import { ChartBody } from '../components/ChartBody';
 import { moveItem, toLayout } from '../components/dashboardLayout';
 import { ExportMenu } from '../components/ExportMenu';
-import { ErrorAlert, Page, PANEL } from '../components/Page';
+import { ErrorAlert, Page, PANEL, usePageTitle } from '../components/Page';
 import { RichText } from '../components/RichText';
 import { ShareDialog } from '../components/ShareDialog';
 import { type Dashboard, type DashboardItem, useDashboard, useDashboardChange } from '../hooks/useDashboards';
@@ -44,7 +44,7 @@ function Tile({ item, onChange, onRemove }: { item: DashboardItem; onChange: (ch
   return (
     <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }} className={`${PANEL} flex min-w-0 flex-col gap-3 p-4 ${wide ? 'lg:col-span-2' : ''} ${isDragging ? 'relative z-10 opacity-80 shadow-xl' : ''}`}>
       <div className="flex items-start gap-1">
-        <button ref={setActivatorNodeRef} type="button" {...attributes} {...listeners} aria-label={`Move ${item.title}`} className="text-muted-foreground hover:text-foreground -ms-1 cursor-grab touch-none rounded-md p-1 active:cursor-grabbing"><GripVertical className="size-4" /></button>
+        <button ref={setActivatorNodeRef} type="button" {...attributes} {...listeners} aria-label={`Move ${item.title}`} className="text-muted-foreground hover:text-foreground -ms-1 cursor-grab touch-none rounded-md p-1.5 active:cursor-grabbing"><GripVertical className="size-4" /></button>
         <div className="min-w-0 flex-1"><EditableText value={item.title} label="Title" max={300} className="font-semibold" onSave={(title) => onChange({ title })} /></div>
         <Button variant="ghost" size="icon-sm" className="max-lg:hidden" aria-label={wide ? `Make ${item.title} narrower` : `Make ${item.title} wider`} onClick={() => onChange({ width: wide ? 1 : 2 })}>{wide ? <FoldHorizontal /> : <UnfoldHorizontal />}</Button>
         <Button variant="ghost" size="icon-sm" aria-label={`Remove ${item.title}`} onClick={onRemove}><X /></Button>
@@ -67,6 +67,7 @@ function Board({ dashboard }: { dashboard: Dashboard }) {
   const path = { dashboard_id: id };
   const [deleting, setDeleting] = useState(false);
   useBreadcrumbLabel(dashboard.name);
+  usePageTitle(dashboard.name);
 
   const update = useDashboardChange(id, async (body: { name?: string; items?: ReturnType<typeof toLayout> }) =>
     (await api.PATCH('/api/v1/dashboards/{dashboard_id}', { params: { path }, body })).data!);
@@ -94,6 +95,15 @@ function Board({ dashboard }: { dashboard: Dashboard }) {
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
+  // Said while a chart is moved with the keyboard. The default would read out ids.
+  const place = (over: { id: string | number } | null) => (over ? `place ${items.findIndex((item) => item.id === over.id) + 1} of ${items.length}` : 'no place');
+  const titleOf = (active: { id: string | number }) => items.find((item) => item.id === active.id)?.title ?? 'chart';
+  const announcements = {
+    onDragStart: ({ active }: Pick<DragEndEvent, 'active'>) => `Picked up ${titleOf(active)}.`,
+    onDragOver: ({ active, over }: Pick<DragEndEvent, 'active' | 'over'>) => `${titleOf(active)} is over ${place(over)}.`,
+    onDragEnd: ({ active, over }: Pick<DragEndEvent, 'active' | 'over'>) => `${titleOf(active)} was dropped at ${place(over)}.`,
+    onDragCancel: ({ active }: Pick<DragEndEvent, 'active'>) => `${titleOf(active)} was put back.`,
+  };
   const error = update.error ?? unpin.error ?? refresh.error ?? remove.error;
 
   return (
@@ -116,7 +126,7 @@ function Board({ dashboard }: { dashboard: Dashboard }) {
     >
       {error && <ErrorAlert message={errorMessage(error)} />}
       {items.length === 0 && <p className={`${PANEL} text-muted-foreground p-8 text-center text-sm`}>Nothing pinned yet. <Link to="/home" className="text-primary underline underline-offset-4">Ask a question</Link> and press Pin under the answer.</p>}
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
+      <DndContext sensors={sensors} accessibility={{ announcements }} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={items.map((item) => item.id)} strategy={rectSortingStrategy}>
           <ul className="grid gap-4 lg:grid-cols-2">
             {items.map((item) => (

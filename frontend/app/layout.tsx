@@ -9,7 +9,7 @@ import { CustomizerScript } from "@/kit/customizer/customizer-script"
 import { QueryProvider } from "@/kit/data/query-provider"
 import { ClientGate } from "@/src/providers"
 
-export const metadata: Metadata = { title: "OpenAnalyst" }
+export const metadata: Metadata = { title: { default: "OpenAnalyst", template: "%s | OpenAnalyst" } }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

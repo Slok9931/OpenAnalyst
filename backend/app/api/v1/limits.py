@@ -2,22 +2,22 @@
 
 from typing import Annotated
 
-from fastapi import Depends
+from fastapi import Depends, HTTPException
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.v1.auth import get_current_user
 from app.billing.plans import Limits, UpgradeRequired, free_limits, is_pro, pro_limits
+from app.core import quotas
 from app.core.config import Settings, get_settings
 from app.core.database import get_db
 from app.models import Dashboard, Dataset, User
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+AppSettings = Annotated[Settings, Depends(get_settings)]
 
 
-def current_limits(
-    user: CurrentUser, settings: Annotated[Settings, Depends(get_settings)]
-) -> Limits:
+def current_limits(user: CurrentUser, settings: AppSettings) -> Limits:
     return pro_limits(settings) if is_pro(user, settings) else free_limits(settings)
 
 
@@ -29,10 +29,24 @@ def count_owned(db: Session, user: User, model: type[Dataset] | type[Dashboard])
     return db.scalar(select(func.count()).select_from(model).where(model.owner_id == user.id)) or 0
 
 
-def room_for_dataset(limits: PlanLimits, user: CurrentUser, db: Database) -> None:
+def room_for_dataset(
+    limits: PlanLimits, user: CurrentUser, db: Database, settings: AppSettings
+) -> None:
     most = limits.max_datasets
     if most is not None and count_owned(db, user, Dataset) >= most:
         raise UpgradeRequired(f"The Free plan holds {most} datasets.")
+    used = db.scalar(select(func.sum(Dataset.file_size_bytes)).where(Dataset.owner_id == user.id))
+    room = settings.storage_mb_per_user
+    if room and (used or 0) >= room * 1024 * 1024:
+        raise HTTPException(
+            409, detail=f"Your datasets use all of your {room} MB. Delete one to make room."
+        )
+    quotas.uploads.spend(user.id, settings.uploads_per_hour)
+
+
+def counts_as_query(user: CurrentUser, settings: AppSettings) -> None:
+    """For everything that runs queries or calls a model."""
+    quotas.queries.spend(user.id, settings.queries_per_hour)
 
 
 def room_for_dashboard(limits: PlanLimits, user: CurrentUser, db: Database) -> None:

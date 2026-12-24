@@ -24,7 +24,7 @@ from app.api.v1.ask import (
     sse_event,
 )
 from app.api.v1.datasets import owned_dataset_file
-from app.api.v1.limits import can_compare
+from app.api.v1.limits import can_compare, counts_as_query
 from app.api.v1.providers import (
     LLM,
     AppSettings,
@@ -53,7 +53,7 @@ router = APIRouter(prefix="/datasets", tags=["ask"])
 @router.post(
     "/{dataset_id}/compare",
     response_class=StreamingResponse,
-    dependencies=[Depends(can_compare)],
+    dependencies=[Depends(can_compare), Depends(counts_as_query)],
 )
 async def compare_models(
     dataset_id: UUID,
@@ -89,6 +89,7 @@ async def compare_models(
     profile, descriptions = dataset.profile, dataset.column_descriptions
     metrics = metrics_for(db, user.id, dataset, read_column_types(path))
     learned = [] if dataset.masked_columns is not None else own_examples(db, user.id)
+    db.commit()  # Gives the connection back while the models work.
     # Two local models at once compete for the same memory, so they take turns.
     local_turn = asyncio.Lock()
     queue: asyncio.Queue[tuple[str, dict[str, Any]]] = asyncio.Queue()

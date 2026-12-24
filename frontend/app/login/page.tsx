@@ -1,12 +1,7 @@
-"use client"
-import { useRouter } from "next/navigation"
-import { useEffect } from "react"
 import { LoginPage } from "@/src/views/AuthPages"
-import { useAuthStore } from "@/src/store/authStore"
+
+export const metadata = { title: "Sign in" }
 
 export default function Page() {
-  const signedIn = useAuthStore((state) => state.tokens !== null)
-  const router = useRouter()
-  useEffect(() => { if (signedIn) router.replace("/home") }, [signedIn, router])
   return <LoginPage />
 }

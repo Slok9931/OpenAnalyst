@@ -11,15 +11,17 @@ import asyncio
 import json
 import logging
 import threading
+import time
 from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any, cast
 from uuid import UUID
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.api.v1.limits import counts_as_query
 from app.api.v1.providers import (
     LLM,
     AppSettings,
@@ -28,6 +30,7 @@ from app.api.v1.providers import (
     DatabaseSession,
     OptionalEncryptor,
 )
+from app.core.quotas import QuotaExceeded, sandbox_seconds
 from app.data.assumptions import describe_assumptions
 from app.data.conversations import (
     add_message,
@@ -49,7 +52,12 @@ from app.data.query_runner import (
     run_query,
 )
 from app.data.schema_summary import WIDE_TABLE_COLUMNS, build_schema_text
-from app.data.sql_validator import DestructiveSQLError, SQLValidationError, validate_sql
+from app.data.sql_validator import (
+    DestructiveSQLError,
+    SQLValidationError,
+    plain_message,
+    validate_sql,
+)
 from app.data.visualization import visualize
 from app.llm.client import LLMClient
 from app.llm.diagnostics import diagnose
@@ -59,7 +67,7 @@ from app.llm.errors import (
     LLMConfigurationNotFoundError,
     LLMError,
 )
-from app.llm.explanation import explain_result
+from app.llm.explanation import explain_result, summarize
 from app.llm.guardrails import (
     DESTRUCTIVE_REFUSAL,
     HIDDEN_VALUES_WARNING,
@@ -81,6 +89,7 @@ from app.sandbox.executor import SandboxError, SandboxOutput, run_python
 from app.schemas.ask import AskRequest, QueryRequest, QueryResponse
 
 logger = logging.getLogger(__name__)
+PLAIN_SUMMARY = "The result below is complete, and its summary was written without the model."
 
 router = APIRouter(prefix="/datasets", tags=["ask"])
 
@@ -176,6 +185,8 @@ def describe_failure(error: Exception, target: ResolvedProvider) -> tuple[str, s
             timeout_seconds=target.config.timeout_seconds,
         )
         return diagnosis.code, diagnosis.message
+    if isinstance(error, QuotaExceeded):
+        return error.code, error.detail
     if isinstance(error, PythonGenerationError | SandboxError):
         return "python_error", str(error)
     if isinstance(error, SQLGenerationError):
@@ -183,9 +194,9 @@ def describe_failure(error: Exception, target: ResolvedProvider) -> tuple[str, s
     if isinstance(error, DestructiveSQLError):
         return "refused", DESTRUCTIVE_REFUSAL
     if isinstance(error, SQLValidationError):
-        return "invalid_sql", str(error)
+        return "invalid_sql", plain_message(error)
     if isinstance(error, QueryTimeoutError):
-        return "query_timeout", str(error)
+        return "query_timeout", f"{error}. Try asking about a shorter period or fewer columns."
     if isinstance(error, QueryMemoryError):
         return "query_memory", str(error)
     if isinstance(error, QueryExecutionError):
@@ -197,7 +208,11 @@ def describe_failure(error: Exception, target: ResolvedProvider) -> tuple[str, s
     return "internal_error", "An internal error occurred"
 
 
-@router.post("/{dataset_id}/ask", response_class=StreamingResponse)
+@router.post(
+    "/{dataset_id}/ask",
+    response_class=StreamingResponse,
+    dependencies=[Depends(counts_as_query)],
+)
 async def ask_dataset(
     dataset_id: UUID,
     body: AskRequest,
@@ -296,6 +311,9 @@ async def ask_dataset(
             "cost_usd": sum(known) if len(known) == len(costs) else None,
         }
 
+    # Ends the read, which gives the connection back. Models can take minutes to answer.
+    db.commit()
+
     reply_id: UUID | None = None
 
     def save(content: str, sql: str | None, metadata: dict[str, Any]) -> None:
@@ -376,6 +394,7 @@ async def ask_dataset(
                 return
 
             if route.kind == "python":
+                sandbox_seconds.check(user.id, settings.sandbox_minutes_per_day * 60)
                 purpose("python_generation")
                 yield stage("writing_code")
                 code = await generate_python(
@@ -384,7 +403,11 @@ async def ask_dataset(
                 code = masker.restore_code(code) if masker else code
                 yield sse_event("code", {"code": code})
                 yield stage("running")
-                output = await asyncio.to_thread(_run_code, code, path)
+                started = time.monotonic()
+                try:
+                    output = await asyncio.to_thread(_run_code, code, path)
+                finally:
+                    sandbox_seconds.add(user.id, time.monotonic() - started)
                 if output.error:
                     save(output.error, None, {"error": "python_error", "code": code})
                     yield sse_event("error", {"code": "python_error", "message": output.error})
@@ -451,15 +474,23 @@ async def ask_dataset(
 
             yield stage("explaining")
             purpose("explanation")
-            answer = await explain_result(
-                tiers[active].client,
-                tiers[active].config,
-                question=question,
-                sql=sql,
-                # Every row is masked, because the facts about the result are read from all of them.
-                result=masker.result(result, sql, len(result.rows)) if masker else result,
-                columns=list(columns),
-            )
+            try:
+                answer = await explain_result(
+                    tiers[active].client,
+                    tiers[active].config,
+                    question=question,
+                    sql=sql,
+                    # All rows are masked, because the facts about the result use all of them.
+                    result=masker.result(result, sql, len(result.rows)) if masker else result,
+                    columns=list(columns),
+                )
+            except LLMCancelledError:
+                raise
+            except LLMError as exc:
+                # The figures are known by now, so they are kept and summed up without a model.
+                _, message = describe_failure(exc, targets[active])
+                yield sse_event("warning", {"message": f"{message} {PLAIN_SUMMARY}"})
+                answer = summarize(result, sql)
             answer.text = restore(answer.text)
             follow_ups = [restore(item) for item in answer.follow_ups]
             saved = result.model_dump()
@@ -496,7 +527,11 @@ async def ask_dataset(
     )
 
 
-@router.post("/{dataset_id}/query", response_model=QueryResponse)
+@router.post(
+    "/{dataset_id}/query",
+    response_model=QueryResponse,
+    dependencies=[Depends(counts_as_query)],
+)
 def run_edited_sql(
     dataset_id: UUID, body: QueryRequest, db: DatabaseSession, user: AuthenticatedUser
 ) -> QueryResponse:
@@ -510,7 +545,9 @@ def run_edited_sql(
     try:
         sql = validate_sql(body.sql, read_column_types(path), table_name=TABLE_NAME)
         result = run_limited(sql, path)
-    except (SQLValidationError, QueryTimeoutError, QueryMemoryError) as exc:
+    except SQLValidationError as exc:
+        raise HTTPException(status_code=422, detail=plain_message(exc)) from None
+    except (QueryTimeoutError, QueryMemoryError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from None
     except QueryExecutionError:
         raise HTTPException(status_code=422, detail="The query could not be run") from None

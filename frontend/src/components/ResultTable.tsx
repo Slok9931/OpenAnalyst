@@ -10,10 +10,10 @@ export function ResultTable({ columns, rows }: { columns: string[]; rows: unknow
 
   return (
     <div className="space-y-2">
-      <div className="max-h-72 overflow-auto rounded-lg border">
+      <div role="region" aria-label="Result rows" tabIndex={0} className="focus-visible:ring-ring/50 max-h-72 overflow-auto rounded-lg border outline-none focus-visible:ring-3">
         <table className="w-full text-sm">
           <thead className="bg-muted sticky top-0">
-            <tr>{columns.map((name, i) => <th key={i} className={`px-3 py-2 font-semibold whitespace-nowrap ${align(i)}`}>{name}</th>)}</tr>
+            <tr>{columns.map((name, i) => <th key={i} scope="col" className={`px-3 py-2 font-semibold whitespace-nowrap ${align(i)}`}>{name}</th>)}</tr>
           </thead>
           <tbody>
             {rows.slice(0, 50).map((row, i) => (

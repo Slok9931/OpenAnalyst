@@ -10,6 +10,7 @@ import { useCustomizer, useKitTheme } from '@/kit/customizer/customizer-provider
 import { nearestRadius } from '@/kit/customizer/presets';
 
 import { api } from '../api/client';
+import { DeleteAccount } from '../components/DeleteAccount';
 import { OllamaSetup } from '../components/OllamaSetup';
 import { Page, PANEL } from '../components/Page';
 import { PlanSettings } from '../components/PlanSettings';
@@ -96,9 +97,10 @@ export function SettingsPage() {
               </div>
               <div className="flex items-center justify-between gap-3 p-6 text-sm">
                 <span>Server connection</span>
-                <Badge role="status" variant={health.isError ? 'destructive' : 'secondary'}>{health.isPending ? 'Checking…' : health.isError ? 'Cannot reach the API.' : `API status: ${health.data.status}`}</Badge>
+                <Badge role="status" variant={health.isError ? 'destructive' : 'secondary'}>{health.isPending ? 'Checking…' : health.isError ? 'Cannot reach the server.' : `API status: ${health.data.status}`}</Badge>
               </div>
               <div className="p-6"><Button variant="outline" size="lg" onClick={() => void signOut()}><LogOut />Sign out</Button></div>
+              {email && <DeleteAccount email={email} />}
             </div>
           )}
           {tab === 'plan' && <PlanSettings />}

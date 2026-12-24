@@ -8,6 +8,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.api.v1.datasets import get_max_upload_bytes, get_upload_storage_dir
 from app.core.database import get_db
+from app.core.login_guard import login_guard
 from app.core.request_limits import ApiLimitsMiddleware
 from app.main import app
 from app.models import Base
@@ -43,6 +44,7 @@ def client(tmp_path: Path) -> TestClient:
     app.dependency_overrides[get_upload_storage_dir] = lambda: tmp_path / "uploads"
     app.dependency_overrides[get_max_upload_bytes] = lambda: 1024 * 1024
     _reset_rate_limiter()
+    login_guard.clear()
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()

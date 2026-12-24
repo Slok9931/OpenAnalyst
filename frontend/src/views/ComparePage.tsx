@@ -46,7 +46,8 @@ export function agreement(names: string[], groups: number[][], index: number): s
 
 export function ComparePage() {
   const canCompare = useLimits()?.compare_models ?? true;
-  const datasets = useDatasets().data?.items ?? [];
+  const listed = useDatasets();
+  const datasets = listed.data?.items ?? [];
   const { providers, select } = useSavedProviders();
   const [chosenDataset, setDataset] = useState('');
   const datasetId = chosenDataset || datasets[0]?.id || '';
@@ -91,6 +92,7 @@ export function ComparePage() {
 
   return (
     <Page title="Compare models" description="Ask several models the same question and see their SQL, results, cost and speed next to each other.">
+      {listed.isError && <ErrorAlert message={errorMessage(listed.error)} />}
       {!canCompare && <UpgradeNotice>Comparing models is part of Pro.</UpgradeNotice>}
       <form onSubmit={submit} className={`${PANEL} space-y-4 p-5`}>
         <div className="flex flex-wrap gap-3">

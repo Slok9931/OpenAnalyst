@@ -1,11 +1,20 @@
 'use client';
+import { useQueryClient } from '@tanstack/react-query';
 import { CircleAlert } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
 
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+
+import { UNREACHABLE } from '../api/errors';
 
 /** The one surface every screen is built from. */
 export const PANEL = 'bg-card rounded-xl border shadow-(--surface-shadow)';
+
+/** Names the browser tab after a dataset or dashboard. Other pages have a fixed `metadata.title`. */
+export function usePageTitle(title: string | undefined) {
+  useEffect(() => { if (title) document.title = `${title} | OpenAnalyst`; }, [title]);
+}
 
 export function Page(props: { title: string; description?: ReactNode; actions?: ReactNode; children: ReactNode }) {
   return (
@@ -37,10 +46,17 @@ export function Stats({ items }: { items: [label: string, value: string][] }) {
 }
 
 export function ErrorAlert({ message }: { message: string }) {
+  const queryClient = useQueryClient();
+  // What this page failed to load. A failed action, such as saving, has its own button.
+  const failed = { type: 'active', predicate: (query: { state: { status: string } }) => query.state.status === 'error' } as const;
+  const canRetry = message === UNREACHABLE && queryClient.getQueryCache().findAll(failed).length > 0;
   return (
     <Alert variant="destructive">
       <CircleAlert />
-      <AlertDescription>{message}</AlertDescription>
+      <AlertDescription>
+        {message}
+        {canRetry && <Button variant="outline" size="sm" className="text-foreground mt-2 block" onClick={() => void queryClient.refetchQueries(failed)}>Try again</Button>}
+      </AlertDescription>
     </Alert>
   );
 }

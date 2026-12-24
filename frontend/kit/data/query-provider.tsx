@@ -13,7 +13,8 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
             staleTime: 30_000,
             refetchOnWindowFocus: false,
             // A simulated failure or a missing record will not fix itself on retry.
-            retry: (failureCount, error) => error.name !== "SimulatedError" && error.name !== "NotFoundError" && failureCount < 2,
+            // Neither will a request that the server refused, such as one over a limit.
+            retry: (failureCount, error) => !("status" in error && Number(error.status) < 500) && error.name !== "SimulatedError" && error.name !== "NotFoundError" && failureCount < 2,
           },
         },
       })

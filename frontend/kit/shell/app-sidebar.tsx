@@ -31,7 +31,7 @@ export function AppSidebar({ config, badges }: { config: ShellConfig; badges: Re
 
   return (
     <Sidebar variant={variant} collapsible={collapsible} side={direction === "rtl" ? "right" : "left"}>
-      <SidebarHeader>
+      <SidebarHeader role="banner">
         <WorkspaceSwitcher workspaces={config.workspaces} labels={config.workspaceLabels} />
       </SidebarHeader>
       <SidebarContent>
@@ -57,7 +57,7 @@ export function AppSidebar({ config, badges }: { config: ShellConfig; badges: Re
           </SidebarGroup>
         </nav>
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter role="region" aria-label="Account">
         <NavUser user={config.user} />
       </SidebarFooter>
       <SidebarRail />

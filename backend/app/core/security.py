@@ -26,6 +26,10 @@ def verify_password(password: str, password_hash: str) -> bool:
         return False
 
 
+# Compared when an account does not exist, so that the answer takes as long as for one that does.
+NO_ACCOUNT_HASH = hash_password("no account has this password")
+
+
 def create_token_pair(subject: str) -> dict[str, str | int]:
     settings = get_settings()
     now = datetime.now(UTC)

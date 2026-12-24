@@ -15,6 +15,25 @@ const isDev = process.env.NODE_ENV === "development"
 const isStatic = isDemoBuild || process.env.STATIC_EXPORT === "1"
 const basePath = isDemoBuild ? "/chronicle" : (process.env.BASE_PATH ?? "")
 
+// The API's address, when it is not the one the page comes from.
+const apiOrigin = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/^(https?:\/\/[^/]+).*$/, "$1")
+
+/** What a page may load. It limits the damage if someone ever gets a script into one. */
+const contentSecurityPolicy = [
+  "default-src 'self'",
+  // Next.js starts each page with inline scripts. Razorpay is used on the Plan page only.
+  "script-src 'self' 'unsafe-inline' https://checkout.razorpay.com",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self' data:",
+  `connect-src 'self' ${apiOrigin} https://api.razorpay.com https://lumberjack.razorpay.com`,
+  "frame-src 'self' https://api.razorpay.com https://checkout.razorpay.com",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self' https://api.razorpay.com",
+  "frame-ancestors 'self'",
+].join("; ")
+
 const nextConfig: NextConfig = {
   devIndicators: false,
   turbopack: { root: __dirname },
@@ -31,6 +50,9 @@ const nextConfig: NextConfig = {
         images: { unoptimized: true },
       }
     : {}),
+  ...(isStatic || isDev
+    ? {}
+    : { headers: async () => [{ source: "/:path*", headers: [{ key: "Content-Security-Policy", value: contentSecurityPolicy }] }] }),
   // A small server with only the files it needs, for the Docker image.
   ...(process.env.STANDALONE === "1" ? { output: "standalone" as const } : {}),
 }

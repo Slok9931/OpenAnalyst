@@ -16,6 +16,11 @@ class Credentials(BaseModel):
         return password
 
 
+class DeleteAccountRequest(BaseModel):
+    # Asked again, so that an open tab is not enough to lose everything.
+    password: str = Field(min_length=1, max_length=72)
+
+
 class RefreshRequest(BaseModel):
     refresh_token: str = Field(min_length=1)
 

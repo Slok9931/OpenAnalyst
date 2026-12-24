@@ -5,6 +5,7 @@ DuckDB then binds the query against an empty copy of the table, which catches un
 columns and type errors without reading any data.
 """
 
+import re
 from collections.abc import Mapping
 
 import duckdb
@@ -237,6 +238,17 @@ def _bind(sql: str, columns: Mapping[str, str], table_name: str) -> None:
             connection.execute(f"EXPLAIN {sql}")
         except duckdb.Error as error:
             raise SQLValidationError(str(error)) from error
+
+
+_NOISE = re.compile(r"\n\s*(?:Candidate functions:|LINE \d+:)")
+_ERROR_KIND = re.compile(r"^(?:Binder|Catalog|Parser|Conversion) Error: ")
+
+
+def plain_message(error: SQLValidationError) -> str:
+    """The part of the message that helps a person. Models get all of it."""
+    text = _NOISE.split(str(error))[0]
+    hint, _, _ = text.partition("\nBinder Error: ")
+    return _ERROR_KIND.sub("", hint).strip()
 
 
 def validate_sql(

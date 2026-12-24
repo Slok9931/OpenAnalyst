@@ -30,7 +30,7 @@ function Section({ title, to, children }: { title: string; to?: string; children
 }
 
 const ROW = 'hover:bg-muted/60 relative flex items-center gap-3 px-4 py-3';
-const ROW_LINK = 'block truncate text-sm font-medium outline-none after:absolute after:inset-0 focus-visible:underline';
+const ROW_LINK = 'block truncate text-sm font-medium outline-none after:absolute after:inset-0 focus-visible:underline focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset';
 
 export function HomePage() {
   const router = useRouter();
@@ -73,12 +73,12 @@ export function HomePage() {
             <ModelPicker />
           </Composer>
         )}
-        {!(ready && steps[2].done) && (
+        {!datasets.isError && !(ready && steps[2].done) && (
           <ol className={`${PANEL} grid overflow-hidden max-md:divide-y md:grid-cols-3 md:divide-x`}>
             {steps.map(({ done, Icon, title, text: detail, to }) => (
               <li key={title} className="hover:bg-muted/60 relative space-y-1 p-5">
                 {done ? <Check aria-label="Done" className="text-success size-5" /> : <Icon className="text-primary size-5" />}
-                <Link to={to} className={`block pt-2 font-semibold outline-none after:absolute after:inset-0 focus-visible:underline ${done ? 'text-muted-foreground' : ''}`}>{title}</Link>
+                <Link to={to} className={`block pt-2 font-semibold outline-none after:absolute after:inset-0 focus-visible:underline focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset ${done ? 'text-muted-foreground' : ''}`}>{title}</Link>
                 <p className="text-muted-foreground text-sm">{detail}</p>
               </li>
             ))}
