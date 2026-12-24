@@ -255,7 +255,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 ## Phase 9: Hardening & Testing (Weeks 18–19)
 
 ### Tasks
-- [ ] Security review: OWASP top 10 checklist, dependency scanning (`pip-audit`, `npm audit`), secret scanning in CI
+- [x] Security review: OWASP top 10 checklist, dependency scanning (`pip-audit`, `npm audit`), secret scanning in CI
 - [ ] Penetration-style tests on upload, auth, sandbox, and share links
 - [ ] Per-user quotas and rate limits (uploads, queries, sandbox time)
 - [ ] Performance: profile slow endpoints, cache profiles and schema summaries, index metadata tables

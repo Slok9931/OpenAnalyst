@@ -22,7 +22,11 @@ from app.core.database import get_db
 from app.data.chart_data import build_chart_data
 from app.data.csv_loader import CsvLoadError, detect_encoding
 from app.data.dataset_checks import build_profile_with_checks
-from app.data.duckdb_store import DatasetConversionError, convert_to_parquet
+from app.data.duckdb_store import (
+    DatasetConversionError,
+    DatasetTooLargeError,
+    convert_to_parquet,
+)
 from app.data.json_values import json_value
 from app.exports.files import attachment
 from app.models import DashboardItem, Dataset, User
@@ -182,6 +186,8 @@ def store_dataset(
     try:
         try:
             converted = convert_to_parquet(source, source_format, converted_path)
+        except DatasetTooLargeError as error:
+            raise HTTPException(status_code=413, detail=str(error)) from error
         except DatasetConversionError as error:
             raise HTTPException(
                 status_code=422, detail="Uploaded dataset could not be parsed"

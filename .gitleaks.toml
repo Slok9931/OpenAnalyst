@@ -1,0 +1,7 @@
+# Used by the security job in CI.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Made-up keys, used to test that real ones are hidden"
+paths = ['''^backend/tests/''']

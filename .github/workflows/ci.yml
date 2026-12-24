@@ -72,3 +72,18 @@ jobs:
       - run: ./deploy/backup.sh && ./deploy/restore.sh "$(find backups -name "database-*" | sed 's/.*database-//; s/.sql.gz//')" && ./deploy/smoke.sh
       - if: failure()
         run: docker compose logs --tail 100
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 } # Secrets stay in the history after they are deleted.
+      - uses: astral-sh/setup-uv@v5
+      - name: Known vulnerabilities in the Python packages that users run
+        run: |
+          uv pip compile backend/pyproject.toml --quiet --python-version 3.12 -o requirements.txt
+          uvx pip-audit -r requirements.txt --no-deps --disable-pip
+      - name: Known vulnerabilities in the JavaScript packages
+        run: npm audit --audit-level=high
+        working-directory: frontend
+      - name: Secrets in any commit
+        run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.0 git /repo --config /repo/.gitleaks.toml --redact --no-banner

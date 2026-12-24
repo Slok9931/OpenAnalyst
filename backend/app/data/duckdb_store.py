@@ -1,5 +1,6 @@
 import csv
 import tempfile
+import zipfile
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime, time
@@ -10,10 +11,18 @@ import duckdb
 from app.data.csv_loader import CsvLoadError, load_csv, normalize_columns
 
 HEADER_PREVIEW_ROWS = 20
+# A small compressed file can hold far more than a server can work with.
+MAX_ROWS = 50_000_000
+MAX_WORKBOOK_BYTES = 1024**3
+MEMORY_LIMIT = "512MB"
 
 
 class DatasetConversionError(ValueError):
     """Raised when an uploaded file cannot be converted into a Parquet dataset."""
+
+
+class DatasetTooLargeError(DatasetConversionError):
+    """The data is too large once unpacked. The message is safe to show."""
 
 
 @dataclass(frozen=True)
@@ -177,6 +186,9 @@ def _write_excel_rows(directory: Path, rows: Iterable[Iterable[object]]) -> Path
 def _xlsx_to_csv(source: Path, directory: Path) -> Path:
     from openpyxl import load_workbook
 
+    with zipfile.ZipFile(source) as archive:
+        if sum(item.file_size for item in archive.infolist()) > MAX_WORKBOOK_BYTES:
+            raise DatasetTooLargeError("The workbook is too large once unpacked")
     workbook = load_workbook(source, read_only=True, data_only=True)
     try:
         worksheet = workbook.active
@@ -233,15 +245,21 @@ def convert_to_parquet(source: Path, source_format: str, destination: Path) -> P
         else:
             raise DatasetConversionError(f"Unsupported input format: {source_format}")
 
-        connection.execute(f"CREATE TABLE uploaded_dataset AS SELECT * FROM {relation_sql}")
-        count_row = connection.execute("SELECT COUNT(*) FROM uploaded_dataset").fetchone()
+        # Straight to the file, so that memory does not grow with the data.
+        connection.execute(f"SET memory_limit = '{MEMORY_LIMIT}'")
+        connection.execute(f"SET temp_directory = {_sql_path(destination.parent / '.duckdb')}")
+        connection.execute(
+            f"COPY (SELECT * FROM {relation_sql} LIMIT {MAX_ROWS + 1}) "
+            f"TO {_sql_path(destination)} (FORMAT PARQUET, COMPRESSION ZSTD)"
+        )
+        written = f"read_parquet({_sql_path(destination)})"
+        count_row = connection.execute(f"SELECT COUNT(*) FROM {written}").fetchone()
         row_count = int(count_row[0]) if count_row is not None else 0
-        column_count = len(connection.execute("DESCRIBE uploaded_dataset").fetchall())
+        if row_count > MAX_ROWS:
+            raise DatasetTooLargeError(f"A dataset can have at most {MAX_ROWS:,} rows")
+        column_count = len(connection.execute(f"DESCRIBE SELECT * FROM {written}").fetchall())
         if column_count == 0:
             raise DatasetConversionError("Uploaded dataset contains no columns")
-        connection.execute(
-            f"COPY uploaded_dataset TO {_sql_path(destination)} (FORMAT PARQUET, COMPRESSION ZSTD)"
-        )
         return ParquetDataset(destination, row_count, column_count)
     except (CsvLoadError, DatasetConversionError):
         destination.unlink(missing_ok=True)
