@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     llm_retry_base_delay_seconds: float = Field(default=1.0, ge=0)
     encryption_key_previous: SecretStr | None = None
     sandbox_backend: Literal["docker", "e2b", "local-dev"] = "docker"
+    # Turn off on a shared server, where users should not reach your internal network.
+    database_connectors_enabled: bool = True
     max_upload_mb: int = Field(default=200, gt=0)
     upload_storage_dir: Path = Path("./storage/uploads")
     max_request_size_mb: int = Field(default=200, gt=0)

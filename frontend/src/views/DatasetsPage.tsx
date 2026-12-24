@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 
 import { errorMessage } from '../api/errors';
+import { ConnectSource } from '../components/ConnectSource';
 import { ErrorAlert, Page, PANEL } from '../components/Page';
 import { UploadDropzone } from '../components/UploadDropzone';
 import { useDatasets } from '../hooks/useDatasets';
@@ -31,8 +32,9 @@ export function DatasetsPage() {
   if (sort === 'rows') matches.sort((a, b) => b.row_count - a.row_count);
 
   return (
-    <Page title="Datasets" description="Upload a file, then open it to explore.">
+    <Page title="Datasets" description="Upload a file or import a table, then open it to explore.">
       <UploadDropzone />
+      <ConnectSource />
       {datasets.isPending && (
         <div role="status" aria-label="Loading datasets">
           <Skeleton className="h-40 w-full" />

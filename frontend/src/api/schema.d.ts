@@ -251,6 +251,63 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/connectors/database/tables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Database Tables */
+        post: operations["database_tables_api_v1_connectors_database_tables_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/connectors/database/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Database Table
+         * @description Copy a table. The password is used once and not saved.
+         */
+        post: operations["import_database_table_api_v1_connectors_database_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/connectors/google-sheets/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Import Google Sheet
+         * @description Copy a sheet that anyone with the link can view.
+         */
+        post: operations["import_google_sheet_api_v1_connectors_google_sheets_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/conversations": {
         parameters: {
             query?: never;
@@ -1220,6 +1277,42 @@ export interface components {
              */
             items?: components["schemas"]["DashboardLayoutItem"][] | null;
         };
+        /** DatabaseConnection */
+        DatabaseConnection: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "postgresql" | "mysql";
+            /** Host */
+            host: string;
+            /** Port */
+            port?: number | null;
+            /** Database */
+            database: string;
+            /** User */
+            user: string;
+            /**
+             * Password
+             * Format: password
+             * @default
+             */
+            password: string;
+            /**
+             * Require Tls
+             * @description Refuse an unencrypted connection. Certificates are not checked.
+             * @default false
+             */
+            require_tls: boolean;
+        };
+        /** DatabaseImport */
+        DatabaseImport: {
+            connection: components["schemas"]["DatabaseConnection"];
+            /** Schema Name */
+            schema_name: string;
+            /** Table */
+            table: string;
+        };
         /** DatasetChartsResponse */
         DatasetChartsResponse: {
             /** Histograms */
@@ -2050,6 +2143,25 @@ export interface components {
              */
             refreshed_at: string;
         };
+        /** SheetImport */
+        SheetImport: {
+            /** Url */
+            url: string;
+        };
+        /** TableInfo */
+        TableInfo: {
+            /** Schema Name */
+            schema_name: string;
+            /** Name */
+            name: string;
+            /** Is View */
+            is_view: boolean;
+        };
+        /** TableListResponse */
+        TableListResponse: {
+            /** Tables */
+            tables: components["schemas"]["TableInfo"][];
+        };
         /** TestRequest */
         TestRequest: {
             /** Column A */
@@ -2725,6 +2837,105 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    database_tables_api_v1_connectors_database_tables_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DatabaseConnection"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TableListResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_database_table_api_v1_connectors_database_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DatabaseImport"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetUploadResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_google_sheet_api_v1_connectors_google_sheets_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SheetImport"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DatasetUploadResponse"];
+                };
             };
             /** @description Validation Error */
             422: {

@@ -243,7 +243,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Local-first mode guide (Ollama setup wizard)
 
 ### Data sources
-- [ ] Connectors: PostgreSQL/MySQL (read-only), Google Sheets
+- [x] Connectors: PostgreSQL/MySQL (read-only), Google Sheets
 - [ ] **Semantic layer:** define metrics once ("revenue = price × quantity") and reuse them in prompts
 
 ### Done when
