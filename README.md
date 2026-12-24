@@ -357,19 +357,9 @@ Full details in [PLAN.md](./PLAN.md).
 
 ## 🤝 Contributing
 
-Contributions are welcome.
+Contributions are welcome. [CONTRIBUTING.md](./CONTRIBUTING.md) explains the setup, the checks and what a pull request needs.
 
-1. Fork the repo and create a branch: `git checkout -b feature/my-feature`
-2. Install the backend development tools and Git hooks:
-   ```bash
-   cd backend
-   pip install -e ".[dev]"
-   cd ..
-   pre-commit install
-   ```
-3. Run the hooks against all tracked files before opening a PR: `pre-commit run --all-files`
-4. Run the relevant backend and frontend checks before pushing
-5. Open a pull request describing the change and how you tested it
+Something broken, an idea, a question, or just an opinion? [Open an issue](https://github.com/Slok9931/OpenAnalyst/issues/new/choose) and pick a form. Security problems go in [a private report](./SECURITY.md).
 
 ---
 
