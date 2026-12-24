@@ -38,7 +38,12 @@ def test_charts_are_pinned_arranged_and_removed(client: TestClient) -> None:
     saved = client.get(url, headers=headers).json()
     assert saved["name"] == "Q1"
     assert [(i["title"], i["width"]) for i in saved["items"]] == [("Orders", 2), ("By region", 1)]
-    assert client.get(URL, headers=headers).json()["items"][0]["item_count"] == 2
+    listed = client.get(URL, headers=headers).json()["items"][0]
+    assert listed["item_count"] == 2
+    assert [chart["title"] for chart in listed["charts"]] == [
+        item["title"]
+        for item in client.get(f"{URL}/{listed['id']}", headers=headers).json()["items"]
+    ]
 
     left = client.delete(f"{url}/items/{second['id']}", headers=headers).json()
     assert [item["title"] for item in left["items"]] == ["By region"]

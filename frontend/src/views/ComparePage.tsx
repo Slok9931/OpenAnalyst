@@ -2,11 +2,11 @@
 import { GitCompareArrows, LoaderCircle, Square } from 'lucide-react';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 
+import { Dropdown } from '@/components/dropdown';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
-import { NativeSelect } from '@/components/ui/native-select';
 import { Link } from '@/src/router';
 
 import { type Chart, readEvents, request, type Result } from '../api/ask';
@@ -90,18 +90,16 @@ export function ComparePage() {
     <Page title="Compare models" description="Ask several models the same question and see their SQL, results, cost and speed next to each other.">
       <form onSubmit={submit} className={`${PANEL} space-y-4 p-5`}>
         <div className="flex flex-wrap gap-3">
-          <label className="text-sm font-medium">Dataset
-            <NativeSelect className="mt-1 max-w-64" value={datasetId} onChange={(event) => setDataset(event.target.value)}>
-              {datasets.map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}
-            </NativeSelect>
-          </label>
+          <div className="text-sm font-medium">Dataset
+            <Dropdown className="mt-1 w-56" label="Dataset" placeholder="No dataset" value={datasetId} onChange={setDataset} options={datasets.map((d) => ({ value: d.id, label: d.name }))} />
+          </div>
           <label className="min-w-0 flex-1 basis-64 text-sm font-medium">Question
             <Input className="mt-1" required maxLength={2000} placeholder="What is the total by region?" value={question} onChange={(event) => setQuestion(event.target.value)} />
           </label>
         </div>
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">Models (2 to {MAX_MODELS})</legend>
-          {providers.length < 2 && <p className="text-muted-foreground text-sm">You need at least two saved models. <Link to="/settings" className="text-primary underline underline-offset-4">Add one in Settings</Link></p>}
+          {providers.length < 2 && <p className="text-muted-foreground text-sm">You need at least two saved models. <Link to="/settings?tab=providers" className="text-primary underline underline-offset-4">Add one in Settings</Link></p>}
           <div className="flex flex-wrap gap-x-5 gap-y-2">
             {providers.map((p) => (
               <label key={p.id} className="flex items-center gap-2 text-sm">
@@ -120,6 +118,7 @@ export function ComparePage() {
         </div>
       </form>
 
+      {!run && providers.length >= 2 && <p className="text-muted-foreground py-10 text-center text-sm">The answers appear here side by side, with a note on which models agree.</p>}
       {run?.error && <ErrorAlert message={run.error} />}
       {run && !run.error && (
         <ul className="grid items-start gap-4 lg:grid-cols-2">

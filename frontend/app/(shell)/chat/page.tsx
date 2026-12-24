@@ -1,4 +1,13 @@
 "use client"
-import { ChatPage } from "@/src/views/ChatPage"
+import { useRouter } from "next/navigation"
+import { useEffect } from "react"
 
-export default ChatPage
+/** Asking moved into each dataset. This keeps old links working. */
+export default function ChatRedirect() {
+  const router = useRouter()
+  useEffect(() => {
+    const dataset = new URLSearchParams(window.location.search).get("dataset")
+    router.replace(dataset ? `/datasets/${encodeURIComponent(dataset)}` : "/home")
+  }, [router])
+  return null
+}

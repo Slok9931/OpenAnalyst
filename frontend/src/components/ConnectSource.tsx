@@ -117,7 +117,7 @@ function DatabaseForm() {
 /** Other ways to get data in than a file. */
 export function ConnectSource() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 lg:h-19">
       <span className="text-muted-foreground text-sm">Or import from</span>
       <Dialog>
         <DialogTrigger render={<Button variant="outline" />}><Sheet /> Google Sheets</DialogTrigger>

@@ -21,6 +21,19 @@ const Brand = () => (
   </Link>
 );
 import { useAuthStore } from '../store/authStore';
+import { useProviderStore } from '../store/providerStore';
+
+// Only for looking around on your own machine. See backend/demo.
+const DEMO = process.env.NEXT_PUBLIC_DEMO_LOGIN === '1';
+const DEMO_ACCOUNT = { email: 'demo@example.com', password: 'demo-password' };
+
+function addDemoModels() {
+  const { items, add } = useProviderStore.getState();
+  if (items.length > 0) return;
+  for (const [name, model] of [['Demo analyst', 'demo-analyst'], ['Demo quick', 'demo-quick']]) {
+    add({ name, model, provider: 'openai_compatible', apiKey: null, baseUrl: 'http://127.0.0.1:8020/v1' });
+  }
+}
 
 const ICON = 'text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2';
 
@@ -38,8 +51,10 @@ function AuthForm({ mode }: { mode: 'login' | 'register' }) {
         : await api.POST('/api/v1/auth/register', { body });
       return data!;
     },
-    onSuccess: (data) =>
-      setTokens({ accessToken: data.access_token, refreshToken: data.refresh_token }),
+    onSuccess: (data, { email }) => {
+      if (DEMO && email === DEMO_ACCOUNT.email) addDemoModels();
+      setTokens({ accessToken: data.access_token, refreshToken: data.refresh_token });
+    },
   });
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -109,6 +124,9 @@ function AuthForm({ mode }: { mode: 'login' | 'register' }) {
               {title}
             </Button>
           </form>
+          {DEMO && isLogin && (
+            <Button variant="outline" size="lg" className="h-11 w-full" disabled={submit.isPending} onClick={() => submit.mutate(DEMO_ACCOUNT)}>Open the demo account</Button>
+          )}
           <Link to={isLogin ? '/register' : '/login'} state={state} className={buttonVariants({variant: "link", className: "px-0"})}>
               {isLogin ? 'Create an account' : 'I already have an account'}
             </Link>

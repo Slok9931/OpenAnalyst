@@ -39,7 +39,7 @@ export function UploadDropzone() {
     <div className="space-y-2">
       <label
         className={cn(
-          'focus-within:ring-ring/50 hover:border-primary bg-card flex cursor-pointer flex-wrap items-center gap-4 rounded-xl border-2 border-dashed p-5 transition-colors focus-within:ring-[3px]',
+          'focus-within:ring-ring/50 hover:border-primary bg-card flex cursor-pointer flex-wrap items-center gap-4 rounded-xl border-2 border-dashed p-4 transition-colors focus-within:ring-[3px]',
           dragging && 'border-primary bg-accent',
         )}
         onDragOver={(event) => {

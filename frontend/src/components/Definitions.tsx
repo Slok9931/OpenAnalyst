@@ -36,7 +36,7 @@ export default function Definitions({ datasetId }: { datasetId: string }) {
     <div className="space-y-6">
       <section className={PANEL}>
         <header className="border-b p-5">
-          <h2 className="font-semibold">Metrics</h2>
+          <h2 className="text-base font-semibold">Metrics</h2>
           <p className="text-muted-foreground text-sm">Shared by all your datasets. <Link to="/metrics" className="text-primary underline underline-offset-4">Add or change metrics</Link></p>
         </header>
         {metrics.isError && <div className="p-5"><ErrorAlert message={errorMessage(metrics.error)} /></div>}
@@ -53,7 +53,7 @@ export default function Definitions({ datasetId }: { datasetId: string }) {
       <form className={PANEL} onSubmit={(event) => { event.preventDefault(); save.mutate(); }}>
         <header className="flex flex-wrap items-center justify-between gap-3 border-b p-5">
           <div>
-            <h2 className="font-semibold">Columns</h2>
+            <h2 className="text-base font-semibold">Columns</h2>
             <p className="text-muted-foreground text-sm">Explain names or codes a model could misread, such as “amt is in cents”.</p>
           </div>
           <Button type="submit" disabled={Object.keys(edits).length === 0 || save.isPending}>Save descriptions</Button>

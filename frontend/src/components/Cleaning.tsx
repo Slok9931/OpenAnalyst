@@ -51,7 +51,7 @@ export default function Cleaning({ datasetId }: { datasetId: string }) {
       <section className={PANEL}>
         <header className="flex flex-wrap items-center justify-between gap-3 border-b p-5">
           <div>
-            <h2 className="font-semibold">Suggested fixes</h2>
+            <h2 className="text-base font-semibold">Suggested fixes</h2>
             <p className="text-muted-foreground text-sm">Nothing changes until you apply it. Your original file is always kept.</p>
           </div>
           {suggestions.length > 0 && (
@@ -81,7 +81,7 @@ export default function Cleaning({ datasetId }: { datasetId: string }) {
         <section className={PANEL}>
           <header className="flex flex-wrap items-center justify-between gap-3 border-b p-5">
             <div>
-              <h2 className="font-semibold">Applied fixes</h2>
+              <h2 className="text-base font-semibold">Applied fixes</h2>
               <p className="text-muted-foreground text-sm">Undo one, and the others are applied again without it.</p>
             </div>
             <Button variant="outline" disabled={change.isPending} onClick={() => change.mutate('restore')}><RotateCcw /> Restore original</Button>

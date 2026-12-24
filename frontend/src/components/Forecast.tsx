@@ -51,10 +51,10 @@ export function Forecast({ datasetId, columns }: { datasetId: string; columns: S
   return (
     <section className={`${PANEL} space-y-4 p-5`}>
       <div>
-        <h2 className="font-semibold">Forecast</h2>
+        <h2 className="text-base font-semibold">Forecast</h2>
         <p className="text-muted-foreground text-sm">Continues a measure over time, and says how far off the same method was on past data.</p>
       </div>
-      {dates.length === 0 ? <p className="text-muted-foreground text-sm">This needs a date column. If your dates are text, turn them into dates in the Clean tab.</p> : (
+      {dates.length === 0 ? <p className="text-muted-foreground text-sm">This needs a date column. If your dates are text, turn them into dates under Prepare, Clean.</p> : (
         <form onSubmit={submit} className="flex flex-wrap items-center gap-2">
           <Dropdown label="Measure" className="w-full sm:w-56" value={measure} onChange={setMeasure} options={[...numbers, { value: '', label: 'Number of rows' }]} />
           <Dropdown label="Date column" className="w-full sm:w-44" value={date} onChange={setDate} options={dates} />

@@ -4,7 +4,7 @@ How the product features behave, and where their limits are.
 
 ## Dashboards
 
-Press **Pin** under an answer in Chat, an insight or a compared model. A pin stores the query, and the server runs it itself, so a chart always comes from the data. Drag the handle to move a chart, or focus it and use Space and the arrow keys.
+Press **Pin** under an answer, an insight or a compared model. A pin stores the query, and the server runs it itself, so a chart always comes from the data. Drag the handle to move a chart, or focus it and use Space and the arrow keys.
 
 **Refresh** runs every query again. If one fails, for example because a column was removed, the last result stays and the reason is shown. Notes are removed when the numbers change, because they described the old ones. A dashboard holds up to 30 charts.
 

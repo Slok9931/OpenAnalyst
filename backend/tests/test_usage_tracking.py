@@ -435,3 +435,19 @@ def test_migration_0004_creates_and_drops_the_usage_table(
             engine.dispose()
     finally:
         get_settings.cache_clear()
+
+
+def test_summary_endpoint_lists_the_days_with_calls(client: TestClient, db: Session) -> None:
+    headers, owner_id = register(client, "days@example.com")
+    _, other_id = register(client, "other-days@example.com")
+    for when in (datetime(2026, 1, 5, 9, tzinfo=UTC), datetime(2026, 1, 3, 23, tzinfo=UTC)):
+        for owner in (owner_id, owner_id, other_id):
+            add_call(db, owner).created_at = when
+    db.commit()
+
+    days = client.get(SUMMARY_URL, headers=headers).json()["days"]
+
+    assert [(d["date"], d["calls"], d["total_tokens"]) for d in days] == [
+        ("2026-01-03", 2, 30),
+        ("2026-01-05", 2, 30),
+    ]

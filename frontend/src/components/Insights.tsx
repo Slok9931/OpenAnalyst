@@ -31,19 +31,19 @@ export default function Insights({ datasetId }: { datasetId: string }) {
 
   if (insights.isPending) return <Skeleton role="status" aria-label="Looking for insights" className="h-64" />;
   if (insights.isError) return <ErrorAlert message={errorMessage(insights.error)} />;
-  if (insights.data.length === 0) return <p className={`${PANEL} text-muted-foreground p-8 text-center text-sm`}>Nothing stands out in this data. Ask a question in Chat to look closer.</p>;
+  if (insights.data.length === 0) return <p className={`${PANEL} text-muted-foreground p-8 text-center text-sm`}>Nothing stands out in this data. Ask a question to look closer.</p>;
 
   return (
     <div className="space-y-4">
       <p className="text-muted-foreground text-sm">Calculated from the full dataset. No data is sent to a model.</p>
-      <ul className="grid items-start gap-4 lg:grid-cols-2">
+      <ul className="grid gap-4 lg:grid-cols-2">
         {insights.data.map((insight) => {
           const [label, Icon] = KINDS[insight.kind];
           const chart = insight.chart as Chart;
           return (
             <li key={insight.title} className={`${PANEL} min-w-0 space-y-3 p-5`}>
               <p className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium"><Icon className="size-4" />{label}</p>
-              <h2 className="font-semibold wrap-break-word">{insight.title}</h2>
+              <h2 className="text-base font-semibold wrap-break-word">{insight.title}</h2>
               <p className="text-muted-foreground text-sm wrap-break-word">{insight.detail}</p>
               <ChartBody chart={chart} result={insight.result} label={`Chart: ${insight.title}`} height={220} />
               <PinButton item={{ dataset_id: datasetId, title: insight.title, sql: insight.sql, note: insight.detail }} />

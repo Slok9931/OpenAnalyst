@@ -122,7 +122,7 @@ openanalyst/
 │   └── pyproject.toml
 ├── frontend/
 │   ├── src/
-│   │   ├── components/          # Chat, DataTable, ChartPanel, KeyManager, ...
+│   │   ├── components/          # AskPanel, DataTable, ChartPanel, KeyManager, ...
 │   │   ├── pages/
 │   │   ├── hooks/
 │   │   ├── store/
@@ -174,6 +174,21 @@ npm run dev
 App: http://localhost:5173
 
 API types in `src/api/schema.d.ts` are generated from the backend. After changing a route or schema, run `npm run api:generate` in `frontend/` with the backend virtual environment activated, and commit the result.
+
+### Look around with demo data
+
+This fills one account, `demo@example.com`, with datasets, conversations, dashboards, metrics and usage. Running it again replaces that account's content and touches no other. Its password is public, so the script only runs on a local SQLite database.
+
+```bash
+# In backend/, with its virtual environment active
+python -m demo.seed     # fill the account
+python -m demo.model    # keep running: a stand-in model on port 8020, so questions get answers
+
+# In frontend/
+NEXT_PUBLIC_DEMO_LOGIN=1 npm run dev    # adds "Open the demo account" to the sign-in page
+```
+
+The stand-in picks SQL by simple rules and is not a language model. Without `NEXT_PUBLIC_DEMO_LOGIN`, sign in with the password `demo-password` and add your own model in Settings.
 
 ### 4. Or run everything with Docker
 ```bash

@@ -1,6 +1,5 @@
 'use client';
 import { useTheme } from 'next-themes';
-import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Check, HardDrive, KeyRound, LogOut, Palette, UserRound } from 'lucide-react';
 
@@ -15,7 +14,8 @@ import { OllamaSetup } from '../components/OllamaSetup';
 import { Page, PANEL } from '../components/Page';
 import { ProviderSettings } from '../components/ProviderSettings';
 import { useHealth } from '../hooks/useHealth';
-import { useAuthStore } from '../store/authStore';
+import { useUrlState } from '../hooks/useUrlState';
+import { signOut } from '../sign-out';
 
 const TABS = [['account', 'Account', UserRound], ['providers', 'Model providers', KeyRound], ['local', 'Local models', HardDrive], ['appearance', 'Appearance', Palette]] as const;
 const MODES = [['light', 'Light', 'bg-[#f3f5fa]'], ['dark', 'Dark', 'bg-[#080e1c]'], ['system', 'System', 'bg-[linear-gradient(105deg,#f3f5fa_50%,#080e1c_50%)]']] as const;
@@ -65,17 +65,8 @@ export function SettingsPage() {
     queryFn: async ({ signal }) => (await api.GET('/api/v1/auth/me', { signal })).data!,
   });
 
-  async function signOut() {
-    const { tokens, clearTokens } = useAuthStore.getState();
-    clearTokens();
-    // Sign out locally even if the server cannot be told.
-    if (tokens) {
-      const body = { refresh_token: tokens.refreshToken };
-      await api.POST('/api/v1/auth/logout', { body }).catch(() => undefined);
-    }
-  }
-
-  const [tab, setTab] = useState(() => new URLSearchParams(window.location.search).get('tab') ?? 'account');
+  const { params, set } = useUrlState();
+  const tab = params.get('tab') ?? 'account';
   const email = me.data?.email;
 
   return (
@@ -83,7 +74,7 @@ export function SettingsPage() {
       <div className="grid items-start gap-8 md:grid-cols-[14rem_1fr]">
         <nav aria-label="Settings sections" className="flex gap-1 overflow-x-auto md:flex-col">
           {TABS.map(([id, label, Icon]) => (
-            <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => setTab(id)}
+            <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => set({ tab: id })}
               className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium whitespace-nowrap ${tab === id ? 'bg-accent text-accent-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}>
               <Icon className="size-4" />{label}
             </button>
@@ -100,7 +91,7 @@ export function SettingsPage() {
                 <span>Server connection</span>
                 <Badge role="status" variant={health.isError ? 'destructive' : 'secondary'}>{health.isPending ? 'Checking…' : health.isError ? 'Cannot reach the API.' : `API status: ${health.data.status}`}</Badge>
               </div>
-              <div className="p-6"><Button variant="outline" size="lg" onClick={signOut}><LogOut />Sign out</Button></div>
+              <div className="p-6"><Button variant="outline" size="lg" onClick={() => void signOut()}><LogOut />Sign out</Button></div>
             </div>
           )}
           {tab === 'providers' && <ProviderSettings />}

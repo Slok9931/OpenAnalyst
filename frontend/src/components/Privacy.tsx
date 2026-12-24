@@ -52,7 +52,7 @@ export default function Privacy({ datasetId }: { datasetId: string }) {
       </section>
       {enabled && (
         <section className={PANEL}>
-          <h2 className="border-b p-5 font-semibold">Hidden columns</h2>
+          <h2 className="text-base border-b p-5 font-semibold">Hidden columns</h2>
           <ul className="divide-y">
             {columns.map((column) => (
               <li key={column.name}>

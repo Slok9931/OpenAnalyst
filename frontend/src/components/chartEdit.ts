@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- event payloads and ECharts options are untyped JSON */
 import type { Chart } from '../api/ask';
-import { barsOption } from './chartOptions';
+import { barsOption, plainDate } from './chartOptions';
 
 const COLORS: Record<string, string> = {
   blue: '#3d7ab5', teal: '#2a9d8f', green: '#4f8a4b', red: '#b5523b', orange: '#c9772e', grey: '#7a8496', gray: '#7a8496',
@@ -23,7 +23,7 @@ export function editChart(chart: Chart, text: string): Chart | null {
 
   const data: any[] = option.series[0].data;
   let pairs: [string, number][] = data.map((item, i) => {
-    if (Array.isArray(item)) return [String(item[0]), item[1]];
+    if (Array.isArray(item)) return [plainDate(String(item[0])), item[1]];
     if (chart.kind === 'pie') return [item.name, item.value];
     return [(chart.kind === 'bar' ? option.yAxis : option.xAxis).data[i], item];
   });

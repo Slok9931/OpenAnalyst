@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class UsageTotals(BaseModel):
@@ -17,7 +17,15 @@ class UsageGroup(UsageTotals):
     model: str
 
 
+class UsageDay(BaseModel):
+    date: str = Field(description="The day in UTC, as YYYY-MM-DD. Days without calls are left out")
+    calls: int
+    total_tokens: int
+    cost_usd: float
+
+
 class UsageSummaryResponse(BaseModel):
     since: datetime | None
     totals: UsageTotals
     groups: list[UsageGroup]
+    days: list[UsageDay]

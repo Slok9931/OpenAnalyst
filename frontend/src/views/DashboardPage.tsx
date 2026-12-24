@@ -3,7 +3,7 @@ import { closestCenter, DndContext, type DragEndEvent, KeyboardSensor, PointerSe
 import { rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Columns2, GripVertical, RefreshCw, Square, Trash2, X } from 'lucide-react';
+import { FoldHorizontal, GripVertical, RefreshCw, Trash2, UnfoldHorizontal, X } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 
@@ -16,6 +16,7 @@ import { Link, useParams } from '@/src/router';
 import type { Chart } from '../api/ask';
 import { api } from '../api/client';
 import { errorMessage } from '../api/errors';
+import { ago } from '../components/ago';
 import { ChartBody } from '../components/ChartBody';
 import { moveItem, toLayout } from '../components/dashboardLayout';
 import { ExportMenu } from '../components/ExportMenu';
@@ -40,18 +41,18 @@ function Tile({ item, onChange, onRemove }: { item: DashboardItem; onChange: (ch
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({ id: item.id });
   const wide = item.width === 2;
   return (
-    <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }} className={`${PANEL} min-w-0 space-y-3 p-4 ${wide ? 'lg:col-span-2' : ''} ${isDragging ? 'relative z-10 opacity-80 shadow-xl' : ''}`}>
+    <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }} className={`${PANEL} flex min-w-0 flex-col gap-3 p-4 ${wide ? 'lg:col-span-2' : ''} ${isDragging ? 'relative z-10 opacity-80 shadow-xl' : ''}`}>
       <div className="flex items-start gap-1">
         <button ref={setActivatorNodeRef} type="button" {...attributes} {...listeners} aria-label={`Move ${item.title}`} className="text-muted-foreground hover:text-foreground -ms-1 cursor-grab touch-none rounded-md p-1 active:cursor-grabbing"><GripVertical className="size-4" /></button>
         <div className="min-w-0 flex-1"><EditableText value={item.title} label="Title" max={300} className="font-semibold" onSave={(title) => onChange({ title })} /></div>
-        <Button variant="ghost" size="icon-sm" className="max-lg:hidden" aria-label={wide ? `Make ${item.title} narrower` : `Make ${item.title} wider`} onClick={() => onChange({ width: wide ? 1 : 2 })}>{wide ? <Columns2 /> : <Square />}</Button>
+        <Button variant="ghost" size="icon-sm" className="max-lg:hidden" aria-label={wide ? `Make ${item.title} narrower` : `Make ${item.title} wider`} onClick={() => onChange({ width: wide ? 1 : 2 })}>{wide ? <FoldHorizontal /> : <UnfoldHorizontal />}</Button>
         <Button variant="ghost" size="icon-sm" aria-label={`Remove ${item.title}`} onClick={onRemove}><X /></Button>
       </div>
       {item.error && <ErrorAlert message={`Could not refresh. This is the last result. ${item.error}`} />}
       <ChartBody chart={item.chart as Chart} result={item.result} label={`Chart: ${item.title}`} />
       {item.note && <p className="text-muted-foreground text-sm whitespace-pre-line wrap-break-word">{item.note}</p>}
-      <details>
-        <summary className="text-muted-foreground w-fit cursor-pointer text-xs">Updated {new Date(item.refreshed_at).toLocaleString()}</summary>
+      <details className="mt-auto">
+        <summary className="text-muted-foreground w-fit cursor-pointer text-xs">Updated {ago(item.refreshed_at)}</summary>
         <pre className="bg-muted mt-2 overflow-auto rounded-md p-3 text-xs whitespace-pre-wrap">{item.sql}</pre>
       </details>
     </li>
@@ -113,10 +114,10 @@ function Board({ dashboard }: { dashboard: Dashboard }) {
       }
     >
       {error && <ErrorAlert message={errorMessage(error)} />}
-      {items.length === 0 && <p className={`${PANEL} text-muted-foreground p-8 text-center text-sm`}>Nothing pinned yet. Ask a question in <Link to="/chat" className="text-primary underline underline-offset-4">Chat</Link> and press Pin under the answer.</p>}
+      {items.length === 0 && <p className={`${PANEL} text-muted-foreground p-8 text-center text-sm`}>Nothing pinned yet. <Link to="/home" className="text-primary underline underline-offset-4">Ask a question</Link> and press Pin under the answer.</p>}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
         <SortableContext items={items.map((item) => item.id)} strategy={rectSortingStrategy}>
-          <ul className="grid items-start gap-4 lg:grid-cols-2">
+          <ul className="grid gap-4 lg:grid-cols-2">
             {items.map((item) => (
               <Tile key={item.id} item={item} onRemove={() => unpin.mutate(item.id)}
                 onChange={(change) => arrange(items.map((other) => (other.id === item.id ? { ...other, ...change } : other)))} />

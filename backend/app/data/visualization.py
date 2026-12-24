@@ -14,6 +14,7 @@ MAX_BARS = 30
 BAR_COLOR = "#3d7ab5"
 LINE_COLOR = "#2a9d8f"
 
+ChartKind = Literal["bar", "line", "scatter", "kpi", "table"]
 ColumnKind = Literal["number", "time", "category", "other"]
 
 _NUMBER_TYPES = frozenset(
@@ -42,7 +43,7 @@ class KPI(BaseModel):
 
 
 class Visualization(BaseModel):
-    kind: Literal["bar", "line", "scatter", "kpi", "table"]
+    kind: ChartKind
     option: dict[str, Any] | None = None
     kpi: KPI | None = None
     note: str | None = None

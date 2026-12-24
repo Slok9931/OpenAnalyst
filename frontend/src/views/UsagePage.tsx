@@ -7,7 +7,7 @@ import { Segmented } from '@/kit/ui-patterns/segmented';
 
 import { api } from '../api/client';
 import { errorMessage } from '../api/errors';
-import { barsOption } from '../components/chartOptions';
+import { daysOption } from '../components/chartOptions';
 import { ErrorAlert, Page, PANEL, Stats } from '../components/Page';
 
 // Loaded on demand, because ECharts is large.
@@ -23,10 +23,8 @@ export function UsagePage() {
   });
   const totals = usage.data?.totals;
   const groups = useMemo(() => usage.data?.groups ?? [], [usage.data]);
-  const chart = useMemo(
-    () => barsOption(groups.map((g) => `${g.provider}/${g.model}`), groups.map((g) => g.total_tokens)),
-    [groups],
-  );
+  const byDay = useMemo(() => daysOption(usage.data?.days ?? [], Number(days)), [usage.data, days]);
+  const most = Math.max(...groups.map((g) => g.total_tokens));
 
   return (
     <Page
@@ -37,16 +35,16 @@ export function UsagePage() {
       {usage.isError && <ErrorAlert message={errorMessage(usage.error)} />}
       {usage.isPending && <Skeleton role="status" aria-label="Loading usage" className="h-64" />}
       {totals && groups.length === 0 && (
-        <p className={`${PANEL} text-muted-foreground p-8 text-center text-sm`}>No model calls in this period. Ask a question in Chat to see usage here.</p>
+        <p className={`${PANEL} text-muted-foreground p-8 text-center text-sm`}>No model calls in this period. Ask a question to see usage here.</p>
       )}
       {totals && groups.length > 0 && (
         <>
-          <Stats items={[['Calls', totals.calls.toLocaleString()], ['Tokens', totals.total_tokens.toLocaleString()], ['Estimated cost', `$${totals.cost_usd.toFixed(4)}`]]} />
+          <Stats items={[['Calls', totals.calls.toLocaleString()], ['Tokens', totals.total_tokens.toLocaleString()], ['Estimated cost', `$${totals.cost_usd.toFixed(2)}`], ['Tokens per call', Math.round(totals.total_tokens / totals.calls).toLocaleString()]]} />
           {totals.calls_with_unknown_cost > 0 && <p className="text-muted-foreground text-sm">{totals.calls_with_unknown_cost} calls have no known price and are not in the cost.</p>}
           <div className={`${PANEL} p-5`}>
-            <h2 className="mb-3 font-semibold">Tokens by model</h2>
-            <Suspense fallback={<Skeleton className="h-40" />}>
-              <EChart option={chart} height={Math.max(140, groups.length * 44 + 40)} label={`Tokens by model: ${groups.map((g) => `${g.model} ${g.total_tokens}`).join(', ')}`} />
+            <h2 className="mb-3 font-semibold">Tokens per day</h2>
+            <Suspense fallback={<Skeleton className="h-60" />}>
+              <EChart option={byDay} height={240} label={`Tokens per day in the last ${days} days`} />
             </Suspense>
           </div>
           <div className={`${PANEL} overflow-x-auto`}>
@@ -60,7 +58,10 @@ export function UsagePage() {
                     <td className="px-4 py-3">{g.provider}</td>
                     <td className="px-4 py-3">{g.model}</td>
                     <td className="px-4 py-3 text-right">{g.calls.toLocaleString()}</td>
-                    <td className="px-4 py-3 text-right">{g.total_tokens.toLocaleString()}</td>
+                    <td className="px-4 py-3 text-right">
+                      {g.total_tokens.toLocaleString()}
+                      <span aria-hidden="true" className="bg-muted mt-1.5 ms-auto block h-1 w-28 overflow-hidden rounded-full"><span className="bg-primary block h-full rounded-full" style={{ width: `${(g.total_tokens / most) * 100}%` }} /></span>
+                    </td>
                     <td className="px-4 py-3 text-right">{g.calls_with_unknown_cost === g.calls ? 'Unknown' : `$${g.cost_usd.toFixed(4)}`}</td>
                   </tr>
                 ))}

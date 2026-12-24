@@ -1,7 +1,10 @@
 'use client';
+import { plainDate } from './chartOptions';
 
 /** A small result table: sticky header, right-aligned numbers, the first 50 rows. */
 export function ResultTable({ columns, rows }: { columns: string[]; rows: unknown[][] }) {
+  // Numbers that name something, such as an order or a year, are not grouped.
+  const isName = columns.map((name) => /(^|[ _])(id|year)$/i.test(name));
   const numeric = columns.map((_, i) => rows.length > 0 && rows.every((row) => row[i] == null || typeof row[i] === 'number'));
   const align = (i: number) => (numeric[i] ? 'text-right tabular-nums' : 'text-left');
 
@@ -16,8 +19,8 @@ export function ResultTable({ columns, rows }: { columns: string[]; rows: unknow
             {rows.slice(0, 50).map((row, i) => (
               <tr key={i} className="hover:bg-muted/50 border-t">
                 {row.map((value, j) => (
-                  <td key={j} className={`px-3 py-1.5 ${align(j)}`}>
-                    {value == null ? <span className="text-muted-foreground italic">null</span> : typeof value === 'number' ? value.toLocaleString(undefined, { maximumFractionDigits: 4 }) : String(value)}
+                  <td key={j} title={typeof value === 'string' ? value : undefined} className={`max-w-80 truncate px-3 py-1.5 ${align(j)}`}>
+                    {value == null ? <span className="text-muted-foreground italic">null</span> : typeof value === 'number' ? value.toLocaleString(undefined, { maximumFractionDigits: 4, useGrouping: !isName[j] }) : plainDate(String(value))}
                   </td>
                 ))}
               </tr>
