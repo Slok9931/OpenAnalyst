@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { api, type Schemas } from '../api/client';
+import { useProviderStore } from '../store/providerStore';
 
 export function useProviderRegistry() {
   return useQuery({
@@ -27,4 +28,23 @@ export function useConnectionTest() {
     mutationFn: async (body: Schemas['ProviderSelection']) =>
       (await api.POST('/api/v1/providers/test', { body })).data!,
   });
+}
+
+/** The models the user saved, on the server or in this browser, and how a request names one. */
+export function useSavedProviders() {
+  const onServer = useProviderRegistry().data?.key_storage_mode === 'server';
+  const local = useProviderStore((state) => state.items);
+  const saved = useQuery({
+    queryKey: ['provider-configs'],
+    enabled: onServer,
+    queryFn: async ({ signal }) => (await api.GET('/api/v1/providers/configs', { signal })).data!,
+  });
+  const providers: { id: string; name: string; model: string }[] = onServer ? (saved.data?.items ?? []) : local;
+
+  function select(id: string): Schemas['ProviderSelection'] {
+    if (onServer) return { config_id: id };
+    const item = local.find((p) => p.id === id);
+    return { provider: item?.provider, model: item?.model, api_key: item?.apiKey, api_base: item?.baseUrl };
+  }
+  return { providers, select };
 }

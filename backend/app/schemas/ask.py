@@ -20,6 +20,13 @@ class AskRequest(BaseModel):
     conversation_id: UUID | None = None
 
 
+class CompareRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    question: str = Field(min_length=1, max_length=MAX_QUESTION_CHARS, pattern=r"\S")
+    providers: list[ProviderSelection] = Field(min_length=2, max_length=4)
+
+
 class QueryRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 

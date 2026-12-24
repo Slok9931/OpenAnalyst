@@ -234,6 +234,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/datasets/{dataset_id}/compare": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Compare Models */
+        post: operations["compare_models_api_v1_datasets__dataset_id__compare_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/conversations": {
         parameters: {
             query?: never;
@@ -926,6 +943,13 @@ export interface components {
             top_values?: components["schemas"]["TopValue"][];
             /** Sample Values */
             sample_values?: (string | number | boolean | null)[];
+        };
+        /** CompareRequest */
+        CompareRequest: {
+            /** Question */
+            question: string;
+            /** Providers */
+            providers: components["schemas"]["ProviderSelection"][];
         };
         /** ConstantColumn */
         ConstantColumn: {
@@ -2542,6 +2566,39 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CleaningResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    compare_models_api_v1_datasets__dataset_id__compare_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CompareRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

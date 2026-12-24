@@ -19,8 +19,7 @@ import { editChart } from '../components/chartEdit';
 import { ExportMenu } from '../components/ExportMenu';
 import { PANEL } from '../components/Page';
 import { useDatasets } from '../hooks/useDatasets';
-import { useProviderRegistry } from '../hooks/useProviders';
-import { useProviderStore } from '../store/providerStore';
+import { useSavedProviders } from '../hooks/useProviders';
 
 const SUGGESTIONS = ['Summarise this dataset', 'Which category appears most often?', 'Show the trend over time', 'What are the top 10 rows by value?'];
 
@@ -29,15 +28,7 @@ export function ChatPage() {
   // The screen minus the header and page padding (and the breadcrumb row in the top-bar layout).
   const height = useCustomizer((state) => state.layout) === 'top' ? 'h-[calc(100svh-8.75rem)]' : 'h-[calc(100svh-5.5rem)] md:h-[calc(100svh-7.5rem)]';
   const datasets = useDatasets().data?.items ?? [];
-  const registry = useProviderRegistry().data;
-  const local = useProviderStore((state) => state.items);
-  const onServer = registry?.key_storage_mode === 'server';
-  const saved = useQuery({
-    queryKey: ['provider-configs'],
-    enabled: onServer,
-    queryFn: async () => (await (await request('providers/configs')).json()) as { items: { id: string; name: string }[] },
-  });
-  const providers = onServer ? (saved.data?.items ?? []) : local;
+  const { providers, select } = useSavedProviders();
 
   const [chosenDataset, setDataset] = useState(() => new URLSearchParams(window.location.search).get('dataset') ?? '');
   const [chosenProvider, setProvider] = useState('');
@@ -107,12 +98,6 @@ export function ChatPage() {
     const edited = chart && editChart(chart, question);
     if (edited) return patch(turns.length - 1, { chart: edited });
 
-    const select = (id: string) => {
-      const provider = local.find((p) => p.id === id);
-      return onServer
-        ? { config_id: id }
-        : { provider: provider?.provider, model: provider?.model, api_key: provider?.apiKey, api_base: provider?.baseUrl };
-    };
     const index = turns.length;
     const controller = new AbortController();
     abort.current = controller;

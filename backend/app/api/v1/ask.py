@@ -11,8 +11,7 @@ import asyncio
 import json
 import logging
 import threading
-import time
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator
 from pathlib import Path
 from typing import Any, cast
 from uuid import UUID
@@ -20,7 +19,6 @@ from uuid import UUID
 from fastapi import APIRouter, HTTPException, Request, status
 from fastapi.responses import StreamingResponse
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import Session
 
 from app.api.v1.providers import (
     LLM,
@@ -51,9 +49,6 @@ from app.data.query_runner import (
 from app.data.schema_summary import WIDE_TABLE_COLUMNS, build_schema_text
 from app.data.sql_validator import DestructiveSQLError, SQLValidationError, validate_sql
 from app.data.visualization import visualize
-from app.llm.call_log import record_llm_call
-from app.llm.cancellation import run_cancellable
-from app.llm.capabilities import ModelCatalog
 from app.llm.client import LLMClient
 from app.llm.diagnostics import diagnose
 from app.llm.errors import (
@@ -70,6 +65,7 @@ from app.llm.guardrails import (
     is_destructive_request,
 )
 from app.llm.python_analysis import PythonGenerationError, generate_python
+from app.llm.recording import RecordingClient
 from app.llm.repair import Attempt, Outcome
 from app.llm.resolver import ResolvedProvider, resolve_llm_target
 from app.llm.router import choose_route
@@ -77,8 +73,6 @@ from app.llm.strategy import choose_strategy
 from app.llm.text_to_sql import MAX_QUESTION_CHARS, TABLE_NAME, SQLGenerationError
 from app.llm.tiers import Tier, answer_in_tiers
 from app.llm.trace import Trace
-from app.llm.types import CompletionRequest, CompletionResponse, Usage
-from app.llm.usage import estimate_cost
 from app.models import Dataset
 from app.sandbox.executor import SandboxError, SandboxOutput, run_python
 from app.schemas.ask import AskRequest, QueryRequest, QueryResponse
@@ -100,92 +94,11 @@ class ServerBusy(Exception):
     pass
 
 
-class _RecordingClient:
-    """Cancel model calls when the browser leaves, and record the usage of each one."""
-
-    def __init__(
-        self,
-        client: LLMClient,
-        target: ResolvedProvider,
-        *,
-        db: Session,
-        owner_id: UUID,
-        catalog: ModelCatalog,
-        conversation_id: UUID,
-        trace: Trace,
-        is_disconnected: Callable[[], Awaitable[bool]],
-    ) -> None:
-        self.client = client
-        self.target = target
-        self.db = db
-        self.owner_id = owner_id
-        self.catalog = catalog
-        self.conversation_id = conversation_id
-        self.trace = trace
-        self.is_disconnected = is_disconnected
-        self.purpose = "sql_generation"
-        self.total_tokens = 0
-        self.costs: list[float | None] = []
-
-    async def complete(self, request: CompletionRequest) -> CompletionResponse:
-        started = time.perf_counter()
-        try:
-            response = await run_cancellable(self.client.complete(request), self.is_disconnected)
-        except LLMCancelledError:
-            raise
-        except LLMError as exc:
-            self._record(Usage(), started, error_code=type(exc).__name__)
-            self._trace(request, started, error=type(exc).__name__)
-            raise
-        self._record(response.usage, started)
-        self._trace(request, started, response=response)
-        return response
-
-    def _trace(
-        self,
-        request: CompletionRequest,
-        started: float,
-        response: CompletionResponse | None = None,
-        error: str | None = None,
-    ) -> None:
-        self.trace.call(
-            self.purpose,
-            self.target.model,
-            request,
-            latency_ms=round((time.perf_counter() - started) * 1000),
-            response=response,
-            error=error,
-        )
-
-    def _record(self, usage: Usage, started: float, error_code: str | None = None) -> None:
-        cost = estimate_cost(self.target.spec, self.target.model, usage, self.catalog)
-        if error_code is None:
-            self.total_tokens += usage.total_tokens
-            self.costs.append(cost.amount_usd)
-        try:
-            record_llm_call(
-                self.db,
-                owner_id=self.owner_id,
-                provider=self.target.spec.id,
-                model=self.target.model,
-                purpose=self.purpose,
-                conversation_id=self.conversation_id,
-                usage=usage,
-                cost=cost,
-                latency_ms=round((time.perf_counter() - started) * 1000),
-                status="success" if error_code is None else "error",
-                error_code=error_code,
-            )
-        except SQLAlchemyError:
-            self.db.rollback()
-            logger.warning("Could not record usage", extra={"purpose": self.purpose})
-
-
-def _event(name: str, data: dict[str, Any]) -> str:
+def sse_event(name: str, data: dict[str, Any]) -> str:
     return f"event: {name}\ndata: {json.dumps(data, ensure_ascii=False)}\n\n"
 
 
-def _schema_and_columns(
+def schema_and_columns(
     path: Path,
     profile: dict[str, Any] | None,
     question: str,
@@ -224,6 +137,37 @@ def _run_code(code: str, path: Path) -> SandboxOutput:
         return run_python(code, path)
     finally:
         _sandbox_slots.release()
+
+
+def describe_failure(error: Exception, target: ResolvedProvider) -> tuple[str, str]:
+    """A code and a message that is safe to show, for anything that can end an answer."""
+    if isinstance(error, LLMError):
+        diagnosis = diagnose(
+            error,
+            target.spec,
+            model=target.model,
+            timeout_seconds=target.config.timeout_seconds,
+        )
+        return diagnosis.code, diagnosis.message
+    if isinstance(error, PythonGenerationError | SandboxError):
+        return "python_error", str(error)
+    if isinstance(error, SQLGenerationError):
+        return "no_sql", f"{error}. Try rephrasing the question."
+    if isinstance(error, DestructiveSQLError):
+        return "refused", DESTRUCTIVE_REFUSAL
+    if isinstance(error, SQLValidationError):
+        return "invalid_sql", str(error)
+    if isinstance(error, QueryTimeoutError):
+        return "query_timeout", str(error)
+    if isinstance(error, QueryMemoryError):
+        return "query_memory", str(error)
+    if isinstance(error, QueryExecutionError):
+        logger.warning("Query failed", exc_info=error)
+        return "query_failed", "The query could not be run"
+    if isinstance(error, ServerBusy):
+        return "busy", "The server is busy. Try again shortly."
+    logger.error("Ask failed", exc_info=error)
+    return "internal_error", "An internal error occurred"
 
 
 @router.post("/{dataset_id}/ask", response_class=StreamingResponse)
@@ -286,7 +230,7 @@ async def ask_dataset(
     keys = [target.config.api_key for target in targets]
     trace = Trace(tuple(key.get_secret_value() for key in keys if key))
     clients = [
-        _RecordingClient(
+        RecordingClient(
             llm,
             target,
             db=db,
@@ -347,34 +291,34 @@ async def ask_dataset(
     def fail(code: str, message: str, sql: str | None = None) -> str:
         sql = sql or (attempts[-1].sql if attempts else None)
         save(message, sql, {"error": code, "attempts": tried()})
-        return _event("error", {"code": code, "message": message, "sql": sql})
+        return sse_event("error", {"code": code, "message": message, "sql": sql})
 
     def done() -> str:
         message_id = str(reply_id) if reply_id else None
-        return _event("done", {**usage(), "message_id": message_id})
+        return sse_event("done", {**usage(), "message_id": message_id})
 
     def stage(name: str) -> str:
         trace.stage(name)
-        return _event("stage", {"stage": name})
+        return sse_event("stage", {"stage": name})
 
     async def events() -> AsyncIterator[str]:
         sql: str | None = None
         active = 0
         try:
-            yield _event("conversation", {"id": str(saved_id)})
+            yield sse_event("conversation", {"id": str(saved_id)})
             if is_destructive_request(typed):
                 save(DESTRUCTIVE_REFUSAL, None, {"from_model": False})
-                yield _event("answer", {"text": DESTRUCTIVE_REFUSAL, "from_model": False})
+                yield sse_event("answer", {"text": DESTRUCTIVE_REFUSAL, "from_model": False})
                 yield done()
                 return
             yield stage("planning")
             schema, columns, hidden = await asyncio.to_thread(
-                _schema_and_columns, path, profile, question, descriptions, metrics
+                schema_and_columns, path, profile, question, descriptions, metrics
             )
 
             if hidden:
                 logger.warning("Instruction-like values hidden", extra={"count": hidden})
-                yield _event("warning", {"message": HIDDEN_VALUES_WARNING})
+                yield sse_event("warning", {"message": HIDDEN_VALUES_WARNING})
 
             purpose("routing")
             route = await choose_route(
@@ -388,7 +332,7 @@ async def ask_dataset(
             )
             if route.kind == "clarify":
                 save(route.question, None, {"clarification": True, "full_question": question})
-                yield _event("answer", {"text": route.question, "from_model": True})
+                yield sse_event("answer", {"text": route.question, "from_model": True})
                 yield done()
                 return
 
@@ -398,20 +342,20 @@ async def ask_dataset(
                 code = await generate_python(
                     tiers[0].client, tiers[0].config, schema_text=schema, question=question
                 )
-                yield _event("code", {"code": code})
+                yield sse_event("code", {"code": code})
                 yield stage("running")
                 output = await asyncio.to_thread(_run_code, code, path)
                 if output.error:
                     save(output.error, None, {"error": "python_error", "code": code})
-                    yield _event("error", {"code": "python_error", "message": output.error})
+                    yield sse_event("error", {"code": "python_error", "message": output.error})
                     return
                 python = output.model_dump()
                 for table in python["tables"]:
                     table["rows"] = table["rows"][:MAX_SAVED_ROWS]
                 text = "\n".join(output.texts) or "The results are shown below."
-                yield _event("python", python)
+                yield sse_event("python", python)
                 save(text, None, {"code": code, "python": python, "usage": usage()})
-                yield _event("answer", {"text": text, "from_model": True})
+                yield sse_event("answer", {"text": text, "from_model": True})
                 yield done()
                 return
 
@@ -452,20 +396,20 @@ async def ask_dataset(
 
             if outcome.sql is None or outcome.result is None:
                 save(outcome.refusal or "", None, {"from_model": True, "attempts": tried()})
-                yield _event("answer", {"text": outcome.refusal, "from_model": True})
+                yield sse_event("answer", {"text": outcome.refusal, "from_model": True})
                 yield done()
                 return
             sql, result = outcome.sql, outcome.result
-            yield _event("sql", {"sql": sql})
+            yield sse_event("sql", {"sql": sql})
 
-            yield _event("result", result.model_dump())
+            yield sse_event("result", result.model_dump())
             chart = visualize(result).model_dump()
-            yield _event("chart", chart)
+            yield sse_event("chart", chart)
             assumptions = [
                 item.model_dump()
                 for item in describe_assumptions(sql, profile, returned_rows=len(result.rows))
             ]
-            yield _event("assumptions", {"items": assumptions})
+            yield sse_event("assumptions", {"items": assumptions})
 
             yield stage("explaining")
             purpose("explanation")
@@ -492,39 +436,12 @@ async def ask_dataset(
                     "model": targets[active].model,
                 },
             )
-            yield _event("answer", {"text": answer.text, "from_model": answer.from_model})
+            yield sse_event("answer", {"text": answer.text, "from_model": answer.from_model})
             yield done()
         except LLMCancelledError:
             return
-        except LLMError as exc:
-            target = targets[active]
-            diagnosis = diagnose(
-                exc,
-                target.spec,
-                model=target.model,
-                timeout_seconds=target.config.timeout_seconds,
-            )
-            yield fail(diagnosis.code, diagnosis.message)
-        except (PythonGenerationError, SandboxError) as exc:
-            yield fail("python_error", str(exc))
-        except SQLGenerationError as exc:
-            yield fail("no_sql", f"{exc}. Try rephrasing the question.")
-        except DestructiveSQLError:
-            yield fail("refused", DESTRUCTIVE_REFUSAL)
-        except SQLValidationError as exc:
-            yield fail("invalid_sql", str(exc), sql)
-        except QueryTimeoutError as exc:
-            yield fail("query_timeout", str(exc), sql)
-        except QueryMemoryError as exc:
-            yield fail("query_memory", str(exc), sql)
-        except QueryExecutionError:
-            logger.warning("Query failed", exc_info=True)
-            yield fail("query_failed", "The query could not be run", sql)
-        except ServerBusy:
-            yield fail("busy", "The server is busy. Try again shortly.", sql)
-        except Exception:
-            logger.exception("Ask failed")
-            yield fail("internal_error", "An internal error occurred")
+        except Exception as exc:  # noqa: BLE001 (logged in describe_failure)
+            yield fail(*describe_failure(exc, targets[active]), sql)
 
     return StreamingResponse(
         events(),
