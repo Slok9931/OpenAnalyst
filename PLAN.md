@@ -263,7 +263,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Accessibility pass (keyboard navigation, chart alt text/summary)
 - [x] E2E tests (Playwright): signup → upload → add key → ask → export
 - [x] Error-state polish: empty datasets, huge results, provider outages
-- [ ] Data lifecycle: delete-my-data option, retention policy, backups
+- [x] Data lifecycle: delete-my-data option, retention policy, backups
 
 ### Done when
 - [ ] No critical or high findings remain open

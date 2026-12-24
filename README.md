@@ -255,6 +255,8 @@ Backend configuration is loaded by Pydantic Settings from environment variables 
 | `CORS_ORIGINS` | Allowed frontend origins | `http://localhost:5173` |
 | `RATE_LIMIT_REQUESTS` | Requests allowed per client within the rate-limit window | `120` |
 | `RATE_LIMIT_WINDOW_SECONDS` | Rate-limit window length in seconds | `60` |
+| `CONVERSATION_RETENTION_DAYS` | Days to keep conversations nobody opened again. `0` means forever. See [What is kept](./docs/data.md) | `0` |
+| `USAGE_RETENTION_DAYS` | Days to keep the log of model calls. `0` means forever | `400` |
 | `UPLOADS_PER_HOUR` | Uploads and imports for each user. `0` means no limit, also below | `60` |
 | `QUERIES_PER_HOUR` | Questions, queries and analyses for each user | `600` |
 | `SANDBOX_MINUTES_PER_DAY` | Python analysis time for each user | `30` |
@@ -271,6 +273,7 @@ Rate limits and quotas are counted in the memory of the API process, so run one 
 - [Dashboards, sharing, imports, metrics and privacy](./docs/features.md)
 - [Providers and running everything locally](./docs/providers.md)
 - [Selling Pro with Razorpay](./docs/payments.md)
+- [What is kept, for how long, and backups](./docs/data.md)
 - [Security](./docs/security.md) and [performance](./docs/performance.md)
 
 ---

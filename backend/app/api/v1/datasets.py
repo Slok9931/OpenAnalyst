@@ -12,7 +12,7 @@ import duckdb
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
 from fastapi.responses import FileResponse
 from pydantic import ValidationError
-from sqlalchemy import delete, func, select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.v1.auth import get_current_user
@@ -28,8 +28,9 @@ from app.data.duckdb_store import (
     convert_to_parquet,
 )
 from app.data.json_values import json_value
+from app.data.lifecycle import delete_dataset_data
 from app.exports.files import attachment
-from app.models import DashboardItem, Dataset, User
+from app.models import Dataset, User
 from app.schemas.dataset import (
     DatasetColumnItem,
     DatasetColumnsResponse,
@@ -345,13 +346,7 @@ def delete_dataset(
     user: AuthenticatedUser,
 ) -> Response:
     dataset = _get_owned_dataset(db, dataset_id, user)
-    files = {Path(dataset.storage_path), Path(dataset.original_path or dataset.storage_path)}
-    # Pinned charts hold rows of the data, so they go with it.
-    db.execute(delete(DashboardItem).where(DashboardItem.dataset_id == dataset_id))
-    db.delete(dataset)
-    db.commit()
-    for file in files:
-        file.unlink(missing_ok=True)
+    delete_dataset_data(db, dataset)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 

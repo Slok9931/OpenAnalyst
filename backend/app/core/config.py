@@ -53,6 +53,9 @@ class Settings(BaseSettings):
     queries_per_hour: int = Field(default=600, ge=0)
     sandbox_minutes_per_day: int = Field(default=30, ge=0)
     storage_mb_per_user: int = Field(default=5000, ge=0)
+    # Days to keep conversations nobody opened again, and the log of model calls. 0 means forever.
+    conversation_retention_days: int = Field(default=0, ge=0)
+    usage_retention_days: int = Field(default=400, ge=0)
     jwt_algorithm: Literal["HS256"] = "HS256"
     access_token_expire_minutes: int = Field(default=15, gt=0)
     refresh_token_expire_days: int = Field(default=7, gt=0)

@@ -109,7 +109,7 @@ function Workspace({ dataset }: { dataset: Schemas['DatasetDetailResponse'] }) {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete {name}?</AlertDialogTitle>
-            <AlertDialogDescription>The file and its pinned charts are removed for good.</AlertDialogDescription>
+            <AlertDialogDescription>The file, its conversations and its pinned charts are removed for good.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>

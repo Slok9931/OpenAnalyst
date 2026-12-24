@@ -24,6 +24,24 @@ test('pages need an account, and signing in brings the data back', async ({ page
   await openDataset(page, 'orders');
 });
 
+test('an account can be deleted with everything in it', async ({ page }) => {
+  const email = await signUp(page);
+  await upload(page, 'orders.csv', ORDERS);
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Delete account' }).click();
+  await page.getByLabel('Your password').fill('not-the-password');
+  await page.getByRole('button', { name: 'Delete everything' }).click();
+  await expect(page.getByText('That is not your password')).toBeVisible();
+
+  await page.getByLabel('Your password').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Delete everything' }).click();
+  await page.waitForURL('**/login');
+  await page.getByLabel('Email').fill(email);
+  await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(page.getByText('Invalid email or password')).toBeVisible();
+});
+
 test('one user cannot open the dataset of another', async ({ page, browser }) => {
   await signUp(page);
   await upload(page, 'orders.csv', ORDERS);
