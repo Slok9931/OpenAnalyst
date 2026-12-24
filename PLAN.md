@@ -34,6 +34,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 | 8 | Product features | Export, dashboards, compare models | 2–3 wks |
 | 9 | Hardening & testing | Security, perf, E2E tests | 1–2 wks |
 | 10 | Deploy & launch | Docker, CI/CD, docs, release | 1 wk |
+| 11 | Pro plan & payments | Optional Free and Pro plans, sold through Razorpay | 1 wk |
 
 ---
 
@@ -288,6 +289,30 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 
 ---
 
+## Phase 11: Pro Plan & Payments (Week 21)
+
+**Goal:** let a hosted copy pay for itself, while a self-hosted copy without payment keys stays free and unlimited.
+
+### Tasks
+- [x] Free and Pro limits enforced by the API: datasets, dashboards, file size, share links, model comparison, database import
+- [x] Keep chat, SQL, insights, forecasts, cleaning and exports in both plans
+- [x] Razorpay one-time payments for 30 or 365 days, with the price set on the server
+- [x] Confirm the signature, amount and captured status before Pro starts, and add the days only once per payment
+- [x] Webhook endpoint for payments and full refunds; find payments whose tab was closed
+- [x] Plan page, checkout and upgrade prompts
+- [x] Setup guide (`docs/payments.md`)
+- [ ] Decide the final prices (₹499 and ₹4,999 are placeholders)
+- [ ] Permanent web address, then a Razorpay webhook tested with a real refund
+- [ ] Razorpay account approval and live keys
+- [ ] Invoices, GST and emailed receipts
+- [ ] Terms, privacy and refund policy pages
+
+### Done when
+- [x] A test-mode payment turns an account from Free to Pro
+- [ ] A real payment works, and a refund removes Pro
+
+---
+
 ## 🧱 API Surface (reference)
 
 ```
@@ -303,6 +328,9 @@ GET    /api/v1/conversations | /{id}
 POST   /api/v1/query/rerun           (edited SQL)
 POST   /api/v1/export/notebook | /report
 GET    /api/v1/dashboards | POST | PATCH
+GET    /api/v1/billing               (plan, limits, prices, payments)
+POST   /api/v1/billing/orders | /verify | /check
+POST   /api/v1/billing/webhook       (called by Razorpay, checks its signature)
 ```
 
 ---
@@ -330,6 +358,7 @@ GET    /api/v1/dashboards | POST | PATCH
 | Provider API changes | Own `LLMClient` interface over LiteLLM; mocked tests; pinned versions |
 | Small models underperform | Benchmark-driven tuning, query-spec mode, few-shot, tiered fallback |
 | Scope creep | Ship the MVP first (end of Phase 5); treat Phase 8 as a prioritized backlog |
+| Forged or repeated payments | Signature check, amount confirmed with Razorpay, one status change per payment |
 | Large-file performance | DuckDB/Parquet, profile caching, sampled previews |
 
 ---
