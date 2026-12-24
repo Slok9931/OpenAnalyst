@@ -1,5 +1,6 @@
 import shutil
 import subprocess
+import time
 from pathlib import Path
 
 import pytest
@@ -112,12 +113,12 @@ def test_endless_loop_leaves_no_container(parquet: Path) -> None:
 
     docker = shutil.which("docker")
     assert docker
-    running = subprocess.run(
-        [docker, "ps", "--quiet", "--filter", "name=oa-sandbox"],
-        check=True,
-        capture_output=True,
-    )
-    assert not running.stdout.strip()
+    command = [docker, "ps", "--quiet", "--filter", "name=oa-sandbox"]
+    # Docker lists a stopped container for a moment, until it is removed.
+    deadline = time.monotonic() + 10
+    while running := subprocess.run(command, check=True, capture_output=True).stdout.strip():
+        assert time.monotonic() < deadline, running
+        time.sleep(0.2)
 
 
 @needs_docker
