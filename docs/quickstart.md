@@ -50,7 +50,7 @@ It exists only in your copy of the app. Any email works, because no mail is sent
 ## 3. Add data
 
 Open **Datasets** and drop a CSV, Excel, JSON or Parquet file on the page. No file at hand? Use one from
-the `sample_data` folder, such as `sales.csv`.
+the `sample_data` folder, such as `store_orders.csv`.
 
 The **Data**, **Profile**, **Insights** and **Analyse** tabs work right away, without a model.
 
@@ -63,9 +63,9 @@ No key? [Use a local model](local-models.md), which is free.
 
 ## 5. Ask
 
-Open the dataset and ask, for example with `sales.csv`:
+Open the dataset and ask, for example with `store_orders.csv`:
 
-> Which region sold the most units?
+> Which region brings in the most revenue?
 
 Under the answer, switch between **Chart**, **Table** and **SQL**. Press **Pin** to keep the chart on a
 dashboard, or **Export** for a notebook, a script or a report.

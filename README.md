@@ -213,9 +213,9 @@ docker compose -f docker-compose.yml -f docker-compose.tunnel.yml logs tunnel | 
 Then create your account and set `REGISTRATION_ENABLED=false` in `.env`, so strangers cannot sign up. Run the first command again to apply it.
 
 ### 5. First run
-1. Create an account, open **Datasets** and upload a file, such as `sample_data/ratings.csv`. Its profile and insights need no key.
+1. Create an account, open **Datasets** and upload a file, such as `sample_data/store_orders.csv`. Its profile and insights need no key.
 2. Go to **Settings → Model providers**, add your API key (or an Ollama URL), and click **Test connection**.
-3. Ask: *"Which category has the highest average rating?"*
+3. Ask: *"Which region brings in the most revenue?"*
 
 ---
 
