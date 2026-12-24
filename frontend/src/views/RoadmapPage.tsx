@@ -3,7 +3,7 @@ import { Page, PANEL } from '../components/Page';
 
 const GROUPS = [
   ['Analysis', [['Model comparison', 'One question, side by side.']]],
-  ['Sharing', [['Dashboards and report export', 'Pin and arrange charts.'], ['Shareable links', 'Read-only, with expiry.']]],
+  ['Sharing', [['Report export', 'As HTML or PDF.'], ['Shareable links', 'Read-only, with expiry.']]],
   ['Data and privacy', [['Database and Google Sheets connectors', 'Read-only sources.'], ['PII masking', 'Hide personal data from models.']]],
 ] as const;
 

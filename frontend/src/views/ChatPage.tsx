@@ -203,7 +203,7 @@ export function ChatPage() {
               </div>
             </div>
           ) : (
-            <ul className="space-y-8 pb-4">{turns.map((turn, i) => <AnswerCard key={i} turn={turn} conversationId={conversationId} onRun={(sql) => void run(i, sql)} />)}<li ref={end} aria-hidden="true" /></ul>
+            <ul className="space-y-8 pb-4">{turns.map((turn, i) => <AnswerCard key={i} turn={turn} datasetId={datasetId} conversationId={conversationId} onRun={(sql) => void run(i, sql)} />)}<li ref={end} aria-hidden="true" /></ul>
           )}
           </div>
         </div>

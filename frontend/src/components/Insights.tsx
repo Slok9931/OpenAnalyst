@@ -7,9 +7,9 @@ import { Skeleton } from '@/components/ui/skeleton';
 import type { Chart } from '../api/ask';
 import { api } from '../api/client';
 import { errorMessage } from '../api/errors';
-import { EChart } from './EChart';
+import { ChartBody } from './ChartBody';
 import { ErrorAlert, PANEL } from './Page';
-import { ResultTable } from './ResultTable';
+import { PinButton } from './PinButton';
 
 const KINDS = {
   finding: ['Finding', Lightbulb],
@@ -45,9 +45,8 @@ export default function Insights({ datasetId }: { datasetId: string }) {
               <p className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium"><Icon className="size-4" />{label}</p>
               <h2 className="font-semibold wrap-break-word">{insight.title}</h2>
               <p className="text-muted-foreground text-sm wrap-break-word">{insight.detail}</p>
-              {chart.option
-                ? <EChart option={chart.option} label={`Chart: ${insight.title}`} height={220} />
-                : <ResultTable columns={insight.result.columns.map((c) => c.name)} rows={insight.result.rows} />}
+              <ChartBody chart={chart} result={insight.result} label={`Chart: ${insight.title}`} height={220} />
+              <PinButton item={{ dataset_id: datasetId, title: insight.title, sql: insight.sql, note: insight.detail }} />
               <details className="group">
                 <summary className="flex w-fit cursor-pointer list-none items-center gap-1.5 text-sm font-medium [&::-webkit-details-marker]:hidden"><ChevronRight className="text-muted-foreground size-4 transition-transform group-open:rotate-90" />SQL query</summary>
                 <pre className="bg-muted mt-2 overflow-auto rounded-md p-3 text-sm whitespace-pre-wrap">{insight.sql}</pre>

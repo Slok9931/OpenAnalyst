@@ -85,6 +85,9 @@ def apply_cleaning(
     """Apply the steps the user approved, in an order that works."""
     dataset, _ = owned_dataset_file(db, dataset_id, user)
     steps = sorted(dict.fromkeys(body.steps), key=lambda step: ORDER.index(step.operation))
+    dropped = {step.column for step in steps if step.operation == "drop_column"}
+    # Other fixes for a column that is removed have nothing left to fix.
+    steps = [s for s in steps if s.operation == "drop_column" or s.column not in dropped]
     now = datetime.now(UTC)
     new = [
         CleaningLogEntry(

@@ -232,7 +232,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Simple forecasting for time series
 
 ### Sharing & organization
-- [ ] Pin charts to **dashboards**; drag-to-arrange layout; save/load
+- [x] Pin charts to **dashboards**; drag-to-arrange layout; save/load
 - [ ] Shareable read-only links (with expiry)
 - [ ] Export dashboards/reports to HTML and PDF
 
