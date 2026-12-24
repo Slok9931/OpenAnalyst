@@ -1,5 +1,5 @@
 'use client';
-import { ArrowLeft, ChartColumn, MessagesSquare, Table2 } from 'lucide-react';
+import { ArrowLeft, ChartColumn, Lightbulb, MessagesSquare, Table2 } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { Link, useParams } from '@/src/router';
 
@@ -15,6 +15,7 @@ import { ErrorAlert, Page } from '../components/Page';
 import { useDataset } from '../hooks/useDatasets';
 
 // Loaded on demand, because ECharts is large.
+const Insights = lazy(() => import('../components/Insights'));
 const ProfileView = lazy(() => import('../components/ProfileView'));
 
 export function DatasetDetailPage() {
@@ -39,8 +40,8 @@ export function DatasetDetailPage() {
         </>
       }
     >
-      <Tabs defaultValue="data" key={datasetId} className="gap-4">
-        <TabsList variant="line" className="w-full justify-start border-b pb-1">
+      <Tabs defaultValue={new URLSearchParams(window.location.search).get('tab') ?? 'data'} key={datasetId} className="gap-4">
+        <TabsList variant="line" className="w-full justify-start overflow-x-auto border-b pb-1">
           <TabsTrigger value="data" className="flex-none px-3">
             <Table2 />
             Data
@@ -49,6 +50,10 @@ export function DatasetDetailPage() {
             <ChartColumn />
             Profile
           </TabsTrigger>
+          <TabsTrigger value="insights" className="flex-none px-3">
+            <Lightbulb />
+            Insights
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="data">
           <DataTable datasetId={datasetId} />
@@ -56,6 +61,11 @@ export function DatasetDetailPage() {
         <TabsContent value="profile">
           <Suspense fallback={<Skeleton className="h-64" />}>
             <ProfileView datasetId={datasetId} />
+          </Suspense>
+        </TabsContent>
+        <TabsContent value="insights">
+          <Suspense fallback={<Skeleton className="h-64" />}>
+            <Insights datasetId={datasetId} />
           </Suspense>
         </TabsContent>
       </Tabs>

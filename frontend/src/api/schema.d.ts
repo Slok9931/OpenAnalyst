@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/v1/datasets/{dataset_id}/insights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Insights
+         * @description Top findings, trends, anomalies and correlations, strongest first.
+         */
+        get: operations["get_insights_api_v1_datasets__dataset_id__insights_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/datasets/{dataset_id}/ask": {
         parameters: {
             query?: never;
@@ -986,6 +1006,32 @@ export interface components {
             /** Count */
             count: number;
         };
+        /** Insight */
+        Insight: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "finding" | "trend" | "anomaly" | "correlation" | "quality";
+            /** Title */
+            title: string;
+            /** Detail */
+            detail: string;
+            /** Sql */
+            sql: string;
+            result: components["schemas"]["QueryResult"];
+            chart: components["schemas"]["Visualization"];
+        };
+        /** InsightsResponse */
+        InsightsResponse: {
+            /**
+             * Dataset Id
+             * Format: uuid
+             */
+            dataset_id: string;
+            /** Insights */
+            insights: components["schemas"]["Insight"][];
+        };
         /** KPI */
         KPI: {
             /** Label */
@@ -1415,6 +1461,37 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_insights_api_v1_datasets__dataset_id__insights_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InsightsResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     ask_dataset_api_v1_datasets__dataset_id__ask_post: {
         parameters: {
             query?: never;

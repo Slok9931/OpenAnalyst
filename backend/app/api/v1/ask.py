@@ -96,7 +96,7 @@ _query_slots = threading.BoundedSemaphore(MAX_RUNNING_QUERIES)
 _sandbox_slots = threading.BoundedSemaphore(2)
 
 
-class _ServerBusy(Exception):
+class ServerBusy(Exception):
     pass
 
 
@@ -208,9 +208,9 @@ def _schema_and_columns(
     return schema, columns, hidden
 
 
-def _run(sql: str, path: Path) -> QueryResult:
+def run_limited(sql: str, path: Path) -> QueryResult:
     if not _query_slots.acquire(timeout=QUEUE_TIMEOUT_SECONDS):
-        raise _ServerBusy
+        raise ServerBusy
     try:
         return run_query(sql, path, table_name=TABLE_NAME)
     finally:
@@ -219,7 +219,7 @@ def _run(sql: str, path: Path) -> QueryResult:
 
 def _run_code(code: str, path: Path) -> SandboxOutput:
     if not _sandbox_slots.acquire(timeout=QUEUE_TIMEOUT_SECONDS):
-        raise _ServerBusy
+        raise ServerBusy
     try:
         return run_python(code, path)
     finally:
@@ -422,7 +422,7 @@ async def ask_dataset(
                 safe = await asyncio.to_thread(
                     validate_sql, candidate, columns, table_name=TABLE_NAME
                 )
-                return safe, await asyncio.to_thread(_run, safe, path)
+                return safe, await asyncio.to_thread(run_limited, safe, path)
 
             outcome = Outcome()
             async for step in answer_in_tiers(
@@ -520,7 +520,7 @@ async def ask_dataset(
         except QueryExecutionError:
             logger.warning("Query failed", exc_info=True)
             yield fail("query_failed", "The query could not be run", sql)
-        except _ServerBusy:
+        except ServerBusy:
             yield fail("busy", "The server is busy. Try again shortly.", sql)
         except Exception:
             logger.exception("Ask failed")
@@ -546,12 +546,12 @@ def run_edited_sql(
         raise HTTPException(status_code=404, detail="Dataset file not found")
     try:
         sql = validate_sql(body.sql, read_column_types(path), table_name=TABLE_NAME)
-        result = _run(sql, path)
+        result = run_limited(sql, path)
     except (SQLValidationError, QueryTimeoutError, QueryMemoryError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from None
     except QueryExecutionError:
         raise HTTPException(status_code=422, detail="The query could not be run") from None
-    except _ServerBusy:
+    except ServerBusy:
         raise HTTPException(status_code=503, detail="The server is busy") from None
     return QueryResponse(
         sql=sql,

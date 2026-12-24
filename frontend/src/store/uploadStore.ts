@@ -12,6 +12,7 @@ export interface Upload {
   status: 'queued' | 'uploading' | 'done' | 'error';
   progress: number;
   error?: string;
+  datasetId?: string;
 }
 
 interface UploadState {
@@ -35,8 +36,8 @@ export const useUploadStore = create<UploadState>()((set, get) => {
     if (!get().uploads.some((item) => item.id === id)) return;
     update(id, { status: 'uploading' });
     try {
-      await uploadDataset(file, (progress) => update(id, { progress }));
-      update(id, { status: 'done' });
+      const dataset = await uploadDataset(file, (progress) => update(id, { progress }));
+      update(id, { status: 'done', datasetId: dataset.id });
       await queryClient.invalidateQueries({ queryKey: ['datasets'] });
     } catch (error) {
       update(id, { status: 'error', error: errorMessage(error) });
