@@ -4,8 +4,10 @@ The file needs no network and runs no script, so it can be mailed and opened any
 print styles make it the source of the PDF too, which the browser writes.
 """
 
+import re
 from collections.abc import Iterable, Sequence
 from datetime import UTC, datetime
+from itertools import groupby
 from typing import Any
 
 from pydantic import BaseModel
@@ -16,6 +18,7 @@ from app.exports.steps import Step
 from app.models import DashboardItem
 
 MAX_ROWS = 100
+_BOLD = re.compile(r"\*\*(?=\S)(.+?)(?<=\S)\*\*")
 _CSP = "default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
 _STYLE = """
 @page { margin: 16mm }
@@ -25,8 +28,9 @@ body { font: 15px/1.5 system-ui, sans-serif; color: #1d2733; max-width: 860px;
 h1 { font-size: 26px; margin: 0 }
 h2 { font-size: 18px; margin: 0 0 8px; break-after: avoid }
 section { border-top: 1px solid #d9dee5; margin-top: 28px; padding-top: 20px }
-p, h1, h2 { overflow-wrap: anywhere }
+p, li, h1, h2 { overflow-wrap: anywhere }
 .text { white-space: pre-line }
+ul { margin: 8px 0; padding-left: 20px }
 .muted { color: #5b6573; font-size: 13px }
 .kpi { font-size: 34px; font-weight: 600; margin: 0 }
 svg { display: block; width: 100%; height: auto; break-inside: avoid; margin: 12px 0 }
@@ -120,11 +124,28 @@ def _table(table: Table) -> str:
     return html
 
 
+def _answer_html(text: str) -> str:
+    """Bold text and lists, the only Markdown an answer may hold."""
+    parts: list[str] = []
+    for is_list, lines in groupby(text.splitlines(), key=lambda line: line.startswith("- ")):
+        shown = [
+            _BOLD.sub(
+                r"<strong>\1</strong>", str(svg_text(line.removeprefix("- ") if is_list else line))
+            )
+            for line in lines
+        ]
+        if is_list:
+            parts.append(f'<ul dir="auto">{"".join(f"<li>{line}</li>" for line in shown)}</ul>')
+        elif body := "\n".join(shown).strip():
+            parts.append(f'<p class="text" dir="auto">{body}</p>')
+    return "".join(parts)
+
+
 def _section(section: Section) -> str:
     parts = [f'<h2 dir="auto">{svg_text(section.title)}</h2>']
     if section.kpi:
         parts.append(f'<p class="kpi">{svg_text(section.kpi)}</p>')
-    parts += [f'<p class="text" dir="auto">{svg_text(text)}</p>' for text in section.texts]
+    parts += [_answer_html(text) for text in section.texts]
     for option in section.charts:
         missing = '<p class="muted">This chart can only be seen in the app.</p>'
         parts.append(chart_svg(option, section.title) or missing)

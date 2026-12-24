@@ -43,6 +43,8 @@ class CleaningStep(BaseModel):
     value: str | None = Field(default=None, max_length=1000)
     # For convert_to_date.
     date_format: DateFormat | None = None
+    # More ways the same column writes dates. Each value is read by the first format that fits.
+    other_formats: tuple[DateFormat, ...] = Field(default=(), max_length=10)
 
     @model_validator(mode="after")
     def check_options(self) -> "CleaningStep":
@@ -54,6 +56,16 @@ class CleaningStep(BaseModel):
             raise ValueError('Only the method "value" needs a value')
         if (self.date_format is not None) != (self.operation == "convert_to_date"):
             raise ValueError("Only convert_to_date needs a date format")
+        if self.other_formats:
+            if self.date_format is None:
+                raise ValueError("Only convert_to_date can have other formats")
+            # 03/04/2024 would be read by whichever came first, which hides a wrong guess.
+            shapes = [
+                shape.replace("%d", "%m").replace("%B", "%b")
+                for shape in (self.date_format, *self.other_formats)
+            ]
+            if len(set(shapes)) < len(shapes):
+                raise ValueError("Two of the date formats would read the same values")
         return self
 
 

@@ -138,14 +138,18 @@ def test_nothing_personal_is_sent_and_the_answer_is_restored(
     failing = 'SELECT CAST("Customer Name" AS INTEGER) FROM dataset'
     query = 'SELECT "Customer Name" AS who, SUM("Amount") AS total, max("Notes") AS note FROM '
     query += "dataset WHERE \"Customer Name\" = 'PERSON_1' GROUP BY 1"
-    fake.replies = [failing, query, "PERSON_1 spent 40."]
+    fake.replies = [failing, query, "PERSON_1 spent 40.\n\nNext:\n- What else did PERSON_1 buy?"]
 
     events = ask(client, headers, dataset, question="How much did ana silva spend?")
 
     by_name = dict(events)
     assert "= 'Ana Silva'" in by_name["sql"]["sql"]
     assert by_name["result"]["rows"][0][:2] == ["Ana Silva", 40]
-    assert by_name["answer"] == {"text": "Ana Silva spent 40.", "from_model": True}
+    assert by_name["answer"] == {
+        "text": "Ana Silva spent 40.",
+        "from_model": True,
+        "follow_ups": ["What else did Ana Silva buy?"],
+    }
     assert len(fake.requests) == 3
     for secret in (*SECRETS, "ana silva"):
         assert secret not in sent(fake)
@@ -163,6 +167,20 @@ def test_nothing_personal_is_sent_and_the_answer_is_restored(
         assert secret not in sent(fake)
     saved = client.get(f"/api/v1/conversations/{conversation}", headers=headers).json()
     assert saved["messages"][0]["content"] == "How much did ana silva spend?"
+
+
+def test_figures_about_the_result_do_not_name_people(client: TestClient, fake: FakeClient) -> None:
+    headers = sign_up(client, "a@example.com")
+    dataset = upload_people(client, headers)
+    query = 'SELECT "Customer Name" AS who, SUM("Amount") AS total FROM dataset GROUP BY 1'
+    fake.replies = [query, "Done."]
+
+    ask(client, headers, dataset, question="Who spent most?")
+
+    prompt = fake.requests[-1].messages[1].content
+    assert "Highest total: " in prompt and "(PERSON_" in prompt
+    for secret in SECRETS:
+        assert secret not in sent(fake)
 
 
 def test_masking_is_off_unless_chosen(client: TestClient, fake: FakeClient) -> None:

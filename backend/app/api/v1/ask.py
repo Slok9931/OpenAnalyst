@@ -59,7 +59,7 @@ from app.llm.errors import (
     LLMConfigurationNotFoundError,
     LLMError,
 )
-from app.llm.explanation import MAX_PROMPT_ROWS, explain_result
+from app.llm.explanation import explain_result
 from app.llm.guardrails import (
     DESTRUCTIVE_REFUSAL,
     HIDDEN_VALUES_WARNING,
@@ -456,9 +456,12 @@ async def ask_dataset(
                 tiers[active].config,
                 question=question,
                 sql=sql,
-                result=masker.result(result, sql, MAX_PROMPT_ROWS) if masker else result,
+                # Every row is masked, because the facts about the result are read from all of them.
+                result=masker.result(result, sql, len(result.rows)) if masker else result,
+                columns=list(columns),
             )
             answer.text = restore(answer.text)
+            follow_ups = [restore(item) for item in answer.follow_ups]
             saved = result.model_dump()
             saved["rows"] = saved["rows"][:MAX_SAVED_ROWS]
             save(
@@ -470,12 +473,16 @@ async def ask_dataset(
                     "chart": chart,
                     "assumptions": assumptions,
                     "from_model": answer.from_model,
+                    "follow_ups": follow_ups,
                     "usage": usage(),
                     "attempts": tried(),
                     "model": targets[active].model,
                 },
             )
-            yield sse_event("answer", {"text": answer.text, "from_model": answer.from_model})
+            yield sse_event(
+                "answer",
+                {"text": answer.text, "from_model": answer.from_model, "follow_ups": follow_ups},
+            )
             yield done()
         except LLMCancelledError:
             return

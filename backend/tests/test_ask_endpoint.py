@@ -89,7 +89,10 @@ def ask(
 def test_streams_every_step_and_records_usage(client: TestClient, fake: FakeClient) -> None:
     headers = sign_up(client, "a@example.com")
     dataset_id = upload(client, headers)
-    fake.replies = [f"```sql\n{SQL}\n```", "North has 15 and south has 30."]
+    fake.replies = [
+        f"```sql\n{SQL}\n```",
+        "North has 15 and **south has 30**, 66.7%.\n\nNext:\n- Which months?",
+    ]
 
     events = ask(client, headers, dataset_id)
 
@@ -109,7 +112,11 @@ def test_streams_every_step_and_records_usage(client: TestClient, fake: FakeClie
     by_name = dict(events)
     assert by_name["result"]["rows"] == [["south", 30], ["north", 15]]
     assert by_name["chart"]["kind"] == "bar"
-    assert by_name["answer"]["from_model"] is True
+    assert by_name["answer"] == {
+        "text": "North has 15 and **south has 30**, 66.7%.",
+        "from_model": True,
+        "follow_ups": ["Which months?"],
+    }
     assert by_name["done"]["total_tokens"] == 45
     assert client.get("/api/v1/usage/summary", headers=headers).json()["totals"]["calls"] == 3
 
@@ -185,7 +192,7 @@ def test_keeps_an_empty_result_after_one_retry(
     by_name = dict(ask(client, headers, dataset_id))
 
     assert by_name["result"]["rows"] == []
-    assert by_name["answer"]["text"] == "No rows matched this question."
+    assert by_name["answer"]["text"].startswith("No rows matched this question.")
     assert len(fake.requests) == 2
 
 

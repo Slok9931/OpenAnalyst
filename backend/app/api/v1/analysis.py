@@ -85,7 +85,7 @@ def forecast(
         if not day["dtype"].startswith(("DATE", "TIMESTAMP")):
             raise AnalysisError(
                 f'"{body.date_column}" does not hold dates. If it is text, turn it into dates '
-                "in the Clean tab first."
+                "in the Prepare tab first."
             )
         if body.value_column:
             value = find_column(profile, body.value_column)

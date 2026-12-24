@@ -64,4 +64,6 @@ A 7B model needs about 16 GB of RAM to run comfortably next to other apps. On a 
 2. Start the **Benchmark** workflow from the Actions tab, on your branch. It runs every model and option.
 3. Update `benchmarks/results.json` and this page with the new numbers. `python -m benchmarks.fingerprint` prints the new `prompt_fingerprint`.
 
+The prompt that words the answer is not part of this. It runs after the rows are judged, so it cannot change a score.
+
 Pull requests that touch the prompts also run `qwen2.5-coder:3b` and fail if any part of the run scores below 40%, counting vague questions. The same check runs every Monday.

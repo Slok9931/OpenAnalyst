@@ -10,6 +10,7 @@ import { api } from '../api/client';
 import { errorMessage } from '../api/errors';
 import { ChartBody } from '../components/ChartBody';
 import { ErrorAlert, Page, PANEL } from '../components/Page';
+import { RichText } from '../components/RichText';
 
 /** A dashboard for anyone with the link. The token is after the #, which browsers do not send. */
 export function SharedPage() {
@@ -38,7 +39,7 @@ export function SharedPage() {
               <li key={index} className={`${PANEL} flex min-w-0 flex-col gap-3 p-4 ${item.width === 2 ? 'lg:col-span-2' : ''}`}>
                 <h2 className="font-semibold wrap-break-word">{item.title}</h2>
                 <ChartBody chart={item.chart as Chart} result={item.result} label={`Chart: ${item.title}`} />
-                {item.note && <p className="text-muted-foreground text-sm whitespace-pre-line wrap-break-word">{item.note}</p>}
+                {item.note && <RichText text={item.note} className="text-muted-foreground text-sm" />}
                 <p className="text-muted-foreground mt-auto text-xs">Updated {new Date(item.refreshed_at).toLocaleString()}</p>
               </li>
             ))}

@@ -10,6 +10,8 @@ from typing import Any, get_args
 
 import duckdb
 
+from app.data.query_runner import QueryResult
+from app.data.text_dates import find_date_ways
 from app.data.timeseries import quote
 from app.schemas.cleaning import CleaningStep, CleaningSuggestion, DateFormat, Operation
 
@@ -68,8 +70,10 @@ def _replacement(step: CleaningStep, column: str, dtype: str, table: str) -> str
             f"THEN TRY_CAST({digits} AS DOUBLE) END"
         )
     if step.operation == "convert_to_date":
-        parsed = f"TRY_STRPTIME(trim({column}), {_literal(step.date_format or '')})"
-        return parsed if "%H" in (step.date_format or "") else f"CAST({parsed} AS DATE)"
+        shapes = [shape for shape in (step.date_format, *step.other_formats) if shape]
+        readings = [f"TRY_STRPTIME(trim({column}), {_literal(shape)})" for shape in shapes]
+        parsed = readings[0] if len(readings) == 1 else f"COALESCE({', '.join(readings)})"
+        return parsed if any("%H" in s for s in shapes) else f"CAST({parsed} AS DATE)"
     raise CleaningError(f"Unknown step: {step.operation}")
 
 
@@ -158,7 +162,7 @@ def describe_step(step: CleaningStep) -> str:
         source = source.replace("the mode", "the most common value")
         return f"Fill missing values in {name} with {source}"
     if step.operation == "convert_to_date":
-        shape = str(step.date_format)
+        shape = " or ".join(str(item) for item in (step.date_format, *step.other_formats))
         for code, word in (
             ("%Y", "year"),
             ("%m", "month"),
@@ -180,6 +184,40 @@ def describe_step(step: CleaningStep) -> str:
         "drop_duplicates": "Remove duplicate rows",
         "drop_missing": f"Remove rows without a {name}",
     }[step.operation]
+
+
+def _mixed_date_steps(
+    connection: duckdb.DuckDBPyConnection, name: str, clean: str
+) -> list[CleaningStep]:
+    """Steps that read a column with several ways of writing dates.
+
+    There are two if some of its dates could have the day or the month first.
+    """
+
+    def run(sql: str) -> QueryResult:
+        # `sql` reads the table `dataset`, which is the tidied column here.
+        rows = connection.execute(f"WITH dataset AS (SELECT * FROM {clean}) {sql}").fetchall()
+        return QueryResult(columns=[], rows=[list(row) for row in rows])
+
+    ways = find_date_ways(run, name)
+    known = [way.date_format for way in ways if way.date_format]
+    unclear = [way.pattern.strip("YN")[0] for way in ways if way.either]
+    readings = [
+        [*known, *(f"{first}{sign}{second}{sign}%Y" for sign in unclear)]
+        for first, second in ((("%d", "%m"), ("%m", "%d")) if unclear else (("", ""),))
+    ]
+    allowed = get_args(DateFormat)
+    steps = []
+    for reading in readings:
+        shapes = [shape for shape in reading if shape in allowed]
+        if len(shapes) > 1:
+            options = {"date_format": shapes[0], "other_formats": tuple(shapes[1:])}
+            steps.append(
+                CleaningStep.model_validate(
+                    {"operation": "convert_to_date", "column": name, **options}
+                )
+            )
+    return steps
 
 
 def _text_suggestions(
@@ -216,26 +254,40 @@ def _text_suggestions(
         yield number, detail + _lost(lost), parsed, lost == 0
         return
 
-    formats: list[tuple[int, DateFormat]] = []
-    for shape in get_args(DateFormat):
-        step = CleaningStep(operation="convert_to_date", column=name, date_format=shape)
+    def dates_read(step: CleaningStep) -> int:
         expression = _replacement(step, column, "VARCHAR", "")
         # Rejects years such as 24 that the pattern would read as the year 24.
         valid = f"SELECT COUNT(*) FROM {clean} WHERE year({expression}) BETWEEN 1000 AND 9999"
-        count = _count(connection, valid)
-        if count >= filled * MIN_PARSED_SHARE:
-            formats.append((count, shape))
-    if formats:
-        most = max(count for count, _ in formats)
-        best = [shape for count, shape in formats if count == most]
-        # "%b" and "%B" both read "May", which is no real ambiguity.
-        unclear = len({shape.replace("%B", "%b") for shape in best}) > 1
-        for shape in best if unclear else best[:1]:
-            step = CleaningStep(operation="convert_to_date", column=name, date_format=shape)
-            detail = "Needed for trends over time." + _lost(filled - most)
-            if unclear:
+        return _count(connection, valid)
+
+    def readings(steps: list[CleaningStep]) -> list[tuple[int, CleaningStep]]:
+        """The steps that read the most values, if that is enough of them."""
+        counted = [(dates_read(step), step) for step in steps]
+        most = max((count for count, _ in counted), default=0)
+        return [item for item in counted if item[0] == most >= filled * MIN_PARSED_SHARE]
+
+    best = readings(
+        [
+            CleaningStep(operation="convert_to_date", column=name, date_format=shape)
+            for shape in get_args(DateFormat)
+        ]
+    )
+    # "%b" and "%B" both read "May", which is no real ambiguity.
+    if len({str(step.date_format).replace("%B", "%b") for _, step in best}) == 1:
+        best = best[:1]
+    if not best or best[0][0] < filled:
+        mixed = readings(_mixed_date_steps(connection, name, clean))
+        if mixed and (not best or mixed[0][0] > best[0][0]):
+            best = mixed
+    if best:
+        for count, step in best:
+            detail = "Needed for trends over time."
+            if step.other_formats:
+                detail += f" The column mixes {len(step.other_formats) + 1} ways of writing dates."
+            detail += _lost(filled - count)
+            if len(best) > 1:
                 detail += " The day and month could be either way round, so pick one."
-            yield step, detail, most, not unclear and most == filled
+            yield step, detail, count, len(best) == 1 and count == filled
         return
 
     if 1 < distinct <= MAX_SPELLING_VALUES:

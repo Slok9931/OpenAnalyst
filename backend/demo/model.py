@@ -7,7 +7,6 @@ use it to look around the app, never to judge answers. Run it with `python -m de
 import json
 import re
 import time
-from datetime import date
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from typing import Any
 
@@ -66,30 +65,62 @@ def _number(value: Any) -> str:
     return f"{value:,}" if isinstance(value, int | float) else str(value)
 
 
+def _facts(prompt: str) -> dict[str, str]:
+    """The figures the app worked out, such as {"Highest total": "48,514 (North)"}."""
+    block = re.search(r"^Facts about all .*:\n((?:- .*\n)+)", prompt, re.MULTILINE)
+    lines = block.group(1).splitlines() if block else []
+    return dict(line.removeprefix("- ").split(": ", 1) for line in lines if ": " in line)
+
+
+def _split(fact: str) -> tuple[str, str]:
+    """ "48,514 (North)" as the value and its label."""
+    value, _, label = fact.partition(" (")
+    return value, label.removesuffix(")")
+
+
+def _next(prompt: str) -> str:
+    """Prepared questions about the same columns, which the app offers as follow-ups."""
+    asked = prompt.split("Question: ", 1)[-1].split("\n", 1)[0].strip()
+    if asked not in QUESTIONS:
+        return ""
+    dataset = QUESTIONS[asked].dataset
+    others = [q.text for q in QUESTIONS.values() if q.dataset == dataset and q.text != asked]
+    others = [text for text in others if not re.search(r"\d", text)][:3]
+    return "\n\nNext:\n" + "\n".join(f"- {text}" for text in others) if others else ""
+
+
 def explain(prompt: str) -> str:
-    """One or two sentences that only use values from the result."""
+    """The answer, and points taken from the facts. Every number comes from the prompt."""
     result = json.loads(prompt.rsplit("rows shown):\n", 1)[-1])
     names, rows = result["columns"], result["rows"]
-    if not rows:
-        return "No rows match this question."
     label = names[-1].replace("_", " ")
-    first, last = rows[0], rows[-1]
     if len(names) == 1:
-        return (
-            f"The {label} is {_number(first[0])}."
+        text = (
+            f"The {label} is **{_number(rows[0][0])}**."
             if len(rows) == 1
-            else f"Found {len(rows)} values."
+            else f"Found **{len(rows)}** values."
         )
-    if len(names) > 2:
-        return "The table shows the matching rows, in the order you asked for."
-    if re.fullmatch(r"\d{4}-\d\d-\d\d.*", str(first[0])):
-        top = max(rows, key=lambda row: row[1] or 0)
-        month = f"{date.fromisoformat(str(top[0])[:10]):%B %Y}"
-        return f"The {label} peaked in {month} at {_number(top[1])}. The latest month is {_number(last[1])}."
-    text = f"{first[0]} comes first with {label} of {_number(first[1])}"
-    return (
-        f"{text}, and {last[0]} is last with {_number(last[1])}." if len(rows) > 1 else f"{text}."
+        return text + _next(prompt)
+
+    facts = _facts(prompt)
+    measures = [key[8:] for key in facts if key.startswith("Highest ")]
+    measure = measures[-1] if measures else None
+    if measure is None:
+        return f"**{len(rows)}** rows match. They are in the table below." + _next(prompt)
+    ends = ["highest", "lowest"]
+    if _words(prompt.split("\n", 1)[0]) & {"lowest", "least", "fewest", "cheapest", "worst"}:
+        ends.reverse()
+    (value, where), (other, elsewhere) = (
+        _split(facts[f"{end.capitalize()} {measure}"]) for end in ends
     )
+    text = f"The {ends[0]} {measure} is **{value}** ({where})."
+    points = [f"The {ends[1]} is {other} ({elsewhere})."]
+    share = facts.get(f"Share of the highest {measure} in the total")
+    if share and ends[0] == "highest":
+        points.append(f"{where} makes up {share} of the total.")
+    changes = [key for key in facts if key.startswith(f"{measure} from ")]
+    points += [f"{key[0].upper()}{key[1:]}: {facts[key]}." for key in changes]
+    return text + "\n\n" + "\n".join(f"- {point}" for point in points[:3]) + _next(prompt)
 
 
 def reply(messages: list[dict[str, Any]], model: str) -> str:

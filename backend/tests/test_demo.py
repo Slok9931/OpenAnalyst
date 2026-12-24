@@ -9,12 +9,14 @@ from sqlalchemy.orm import Session
 
 from app.data.dataset_checks import build_profile_with_checks
 from app.data.duckdb_store import convert_to_parquet
+from app.data.facts import describe_result
 from app.data.query_runner import read_column_types, run_query
 from app.data.schema_summary import build_schema_text
 from app.data.sql_validator import validate_sql
+from app.llm.explanation import build_messages, split_reply, unsupported_numbers
 from app.models import Conversation, Dashboard, Dataset, Message, User
 from demo.content import DATASETS, QUESTIONS, write_datasets
-from demo.model import MODELS, write_sql
+from demo.model import MODELS, explain, write_sql
 
 BACKEND = Path(__file__).parent.parent
 
@@ -36,6 +38,17 @@ def test_prepared_queries_return_rows(tables: dict[str, Path], model: str) -> No
         sql = write_sql(f"Question: {question.text}", model)
         safe = validate_sql(sql, read_column_types(path), table_name="dataset")
         assert run_query(safe, path, table_name="dataset").rows, question.text
+
+
+def test_demo_answers_pass_the_number_check(tables: dict[str, Path]) -> None:
+    for question in QUESTIONS.values():
+        result = run_query(question.sql, tables[question.dataset], table_name="dataset")
+        facts = describe_result(result, question.sql)
+        prompt = build_messages(result, question.text, question.sql, facts)[1].content
+        text, follow_ups = split_reply(explain(prompt))
+
+        assert "**" in text and question.text not in follow_ups
+        assert unsupported_numbers(text, result, question.text, question.sql, facts) == []
 
 
 @pytest.mark.parametrize(

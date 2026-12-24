@@ -62,13 +62,14 @@ def load_series(
     value_column: str | None = None,
     aggregate: Aggregate = "sum",
     period: Period | None = None,
+    day_sql: str | None = None,
 ) -> Series:
     """Group by period, drop an unfinished last period and fill the gaps.
 
     Without a value column the rows are counted. Only the latest periods are kept if there are
-    more than a query may return.
+    more than a query may return. `day_sql` reads the date if the column holds text.
     """
-    day = quote(date_column)
+    day = day_sql or quote(date_column)
     row = run(
         f"SELECT MIN({day}) AS low, MAX({day}) AS high, "
         f"COUNT(DISTINCT CAST({day} AS DATE)) AS days FROM dataset"
@@ -97,7 +98,7 @@ def load_series(
     if distinct_days > len(known) and (ends - high).days > _SLACK_DAYS[period] and len(known) > 1:
         del known[last]
         last = max(known)
-        notes.append(f"The latest {period} is left out, because its data ends on {high}.")
+        notes.append(f"The latest {period} is not counted, because its data ends on {high}.")
 
     dates: list[date] = []
     values: list[float] = []

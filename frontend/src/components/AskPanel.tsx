@@ -34,6 +34,7 @@ export function toTurns(messages: Schemas['MessageItem'][]): Turn[] {
       const meta = (m.result_metadata ?? {}) as Partial<Turn>;
       Object.assign(turns.at(-1)!, {
         sql: m.sql_query, code: meta.code, python: meta.python, result: meta.result, chart: meta.chart, assumptions: meta.assumptions, usage: meta.usage,
+        followUps: (m.result_metadata as { follow_ups?: string[] } | null)?.follow_ups,
         messageId: meta.error ? undefined : m.id, feedback: m.feedback,
         [meta.error ? 'error' : 'answer']: m.content,
       });
@@ -140,7 +141,7 @@ export function AskPanel({ dataset }: { dataset: Schemas['DatasetDetailResponse'
   async function run(index: number, sql: string) {
     try {
       const data = await (await request(`datasets/${datasetId}/query`, { sql })).json();
-      patch(index, { ...data, answer: undefined, error: undefined, usage: undefined, messageId: undefined });
+      patch(index, { ...data, answer: undefined, followUps: undefined, error: undefined, usage: undefined, messageId: undefined });
     } catch (error) {
       patch(index, { error: errorMessage(error) });
     }
@@ -245,7 +246,8 @@ export function AskPanel({ dataset }: { dataset: Schemas['DatasetDetailResponse'
             )}
             {turns.length > 0 && (
               <ul ref={list} className="space-y-10 pb-4 [&>li:last-child]:min-h-[calc(100svh-27rem)]">
-                {turns.map((turn, i) => <AnswerCard key={`${conversationId}-${i}`} turn={turn} datasetId={datasetId} conversationId={conversationId} onRun={(sql) => void run(i, sql)} />)}
+                {turns.map((turn, i) => <AnswerCard key={`${conversationId}-${i}`} turn={turn} datasetId={datasetId} conversationId={conversationId} onRun={(sql) => void run(i, sql)}
+                  onAsk={i === turns.length - 1 && !busy && providerId ? (question) => void ask(question) : undefined} />)}
               </ul>
             )}
           </div>
