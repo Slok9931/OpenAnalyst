@@ -1,7 +1,7 @@
 # Security
 
 How OpenAnalyst protects its users, checked against the [OWASP Top 10 (2021)](https://owasp.org/Top10/2021/).
-To report a problem, see [SECURITY.md](../SECURITY.md).
+To report a problem, see [SECURITY.md](https://github.com/Slok9931/OpenAnalyst/blob/main/SECURITY.md).
 
 ## What is worth protecting
 

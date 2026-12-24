@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and answers
+    url: https://github.com/Slok9931/OpenAnalyst/blob/main/docs/faq.md
+    about: Common questions about setup, models, privacy and wrong answers
+  - name: Security problem
+    url: https://github.com/Slok9931/OpenAnalyst/security/advisories/new
+    about: Please report it privately

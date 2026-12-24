@@ -32,10 +32,17 @@ class TokenResponse(BaseModel):
     expires_in: int
 
 
+class SignInOptions(BaseModel):
+    registration: bool
+    demo: bool
+
+
 class CurrentUserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
     id: UUID
     email: EmailStr
     is_active: bool
+    # Set for a demo account: when it is removed.
+    expires_at: datetime | None
     created_at: datetime

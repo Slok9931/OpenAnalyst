@@ -1,0 +1,42 @@
+name: Something does not work
+description: An error, a wrong answer, or a page that behaves oddly
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please leave out API keys, passwords and private data. For a security problem, use
+        [a private report](https://github.com/Slok9931/OpenAnalyst/security/advisories/new) instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what you got. A screenshot helps.
+    validations: { required: true }
+  - type: textarea
+    id: answer
+    attributes:
+      label: For a wrong answer, the question and the SQL
+      description: Open the SQL tab of the answer and copy it. Column names are enough, no real rows.
+  - type: input
+    id: model
+    attributes:
+      label: Model
+      placeholder: For example ollama / qwen2.5-coder:3b
+  - type: dropdown
+    id: runs
+    attributes:
+      label: How do you run it?
+      options: [From the source, With Docker, On a server someone else runs, The demo]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The release, or the output of `git rev-parse --short HEAD`.
+  - type: textarea
+    id: log
+    attributes:
+      label: Error message or log
+      description: An error page shows a request ID. Search the backend log for it.
+      render: text

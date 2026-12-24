@@ -6,6 +6,8 @@
 >
 > **Name:** *OpenAnalyst* signals "open" (open source, open to any model provider).
 
+![The demo: asking which region brings in the most revenue, the answer with its chart, and a dashboard](docs/images/demo.gif)
+
 ---
 
 ## ✨ Why OpenAnalyst?
@@ -190,6 +192,8 @@ NEXT_PUBLIC_DEMO_LOGIN=1 npm run dev    # adds "Open the demo account" to the si
 
 The stand-in picks SQL by simple rules and is not a language model. Without `NEXT_PUBLIC_DEMO_LOGIN`, sign in with the password `demo-password` and add your own model in Settings.
 
+To give visitors of a public server something similar, see [Let people try it](docs/demo.md).
+
 ### 4. Or run everything with Docker
 ```bash
 ./deploy/init-env.sh            # once: creates .env with new secrets
@@ -209,9 +213,9 @@ docker compose -f docker-compose.yml -f docker-compose.tunnel.yml logs tunnel | 
 Then create your account and set `REGISTRATION_ENABLED=false` in `.env`, so strangers cannot sign up. Run the first command again to apply it.
 
 ### 5. First run
-1. Open the app and pick a **sample dataset** (no key needed to browse the profile).
-2. Go to **Settings → Providers**, add your API key (or an Ollama URL), and click **Test connection**.
-3. Ask: *"Which category has the highest average rating?"*
+1. Create an account, open **Datasets** and upload a file, such as `sample_data/store_orders.csv`. Its profile and insights need no key.
+2. Go to **Settings → Model providers**, add your API key (or an Ollama URL), and click **Test connection**.
+3. Ask: *"Which region brings in the most revenue?"*
 
 ---
 
@@ -237,6 +241,7 @@ Backend configuration is loaded by Pydantic Settings from environment variables 
 | `SECRET_KEY` | JWT signing secret | *(generate a long random string)* |
 | `ENVIRONMENT` | `production` refuses to start with the default or a short `SECRET_KEY` | `development` |
 | `REGISTRATION_ENABLED` | Whether new accounts can be created | `true` |
+| `DEMO_MODE` | Adds **Try the demo** to the sign-in page: made-up data and no key. See [Let people try it](./docs/demo.md) | `false` |
 | `CUSTOM_MODEL_ADDRESSES_ENABLED` | Lets users enter a model address, for Ollama and OpenAI-compatible servers. Set to `false` on a shared server, because the server calls the addresses users enter | `true` |
 | `KEY_STORAGE_MODE` | `browser` (keys sent per request) or `server` (encrypted at rest) | `browser` |
 | `ENCRYPTION_KEY` | Required if `KEY_STORAGE_MODE=server` | *(32-byte base64 key)* |
@@ -256,6 +261,7 @@ Backend configuration is loaded by Pydantic Settings from environment variables 
 | `RATE_LIMIT_REQUESTS` | Requests allowed per client within the rate-limit window | `120` |
 | `RATE_LIMIT_WINDOW_SECONDS` | Rate-limit window length in seconds | `60` |
 | `CONVERSATION_RETENTION_DAYS` | Days to keep conversations nobody opened again. `0` means forever. See [What is kept](./docs/data.md) | `0` |
+| `SENTRY_DSN` | Sends unexpected errors to Sentry or a compatible server. See [Monitoring](./docs/monitoring.md) | *(empty)* |
 | `USAGE_RETENTION_DAYS` | Days to keep the log of model calls. `0` means forever | `400` |
 | `UPLOADS_PER_HOUR` | Uploads and imports for each user. `0` means no limit, also below | `60` |
 | `QUERIES_PER_HOUR` | Questions, queries and analyses for each user | `600` |
@@ -270,10 +276,12 @@ Rate limits and quotas are counted in the memory of the API process, so run one 
 
 ## 📚 Guides
 
+- [Quickstart](./docs/quickstart.md) and [questions and answers](./docs/faq.md)
 - [Dashboards, sharing, imports, metrics and privacy](./docs/features.md)
-- [Providers and running everything locally](./docs/providers.md)
+- [Providers](./docs/providers.md) and [local models](./docs/local-models.md)
 - [Selling Pro with Razorpay](./docs/payments.md)
 - [What is kept, for how long, and backups](./docs/data.md)
+- [Monitoring](./docs/monitoring.md) and [releasing](./docs/releasing.md)
 - [Security](./docs/security.md) and [performance](./docs/performance.md)
 
 ---
@@ -349,19 +357,9 @@ Full details in [PLAN.md](./PLAN.md).
 
 ## 🤝 Contributing
 
-Contributions are welcome.
+Contributions are welcome. [CONTRIBUTING.md](./CONTRIBUTING.md) explains the setup, the checks and what a pull request needs.
 
-1. Fork the repo and create a branch: `git checkout -b feature/my-feature`
-2. Install the backend development tools and Git hooks:
-   ```bash
-   cd backend
-   pip install -e ".[dev]"
-   cd ..
-   pre-commit install
-   ```
-3. Run the hooks against all tracked files before opening a PR: `pre-commit run --all-files`
-4. Run the relevant backend and frontend checks before pushing
-5. Open a pull request describing the change and how you tested it
+Something broken, an idea, a question, or just an opinion? [Open an issue](https://github.com/Slok9931/OpenAnalyst/issues/new/choose) and pick a form. Security problems go in [a private report](./SECURITY.md).
 
 ---
 

@@ -5,6 +5,8 @@ import sys
 from datetime import UTC, datetime
 from typing import Any
 
+from app.core.request_log import request_id
+
 _FIELD_VALUE = re.compile(
     r"(?i)(\b(?:api[_-]?key|encryption[_-]?key(?:[_-]?previous)?|access[_-]?token|"
     r"refresh[_-]?token|secret(?:[_-]?key)?|"
@@ -39,18 +41,18 @@ def redact_secrets(value: str) -> str:
     return _redact_text(value)
 
 
-def _sanitize(value: Any, key: str | None = None) -> Any:
+def sanitize(value: Any, key: str | None = None) -> Any:
     if key is not None and _SENSITIVE_KEYS.__contains__(key.lower().replace("-", "_")):
         return "[REDACTED]"
     if isinstance(value, str):
         return _redact_text(value)
     if isinstance(value, dict):
         return {
-            str(item_key): _sanitize(item_value, str(item_key))
+            str(item_key): sanitize(item_value, str(item_key))
             for item_key, item_value in value.items()
         }
     if isinstance(value, (list, tuple)):
-        return [_sanitize(item) for item in value]
+        return [sanitize(item) for item in value]
     if value is None or isinstance(value, (bool, int, float)):
         return value
     return _redact_text(str(value))
@@ -73,10 +75,12 @@ class JsonRedactingFormatter(logging.Formatter):
             "logger": record.name,
             "message": _redact_text(message),
         }
+        if current := request_id.get():
+            payload["request_id"] = current
 
         for key, value in record.__dict__.items():
             if key not in self._standard_fields and not key.startswith("_"):
-                payload[key] = _sanitize(value, key)
+                payload[key] = sanitize(value, key)
 
         if record.exc_info:
             payload["exception"] = _redact_text(self.formatException(record.exc_info))
@@ -99,3 +103,13 @@ def configure_logging(level: int = logging.INFO) -> None:
         handler._openanalyst_json = True
         root_logger.addHandler(handler)
     handler.setFormatter(JsonRedactingFormatter())
+    # The web server brings handlers of its own, which would print errors without hiding secrets.
+    for name in ("uvicorn", "uvicorn.error", "uvicorn.access"):
+        server_logger = logging.getLogger(name)
+        server_logger.handlers.clear()
+        server_logger.propagate = True
+    # Replaced by RequestLogMiddleware.
+    logging.getLogger("uvicorn.access").disabled = True
+    # Prints every address it calls. The call log has the calls to models.
+    for name in ("httpx", "httpx2", "httpcore", "LiteLLM"):
+        logging.getLogger(name).setLevel(logging.WARNING)

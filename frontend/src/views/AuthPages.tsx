@@ -1,6 +1,6 @@
 'use client';
-import { useMutation } from '@tanstack/react-query';
-import { Eye, EyeOff, LoaderCircle, Lock, Mail } from 'lucide-react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { Eye, EyeOff, LoaderCircle, Lock, Mail, Play } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useEffect, useState } from 'react';
 import { Link, useLocation } from '@/src/router';
@@ -36,6 +36,11 @@ function addDemoModels() {
   }
 }
 
+function addDemoMode() {
+  useProviderStore.setState({ items: [] });
+  useProviderStore.getState().add({ name: 'Demo', provider: 'demo', model: 'demo-analyst', apiKey: null, baseUrl: null });
+}
+
 const ICON = 'text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2';
 
 function AuthForm({ mode }: { mode: 'login' | 'register' }) {
@@ -57,6 +62,18 @@ function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     },
     onSuccess: (data, { email }) => {
       if (DEMO && email === DEMO_ACCOUNT.email) addDemoModels();
+      setTokens({ accessToken: data.access_token, refreshToken: data.refresh_token });
+    },
+  });
+
+  const options = useQuery({
+    queryKey: ['sign-in-options'],
+    queryFn: async ({ signal }) => (await api.GET('/api/v1/auth/options', { signal })).data!,
+  }).data;
+  const demo = useMutation({
+    mutationFn: async () => (await api.POST('/api/v1/demo')).data!,
+    onSuccess: (data) => {
+      addDemoMode();
       setTokens({ accessToken: data.access_token, refreshToken: data.refresh_token });
     },
   });
@@ -131,9 +148,20 @@ function AuthForm({ mode }: { mode: 'login' | 'register' }) {
           {DEMO && isLogin && (
             <Button variant="outline" size="lg" className="h-11 w-full" disabled={submit.isPending} onClick={() => submit.mutate(DEMO_ACCOUNT)}>Open the demo account</Button>
           )}
-          <Link to={isLogin ? '/register' : '/login'} state={state} className={buttonVariants({variant: "link", className: "px-0"})}>
+          {options?.demo && (
+            <div className="space-y-2">
+              {demo.isError && <ErrorAlert message={errorMessage(demo.error)} />}
+              <Button variant="outline" size="lg" className="h-11 w-full" disabled={demo.isPending} onClick={() => demo.mutate()}>
+                {demo.isPending ? <LoaderCircle className="animate-spin" /> : <Play />} Try the demo
+              </Button>
+              <p className="text-muted-foreground text-center text-sm">Made-up data. No account or key needed.</p>
+            </div>
+          )}
+          {!(isLogin && options?.registration === false) && (
+            <Link to={isLogin ? '/register' : '/login'} state={state} className={buttonVariants({variant: "link", className: "px-0"})}>
               {isLogin ? 'Create an account' : 'I already have an account'}
             </Link>
+          )}
         </div>
       </div>
     </main>

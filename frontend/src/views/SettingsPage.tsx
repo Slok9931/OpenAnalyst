@@ -100,7 +100,7 @@ export function SettingsPage() {
                 <Badge role="status" variant={health.isError ? 'destructive' : 'secondary'}>{health.isPending ? 'Checking…' : health.isError ? 'Cannot reach the server.' : `API status: ${health.data.status}`}</Badge>
               </div>
               <div className="p-6"><Button variant="outline" size="lg" onClick={() => void signOut()}><LogOut />Sign out</Button></div>
-              {email && <DeleteAccount email={email} />}
+              {me.data && !me.data.expires_at && <DeleteAccount email={me.data.email} />}
             </div>
           )}
           {tab === 'plan' && <PlanSettings />}

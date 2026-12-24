@@ -22,12 +22,15 @@ services:
       options: { max-size: 10m, max-file: "3" }
 
   frontend:
+    # Set by deploy/update.sh. Without a version the image is built here.
+    image: ${IMAGES:-openanalyst}-frontend:${VERSION:-latest}
     build: ./frontend
     restart: unless-stopped
     networks: [web]
     logging: *logging
 
   backend:
+    image: ${IMAGES:-openanalyst}-backend:${VERSION:-latest}
     build: ./backend
     restart: unless-stopped
     init: true
@@ -40,6 +43,7 @@ services:
       CORS_ORIGINS: ""
       UPLOAD_STORAGE_DIR: /data/uploads
       REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-true}
+      DEMO_MODE: ${DEMO_MODE:-false}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-50}
       MAX_REQUEST_SIZE_MB: ${MAX_UPLOAD_MB:-50}
       UPLOADS_PER_HOUR: ${UPLOADS_PER_HOUR:-60}
@@ -47,6 +51,7 @@ services:
       STORAGE_MB_PER_USER: ${STORAGE_MB_PER_USER:-2000}
       CONVERSATION_RETENTION_DAYS: ${CONVERSATION_RETENTION_DAYS:-0}
       USAGE_RETENTION_DAYS: ${USAGE_RETENTION_DAYS:-400}
+      SENTRY_DSN: ${SENTRY_DSN:-}
       KEY_STORAGE_MODE: browser
       # Users must not make the server open connections of their choice.
       DATABASE_CONNECTORS_ENABLED: "false"

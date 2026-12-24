@@ -25,7 +25,7 @@ of the list when its account is deleted.
 ## The daily cleanup
 
 A server with `ENVIRONMENT=production` cleans up five minutes after it starts and then once a day. It
-removes expired sessions and share links, whatever is past the days above, conversations whose
+removes expired sessions and share links, the accounts of [demo](demo.md) visitors after their day, whatever is past the days above, conversations whose
 dataset no longer exists, and stored files that no dataset has used for a day. Elsewhere, run it by hand:
 
 ```bash

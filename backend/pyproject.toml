@@ -24,6 +24,7 @@ dependencies = [
     "pydantic-settings>=2.5",
     "python-multipart>=0.0.18",
     "scipy>=1.14",
+    "sentry-sdk>=2.20,<3",
     "sqlglot>=30,<31",
     "sqlalchemy>=2.0",
     "xlrd>=2.0",
