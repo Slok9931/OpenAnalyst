@@ -18,7 +18,8 @@ from fastapi.responses import StreamingResponse
 from app.api.v1.ask import (
     MAX_SAVED_ROWS,
     describe_failure,
-    run_limited,
+    execute_sql,
+    make_masker,
     schema_and_columns,
     sse_event,
 )
@@ -33,16 +34,15 @@ from app.api.v1.providers import (
 )
 from app.data.feedback import own_examples
 from app.data.query_runner import QueryResult
-from app.data.sql_validator import validate_sql
 from app.data.visualization import visualize
 from app.llm.client import LLMClient
 from app.llm.errors import LLMConfigurationError, LLMConfigurationNotFoundError
 from app.llm.guardrails import DESTRUCTIVE_REFUSAL, is_destructive_request
+from app.llm.masking import MaskingClient
 from app.llm.recording import RecordingClient
 from app.llm.repair import Outcome, result_key, write_and_run
 from app.llm.resolver import ResolvedProvider, resolve_llm_target
 from app.llm.strategy import choose_strategy
-from app.llm.text_to_sql import TABLE_NAME
 from app.schemas.ask import CompareRequest
 
 router = APIRouter(prefix="/datasets", tags=["ask"])
@@ -81,7 +81,7 @@ async def compare_models(
         raise HTTPException(422, detail=error.message) from None
 
     profile, descriptions, metrics = dataset.profile, dataset.column_descriptions, dataset.metrics
-    learned = own_examples(db, user.id)
+    learned = [] if dataset.masked_columns is not None else own_examples(db, user.id)
     # Two local models at once compete for the same memory, so they take turns.
     local_turn = asyncio.Lock()
     queue: asyncio.Queue[tuple[str, dict[str, Any]]] = asyncio.Queue()
@@ -102,24 +102,25 @@ async def compare_models(
         client.purpose = "comparison"
         strategy = choose_strategy(target.spec, target.model)
         strategy = strategy.model_copy(update={"own_examples": learned})
+        masker = make_masker(dataset, path)
+        sender = MaskingClient(cast(LLMClient, client), masker) if masker else client
         outcome, error = Outcome(), None
         send("stage", stage="waiting")
         async with local_turn if target.spec.runs_locally else contextlib.nullcontext():
             started = time.perf_counter()
             try:
+                if masker:
+                    await asyncio.to_thread(masker.learn, path, [question])
                 schema, columns, _ = await asyncio.to_thread(
-                    schema_and_columns, path, profile, question, descriptions, metrics
+                    schema_and_columns, path, profile, question, descriptions, metrics, masker
                 )
 
                 async def execute(candidate: str) -> tuple[str, QueryResult]:
-                    safe = await asyncio.to_thread(
-                        validate_sql, candidate, columns, table_name=TABLE_NAME
-                    )
-                    return safe, await asyncio.to_thread(run_limited, safe, path)
+                    return await execute_sql(candidate, columns, path, masker)
 
                 send("stage", stage="writing_sql")
                 async for step in write_and_run(
-                    cast(LLMClient, client),
+                    cast(LLMClient, sender),
                     strategy.apply_to(target.config),
                     schema_text=schema,
                     question=question,
@@ -151,7 +152,9 @@ async def compare_models(
             ),
             row_count=len(result.rows) if result else 0,
             chart=visualize(result).model_dump() if result else None,
-            refusal=outcome.refusal,
+            refusal=(
+                masker.restore(outcome.refusal) if masker and outcome.refusal else outcome.refusal
+            ),
             error=error,
             latency_ms=latency,
             total_tokens=client.total_tokens,

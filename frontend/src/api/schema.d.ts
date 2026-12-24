@@ -606,6 +606,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/datasets/{dataset_id}/privacy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Privacy
+         * @description Whether masking is on. While it is off, `masked` holds the suggested columns.
+         */
+        get: operations["get_privacy_api_v1_datasets__dataset_id__privacy_get"];
+        /** Update Privacy */
+        put: operations["update_privacy_api_v1_datasets__dataset_id__privacy_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/providers": {
         parameters: {
             query?: never;
@@ -1283,6 +1304,11 @@ export interface components {
             /** Has Profile */
             has_profile: boolean;
             /**
+             * Masks Personal Data
+             * @default false
+             */
+            masks_personal_data: boolean;
+            /**
              * Created At
              * Format: date-time
              */
@@ -1385,6 +1411,11 @@ export interface components {
             column_count: number;
             /** Has Profile */
             has_profile: boolean;
+            /**
+             * Masks Personal Data
+             * @default false
+             */
+            masks_personal_data: boolean;
             /**
              * Created At
              * Format: date-time
@@ -1688,6 +1719,35 @@ export interface components {
              * @description Outliers as a share of non-null values
              */
             outlier_pct: number;
+        };
+        /** PrivacyColumn */
+        PrivacyColumn: {
+            /** Name */
+            name: string;
+            /**
+             * Suggested
+             * @description What the column seems to hold, if it looks personal
+             */
+            suggested: ("PERSON" | "EMAIL" | "PHONE" | "VALUE") | null;
+            /** Masked */
+            masked: boolean;
+        };
+        /** PrivacyResponse */
+        PrivacyResponse: {
+            /** Enabled */
+            enabled: boolean;
+            /** Columns */
+            columns: components["schemas"]["PrivacyColumn"][];
+        };
+        /** PrivacyUpdate */
+        PrivacyUpdate: {
+            /** Enabled */
+            enabled: boolean;
+            /**
+             * Columns
+             * @default []
+             */
+            columns: string[];
         };
         /** ProviderConfigCreate */
         ProviderConfigCreate: {
@@ -3446,6 +3506,72 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+        };
+    };
+    get_privacy_api_v1_datasets__dataset_id__privacy_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_privacy_api_v1_datasets__dataset_id__privacy_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dataset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrivacyUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PrivacyResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

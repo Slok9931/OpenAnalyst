@@ -136,6 +136,7 @@ def _to_summary_item(dataset: Dataset) -> DatasetSummaryItem:
         row_count=dataset.row_count or 0,
         column_count=dataset.column_count or 0,
         has_profile=dataset.profile is not None,
+        masks_personal_data=dataset.masked_columns is not None,
         created_at=dataset.created_at,
         updated_at=dataset.updated_at,
     )

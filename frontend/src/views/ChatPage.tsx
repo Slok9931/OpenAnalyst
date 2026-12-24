@@ -209,7 +209,7 @@ export function ChatPage() {
                 : <Button type="submit" size="lg" className="ms-auto" disabled={!datasetId || !providerId || !text.trim()}><Send /> Ask</Button>}
             </div>
           </div>
-          <p className="text-muted-foreground mt-2 text-center text-xs">Your question, column details and result rows are sent to your model provider.</p>
+          <p className="text-muted-foreground mt-2 text-center text-xs">{datasets.find((d) => d.id === datasetId)?.masks_personal_data ? 'Personal data in this dataset is hidden from the model.' : 'Your question, column details and result rows are sent to your model provider.'}</p>
         </form>
       </section>
 

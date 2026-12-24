@@ -1,5 +1,5 @@
 'use client';
-import { ArrowLeft, ChartColumn, FlaskConical, Lightbulb, MessagesSquare, Sparkles, Table2 } from 'lucide-react';
+import { ArrowLeft, ChartColumn, FlaskConical, Lightbulb, MessagesSquare, ShieldCheck, Sparkles, Table2 } from 'lucide-react';
 import { lazy, Suspense } from 'react';
 import { Link, useParams } from '@/src/router';
 
@@ -20,6 +20,7 @@ const TABS = [
   ['insights', 'Insights', Lightbulb],
   ['analyse', 'Analyse', FlaskConical],
   ['clean', 'Clean', Sparkles],
+  ['privacy', 'Privacy', ShieldCheck],
 ] as const;
 // Loaded on demand, because ECharts is large.
 const PANELS = [
@@ -27,6 +28,7 @@ const PANELS = [
   ['insights', lazy(() => import('../components/Insights'))],
   ['analyse', lazy(() => import('../components/Analyse'))],
   ['clean', lazy(() => import('../components/Cleaning'))],
+  ['privacy', lazy(() => import('../components/Privacy'))],
 ] as const;
 
 export function DatasetDetailPage() {

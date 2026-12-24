@@ -38,6 +38,7 @@ from app.data.conversations import (
 )
 from app.data.dataset_checks import build_profile_with_checks
 from app.data.feedback import own_examples
+from app.data.pii import Masker
 from app.data.query_runner import (
     QueryExecutionError,
     QueryMemoryError,
@@ -57,13 +58,14 @@ from app.llm.errors import (
     LLMConfigurationNotFoundError,
     LLMError,
 )
-from app.llm.explanation import explain_result
+from app.llm.explanation import MAX_PROMPT_ROWS, explain_result
 from app.llm.guardrails import (
     DESTRUCTIVE_REFUSAL,
     HIDDEN_VALUES_WARNING,
     hide_instructions,
     is_destructive_request,
 )
+from app.llm.masking import MaskingClient
 from app.llm.python_analysis import PythonGenerationError, generate_python
 from app.llm.recording import RecordingClient
 from app.llm.repair import Attempt, Outcome
@@ -104,12 +106,15 @@ def schema_and_columns(
     question: str,
     descriptions: dict[str, str] | None,
     metrics: dict[str, str] | None,
+    masker: Masker | None = None,
 ) -> tuple[str, dict[str, str], int]:
     profile = profile or build_profile_with_checks(path)
     if profile is None:
         raise QueryExecutionError("The dataset could not be profiled")
     columns = read_column_types(path)
     profile, hidden = hide_instructions(profile, keep=columns)
+    if masker:
+        profile = masker.profile(profile)
     schema = build_schema_text(
         profile,
         table_name=TABLE_NAME,
@@ -128,6 +133,27 @@ def run_limited(sql: str, path: Path) -> QueryResult:
         return run_query(sql, path, table_name=TABLE_NAME)
     finally:
         _query_slots.release()
+
+
+async def execute_sql(
+    candidate: str, columns: dict[str, str], path: Path, masker: Masker | None
+) -> tuple[str, QueryResult]:
+    """Check and run SQL from a model. With a masker, errors do not quote personal data."""
+    if masker is None:
+        safe = await asyncio.to_thread(validate_sql, candidate, columns, table_name=TABLE_NAME)
+        return safe, await asyncio.to_thread(run_limited, safe, path)
+    candidate = masker.restore_sql(candidate)
+    safe = await asyncio.to_thread(validate_sql, candidate, columns, table_name=TABLE_NAME)
+    try:
+        return safe, await asyncio.to_thread(run_limited, safe, path)
+    except QueryExecutionError as error:
+        raise type(error)(masker.error(str(error), safe)) from None
+
+
+def make_masker(dataset: Dataset, path: Path) -> Masker | None:
+    if dataset.masked_columns is None:
+        return None
+    return Masker(dataset.masked_columns, read_column_types(path), dataset.profile)
 
 
 def _run_code(code: str, path: Path) -> SandboxOutput:
@@ -242,13 +268,19 @@ async def ask_dataset(
         )
         for target in targets
     ]
-    learned = own_examples(db, user.id)
+    masker = make_masker(dataset, path)
+    # Saved examples can name people from any dataset, so they are left out of masked questions.
+    learned = [] if masker else own_examples(db, user.id)
     tiers = []
     for client, target in zip(clients, targets, strict=True):
         strategy = choose_strategy(target.spec, target.model)
         strategy = strategy.model_copy(update={"own_examples": learned})
         config = strategy.apply_to(target.config)
-        tiers.append(Tier(cast(LLMClient, client), config, strategy))
+        sender = MaskingClient(cast(LLMClient, client), masker) if masker else client
+        tiers.append(Tier(cast(LLMClient, sender), config, strategy))
+
+    def restore(text: str) -> str:
+        return masker.restore(text) if masker else text
 
     def purpose(name: str) -> None:
         for client in clients:
@@ -282,7 +314,7 @@ async def ask_dataset(
     def tried() -> list[dict[str, Any]]:
         return [
             {
-                key: trace.clean(value) if isinstance(value, str) else value
+                key: trace.clean(restore(value)) if isinstance(value, str) else value
                 for key, value in attempt.model_dump().items()
             }
             for attempt in attempts
@@ -290,6 +322,7 @@ async def ask_dataset(
 
     def fail(code: str, message: str, sql: str | None = None) -> str:
         sql = sql or (attempts[-1].sql if attempts else None)
+        sql = masker.restore_sql(sql) if masker and sql else sql
         save(message, sql, {"error": code, "attempts": tried()})
         return sse_event("error", {"code": code, "message": message, "sql": sql})
 
@@ -312,8 +345,11 @@ async def ask_dataset(
                 yield done()
                 return
             yield stage("planning")
+            if masker:
+                asked = [question, *(past for past, _ in history)]
+                await asyncio.to_thread(masker.learn, path, asked, [sql for _, sql in history])
             schema, columns, hidden = await asyncio.to_thread(
-                schema_and_columns, path, profile, question, descriptions, metrics
+                schema_and_columns, path, profile, question, descriptions, metrics, masker
             )
 
             if hidden:
@@ -331,8 +367,9 @@ async def ask_dataset(
                 allow_clarify=pending is None,  # Never ask twice in a row.
             )
             if route.kind == "clarify":
-                save(route.question, None, {"clarification": True, "full_question": question})
-                yield sse_event("answer", {"text": route.question, "from_model": True})
+                asking = restore(route.question)
+                save(asking, None, {"clarification": True, "full_question": question})
+                yield sse_event("answer", {"text": asking, "from_model": True})
                 yield done()
                 return
 
@@ -342,6 +379,7 @@ async def ask_dataset(
                 code = await generate_python(
                     tiers[0].client, tiers[0].config, schema_text=schema, question=question
                 )
+                code = masker.restore_code(code) if masker else code
                 yield sse_event("code", {"code": code})
                 yield stage("running")
                 output = await asyncio.to_thread(_run_code, code, path)
@@ -363,10 +401,7 @@ async def ask_dataset(
             yield stage("writing_sql")
 
             async def execute(candidate: str) -> tuple[str, QueryResult]:
-                safe = await asyncio.to_thread(
-                    validate_sql, candidate, columns, table_name=TABLE_NAME
-                )
-                return safe, await asyncio.to_thread(run_limited, safe, path)
+                return await execute_sql(candidate, columns, path, masker)
 
             outcome = Outcome()
             async for step in answer_in_tiers(
@@ -395,8 +430,9 @@ async def ask_dataset(
             )
 
             if outcome.sql is None or outcome.result is None:
-                save(outcome.refusal or "", None, {"from_model": True, "attempts": tried()})
-                yield sse_event("answer", {"text": outcome.refusal, "from_model": True})
+                refusal = restore(outcome.refusal or "")
+                save(refusal, None, {"from_model": True, "attempts": tried()})
+                yield sse_event("answer", {"text": refusal, "from_model": True})
                 yield done()
                 return
             sql, result = outcome.sql, outcome.result
@@ -418,8 +454,9 @@ async def ask_dataset(
                 tiers[active].config,
                 question=question,
                 sql=sql,
-                result=result,
+                result=masker.result(result, sql, MAX_PROMPT_ROWS) if masker else result,
             )
+            answer.text = restore(answer.text)
             saved = result.model_dump()
             saved["rows"] = saved["rows"][:MAX_SAVED_ROWS]
             save(

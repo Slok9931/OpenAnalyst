@@ -10,6 +10,7 @@ from app.api.v1.dashboards import router as dashboards_router
 from app.api.v1.datasets import router as datasets_router
 from app.api.v1.health import router as health_router
 from app.api.v1.models import router as models_router
+from app.api.v1.privacy import router as privacy_router
 from app.api.v1.providers import router as providers_router
 from app.api.v1.sharing import router as sharing_router
 from app.api.v1.usage import router as usage_router
@@ -24,6 +25,7 @@ api_router.include_router(conversations_router)
 api_router.include_router(dashboards_router)
 api_router.include_router(datasets_router)
 api_router.include_router(health_router)
+api_router.include_router(privacy_router)
 api_router.include_router(providers_router)
 api_router.include_router(models_router)
 api_router.include_router(sharing_router)

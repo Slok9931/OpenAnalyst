@@ -2,7 +2,7 @@
 import { Page, PANEL } from '../components/Page';
 
 const GROUPS = [
-  ['Data and privacy', [['Database and Google Sheets connectors', 'Read-only sources.'], ['PII masking', 'Hide personal data from models.']]],
+  ['Data and privacy', [['Database and Google Sheets connectors', 'Read-only sources.']]],
 ] as const;
 
 export function RoadmapPage() {
