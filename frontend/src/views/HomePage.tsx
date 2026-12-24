@@ -11,7 +11,7 @@ import { errorMessage } from '../api/errors';
 import { ago } from '../components/ago';
 import { Composer, ModelPicker, useChosenModels } from '../components/Composer';
 import { DashboardCard } from '../components/DashboardCard';
-import { ErrorAlert, PANEL } from '../components/Page';
+import { ErrorAlert, PANEL, usePageTitle } from '../components/Page';
 import { useConversations } from '../hooks/useConversations';
 import { useDashboards } from '../hooks/useDashboards';
 import { useDatasets } from '../hooks/useDatasets';
@@ -30,9 +30,10 @@ function Section({ title, to, children }: { title: string; to?: string; children
 }
 
 const ROW = 'hover:bg-muted/60 relative flex items-center gap-3 px-4 py-3';
-const ROW_LINK = 'block truncate text-sm font-medium outline-none after:absolute after:inset-0 focus-visible:underline';
+const ROW_LINK = 'block truncate text-sm font-medium outline-none after:absolute after:inset-0 focus-visible:underline focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset';
 
 export function HomePage() {
+  usePageTitle('Home');
   const router = useRouter();
   const datasets = useDatasets();
   const conversations = useConversations(undefined, 20);
@@ -78,7 +79,7 @@ export function HomePage() {
             {steps.map(({ done, Icon, title, text: detail, to }) => (
               <li key={title} className="hover:bg-muted/60 relative space-y-1 p-5">
                 {done ? <Check aria-label="Done" className="text-success size-5" /> : <Icon className="text-primary size-5" />}
-                <Link to={to} className={`block pt-2 font-semibold outline-none after:absolute after:inset-0 focus-visible:underline ${done ? 'text-muted-foreground' : ''}`}>{title}</Link>
+                <Link to={to} className={`block pt-2 font-semibold outline-none after:absolute after:inset-0 focus-visible:underline focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset ${done ? 'text-muted-foreground' : ''}`}>{title}</Link>
                 <p className="text-muted-foreground text-sm">{detail}</p>
               </li>
             ))}

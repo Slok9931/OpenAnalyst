@@ -12,7 +12,7 @@ import { api } from '../api/client';
 import { errorMessage } from '../api/errors';
 import { Logo } from '@/components/brand';
 import { Preview } from '@/components/preview';
-import { ErrorAlert } from '../components/Page';
+import { ErrorAlert, usePageTitle } from '../components/Page';
 
 const Brand = () => (
   <Link to="/" className="flex items-center gap-2 text-lg font-bold">
@@ -64,6 +64,7 @@ function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   }
 
   const title = isLogin ? 'Sign in' : 'Create account';
+  usePageTitle(title);
 
   return (
     <main className="grid min-h-svh bg-background lg:grid-cols-2">
@@ -111,7 +112,7 @@ function AuthForm({ mode }: { mode: 'login' | 'register' }) {
                   type="button"
                   aria-label="Show password"
                   aria-pressed={show}
-                  className="text-muted-foreground absolute top-1/2 right-3 -translate-y-1/2"
+                  className="text-muted-foreground hover:text-foreground focus-visible:ring-ring/50 absolute top-1/2 right-1.5 -translate-y-1/2 rounded-md p-2 outline-none focus-visible:ring-3"
                   onClick={() => setShow(!show)}
                 >
                   {show ? <EyeOff className="size-4" /> : <Eye className="size-4" />}

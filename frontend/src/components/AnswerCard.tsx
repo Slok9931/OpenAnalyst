@@ -94,13 +94,16 @@ export function AnswerCard({ turn, conversationId, datasetId, onRun, onAsk }: Pr
   return (
     <li className="space-y-4">
       <h2 className="bg-accent text-accent-foreground ms-auto w-fit max-w-[85%] rounded-2xl rounded-ee-md px-4 py-2.5 text-base font-medium tracking-normal whitespace-pre-wrap wrap-break-word">{turn.question}</h2>
+      {/* Read out as it changes: the step being worked on, then the answer. */}
+      <div aria-live="polite" className="space-y-4">
       {turn.stage && (
-        <p role="status" className="text-muted-foreground flex items-center gap-2 text-sm">
+        <p className="text-muted-foreground flex items-center gap-2 text-sm">
           <LoaderCircle className="size-4 animate-spin" />{STAGES[turn.stage]}
         </p>
       )}
       {turn.warning && <p className="text-muted-foreground text-sm">{turn.warning}</p>}
       {turn.answer && <RichText text={turn.answer} className="text-base leading-relaxed" />}
+      </div>
       {turn.error && <ErrorAlert message={turn.error} />}
       <Evidence turn={turn} onRun={onRun} />
       {turn.assumptions && turn.assumptions.length > 0 && (

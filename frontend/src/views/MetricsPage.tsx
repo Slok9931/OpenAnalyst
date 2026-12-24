@@ -43,7 +43,7 @@ export function MetricsPage() {
           {metrics.data.map((metric) => (
             <li key={metric.id} className="flex items-center gap-2 px-5 py-3">
               <div className="min-w-0 flex-1">
-                <h3 className="font-semibold wrap-break-word">{metric.name}</h3>
+                <h2 className="font-semibold wrap-break-word">{metric.name}</h2>
                 <code className="text-muted-foreground text-sm wrap-break-word">{metric.expression}</code>
               </div>
               <Button variant="ghost" size="icon-sm" aria-label={`Edit ${metric.name}`} onClick={() => { setForm({ id: metric.id, name: metric.name, expression: metric.expression }); save.reset(); nameInput.current?.focus(); }}><Pencil /></Button>

@@ -19,7 +19,7 @@ import { download } from '../api/download';
 import { errorMessage } from '../api/errors';
 import { AskPanel } from '../components/AskPanel';
 import { DataTable } from '../components/DataTable';
-import { ErrorAlert } from '../components/Page';
+import { ErrorAlert, usePageTitle } from '../components/Page';
 import { useDataset } from '../hooks/useDatasets';
 import { useUrlState } from '../hooks/useUrlState';
 
@@ -124,6 +124,7 @@ export function DatasetDetailPage() {
   const { datasetId = '' } = useParams();
   const dataset = useDataset(datasetId);
   useBreadcrumbLabel(dataset.data?.name ?? null);
+  usePageTitle(dataset.data?.name ?? 'Dataset');
   if (dataset.isPending) return <Skeleton role="status" aria-label="Loading" className="h-32" />;
   if (dataset.isError) return <ErrorAlert message={errorMessage(dataset.error)} />;
   return <Workspace key={datasetId} dataset={dataset.data} />;

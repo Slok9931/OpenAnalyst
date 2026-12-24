@@ -19,6 +19,7 @@ export default function Landing() {
   useEffect(() => { if (signedIn) router.replace("/home") }, [signedIn, router])
   return (
     <div className="min-h-svh bg-background">
+      <main>
       <div className="relative overflow-hidden bg-auth-panel text-auth-panel-foreground">
         <Logo className="pointer-events-none absolute inset-e-40 -bottom-32 w-4xl text-white/4" />
         <header className="relative mx-auto flex h-20 max-w-6xl items-center justify-between px-5">
@@ -49,6 +50,7 @@ export default function Landing() {
           ))}
         </ol>
       </section>
+      </main>
       <footer className="border-t py-8 text-center text-sm text-muted-foreground">OpenAnalyst, your AI data analyst.</footer>
     </div>
   )

@@ -45,6 +45,17 @@ function SearchButton() {
   )
 }
 
+const CONTENT_ID = "content"
+
+/** The first stop of the Tab key, so the whole menu does not have to be walked through on every page. */
+function SkipLink() {
+  return (
+    <a href={`#${CONTENT_ID}`} className="sr-only z-50 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:start-3 focus:top-3">
+      Skip to content
+    </a>
+  )
+}
+
 export interface AppShellProps {
   config: ShellConfig
   badges: Record<string, number>
@@ -73,7 +84,7 @@ export function AppShell({ config, badges, actions, aside, home: homeTitle, chil
   // The sidebar layout's SidebarInset is already the page's <main>, so the content there is a <div>.
   const Content = layout === "top" ? "main" : "div"
   const main = (
-    <Content className={cn("flex w-full min-w-0 flex-1 flex-col gap-6 bg-page p-4 md:p-6 rounded-b-xl", contentWidth === "contained" && "mx-auto max-w-7xl")}>
+    <Content id={CONTENT_ID} tabIndex={-1} className={cn("outline-none flex w-full min-w-0 flex-1 flex-col gap-6 bg-page p-4 md:p-6 rounded-b-xl", contentWidth === "contained" && "mx-auto max-w-7xl")}>
       {children}
     </Content>
   )
@@ -90,6 +101,7 @@ export function AppShell({ config, badges, actions, aside, home: homeTitle, chil
   if (layout === "top") {
     return (
       <BreadcrumbLabelProvider>
+        <SkipLink />
         <div className="flex min-h-svh flex-col">
           <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur supports-backdrop-filter:bg-background/80 md:px-6">
             <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
@@ -144,6 +156,7 @@ export function AppShell({ config, badges, actions, aside, home: homeTitle, chil
 
   return (
     <BreadcrumbLabelProvider>
+      <SkipLink />
       <SidebarProvider>
         <AppSidebar config={config} badges={badges} />
         {/* min-w-0 lets wide tables scroll inside their card instead of widening the page. */}
