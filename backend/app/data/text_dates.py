@@ -17,6 +17,7 @@ class DateWay:
     pattern: str  # Such as YYYY-NN-NN.
     count: int
     date_format: str | None  # None if the order of day and month is unclear.
+    either: bool = False  # Every value could be read with the day or the month first.
 
     def describe(self) -> str:
         if self.date_format:
@@ -47,29 +48,47 @@ def _format(pattern: str, first: int, second: int) -> str | None:
     return None
 
 
-def read_text_dates(run: RunQuery, name: str) -> TextDates | None:
+def _written_as(name: str) -> tuple[str, str]:
+    """SQL for the date in a value, and for how it is written."""
     part = f"regexp_extract(trim({quote(name)}), '^[0-9]+[-/.][0-9]+[-/.][0-9]+')"
     pattern = f"regexp_replace(regexp_replace({part}, '[0-9]{{4}}', 'YYYY'), '[0-9]+', 'NN', 'g')"
-    source = f"FROM dataset WHERE {quote(name)} IS NOT NULL GROUP BY 1 ORDER BY 2 DESC"
+    return part, pattern
+
+
+def _source(name: str) -> str:
+    return f"FROM dataset WHERE {quote(name)} IS NOT NULL GROUP BY 1 ORDER BY 2 DESC, 1"
+
+
+def find_date_ways(run: RunQuery, name: str) -> list[DateWay]:
+    """The ways a text column writes dates, most common first."""
+    part, pattern = _written_as(name)
 
     def piece(position: int) -> str:
         return f"MAX(TRY_CAST(split_part(regexp_replace({part}, '[/.]', '-', 'g'), '-', {position}) AS BIGINT))"
 
     rows = run(
         f"SELECT {pattern} AS pattern, COUNT(*) AS n, {piece(1)} AS a, {piece(2)} AS b "
-        f"{source} LIMIT {MAX_WAYS}"
+        f"{_source(name)} LIMIT {MAX_WAYS}"
     ).rows
-    ways = [
-        DateWay(pattern, count, _format(pattern, first or 0, second or 0))
+    return [
+        DateWay(
+            pattern,
+            count,
+            _format(pattern, first or 0, second or 0),
+            pattern.startswith("NN") and max(first or 0, second or 0) <= 12,
+        )
         for pattern, count, first, second in rows
     ]
+
+
+def read_text_dates(run: RunQuery, name: str) -> TextDates | None:
+    part, pattern = _written_as(name)
+    ways = find_date_ways(run, name)
     formats = [way.date_format for way in ways if way.date_format]
     if not formats:
         return None
     parsed = ", ".join(f"TRY_STRPTIME({part}, '{shape}')" for shape in formats)
     expression = f"CAST(COALESCE({parsed}, NULL) AS DATE)"
-    unread = run(f"SELECT COUNT({quote(name)}) - COUNT({expression}) AS unread FROM dataset").rows[
-        0
-    ][0]
-    sql = f"SELECT {pattern} AS written_as, COUNT(*) AS number_of_rows {source}"
-    return TextDates(expression, ways, int(unread), sql)
+    counted = run(f"SELECT COUNT({quote(name)}) - COUNT({expression}) AS unread FROM dataset")
+    sql = f"SELECT {pattern} AS written_as, COUNT(*) AS number_of_rows {_source(name)}"
+    return TextDates(expression, ways, int(counted.rows[0][0]), sql)

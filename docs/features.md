@@ -15,7 +15,7 @@ An answer starts with the direct reply and its key figure. When the result suppo
 
 The **Insights** tab is calculated from the full dataset without a model. It looks for groups that differ, trends, unusual values, columns that move together and data problems. If few of these exist, it adds cards marked **Overview** that describe the main columns.
 
-Dates stored as text are read even if a column mixes formats, but only when the column shows which part is the day. Otherwise those dates are left out and counted. A dataset needs at least 10 rows.
+Dates stored as text are read even if a column mixes formats, but only when the column shows which part is the day. Otherwise those dates are left out and counted. To turn such a column into real dates for questions and forecasts too, apply the fix in the **Prepare** tab. If the day and month could be either way round, it offers both readings and leaves the choice to you. A dataset needs at least 10 rows.
 
 ## Dashboards
 

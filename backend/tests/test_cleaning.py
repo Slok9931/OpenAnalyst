@@ -86,6 +86,13 @@ def test_a_step_that_does_not_fit_is_refused(
         {"operation": "fill_missing", "column": "x"},
         {"operation": "fill_missing", "column": "x", "method": "value"},
         {"operation": "convert_to_date", "column": "x", "date_format": "'; DROP TABLE data"},
+        {"operation": "trim_text", "column": "x", "other_formats": ["%Y-%m-%d"]},
+        {
+            "operation": "convert_to_date",
+            "column": "x",
+            "date_format": "%d/%m/%Y",
+            "other_formats": ["%m/%d/%Y"],
+        },
     ],
 )
 def test_incomplete_steps_are_invalid(options: dict[str, Any]) -> None:
@@ -133,6 +140,66 @@ def test_dates_that_could_be_read_two_ways_are_left_to_the_user(tmp_path: Path) 
     readings = [item for title, item in found.items() if "dates" in title]
     assert len(readings) == 2 and not any(item.recommended for item in readings)
     assert "pick one" in readings[0].detail
+
+
+def test_mixed_date_formats_are_converted_in_one_step(tmp_path: Path) -> None:
+    values = ["2024-01-31", "02/28/2024", "31-03-2024", " 2024-04-05 ", "n/a", "05/06/2024"] * 3
+    found = suggestions(tmp_path, {"day": values, "n": range(18)})
+
+    title = 'Turn "day" into dates, read as month/day/year or year-month-day or day-month-year'
+    fix = found[title]
+    assert fix.recommended and fix.affected == 15 and "mixes 3 ways" in fix.detail
+    tidy = [step("trim_text"), step("placeholders_to_missing")]
+    convert = CleaningStep.model_validate({**fix.step.model_dump(), "column": "x"})
+    days, affected = clean(tmp_path, values, *tidy, convert)
+    assert [str(day) for day in days[:6]] == [
+        "2024-01-31", "2024-02-28", "2024-03-31", "2024-04-05", "None", "2024-05-06",
+    ]  # fmt: skip
+    assert affected[-1] == 15
+
+
+def test_mixed_dates_that_are_unclear_offer_both_readings(tmp_path: Path) -> None:
+    found = suggestions(tmp_path, {"day": ["2024-01-31", "03/04/2024"] * 5, "n": range(10)})
+
+    readings = {title: item for title, item in found.items() if "dates" in title}
+    assert [title.split("read as ")[1] for title in readings] == [
+        "year-month-day or day/month/year",
+        "year-month-day or month/day/year",
+    ]
+    assert not any(item.recommended for item in readings.values())
+    assert all("pick one" in item.detail for item in readings.values())
+
+
+def test_dates_that_contradict_each_other_get_no_fix(tmp_path: Path) -> None:
+    # The same separator has the day first in one row and the month first in another.
+    values = ["2024-01-31", "25/12/2024", "12/25/2024"] * 5
+    assert not any("dates" in title for title in suggestions(tmp_path, {"day": values}))
+
+
+def test_a_converted_column_works_in_insights_and_survives_undo(client: TestClient) -> None:
+    headers = sign_up(client, "a@example.com")
+    ways = ["2023-{0:02}-{1:02}", "{0:02}/{1:02}/2023", "{1:02}-{0:02}-2023"]
+    lines = [f"{ways[(m + d) % 3].format(m, d)}, x" for m in range(1, 13) for d in range(1, 29)]
+    files = {"file": ("d.csv", "\n".join(["day,note", *lines]).encode(), "text/csv")}
+    dataset_id = client.post("/api/v1/datasets", headers=headers, files=files).json()["id"]
+    url = f"/api/v1/datasets/{dataset_id}"
+    fixes = client.get(f"{url}/cleaning", headers=headers).json()["suggestions"]
+    fix = next(item["step"] for item in fixes if item["step"]["column"] == "day")
+    trim = next(item["step"] for item in fixes if item["step"]["operation"] == "trim_text")
+
+    done = client.post(f"{url}/cleaning", headers=headers, json={"steps": [fix, trim]}).json()
+
+    assert done["log"][1]["affected"] == 336
+    forecast = {"date_column": "day", "period": "week"}
+    answer = client.post(f"{url}/forecast", headers=headers, json=forecast)
+    assert answer.status_code == 200, answer.text
+    found = client.get(f"{url}/insights", headers=headers).json()["insights"]
+    assert not any("different ways" in item["title"] for item in found)
+
+    # Undoing the other step reads the saved formats again.
+    entry = done["log"][0]["id"]
+    undone = client.delete(f"{url}/cleaning/{entry}", headers=headers).json()
+    assert undone["log"][0]["affected"] == 336
 
 
 MESSY = b"city,amount,note\nParis,10,\n paris,,\nRome,30,\nRome,30,\n"

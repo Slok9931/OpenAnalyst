@@ -1008,6 +1008,11 @@ export interface components {
             value?: string | null;
             /** Date Format */
             date_format?: ("%Y-%m-%d" | "%Y/%m/%d" | "%d/%m/%Y" | "%m/%d/%Y" | "%d-%m-%Y" | "%m-%d-%Y" | "%d.%m.%Y" | "%d %b %Y" | "%d %B %Y" | "%b %d, %Y" | "%B %d, %Y" | "%Y-%m-%d %H:%M:%S" | "%d/%m/%Y %H:%M" | "%m/%d/%Y %H:%M") | null;
+            /**
+             * Other Formats
+             * @default []
+             */
+            other_formats: ("%Y-%m-%d" | "%Y/%m/%d" | "%d/%m/%Y" | "%m/%d/%Y" | "%d-%m-%Y" | "%m-%d-%Y" | "%d.%m.%Y" | "%d %b %Y" | "%d %B %Y" | "%b %d, %Y" | "%B %d, %Y" | "%Y-%m-%d %H:%M:%S" | "%d/%m/%Y %H:%M" | "%m/%d/%Y %H:%M")[];
         };
         /** CleaningSuggestion */
         CleaningSuggestion: {

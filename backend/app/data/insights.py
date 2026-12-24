@@ -315,7 +315,7 @@ def _mixed_dates(run: RunQuery, dates: Mapping[str, TextDates]) -> Iterator[Scor
         ways = ", ".join(f"{way.count:,} as {way.describe()}" for way in found.ways[:4])
         detail = (
             f"Its dates are written in different ways: {ways}. The column is stored as text, so sorting it or grouping "
-            "it by month gives wrong results until all dates are written the same way."
+            "it by month gives wrong results. The Prepare tab can turn it into real dates."
         )
         if found.unread:
             detail += f" {found.unread:,} dates are unclear and left out here."
