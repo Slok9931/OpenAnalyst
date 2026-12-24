@@ -1196,6 +1196,16 @@ export interface components {
              */
             created_at: string;
         };
+        /** DashboardChartPreview */
+        DashboardChartPreview: {
+            /** Title */
+            title: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "bar" | "line" | "scatter" | "kpi" | "table";
+        };
         /** DashboardCreate */
         DashboardCreate: {
             /** Name */
@@ -1278,6 +1288,11 @@ export interface components {
             updated_at: string;
             /** Item Count */
             item_count: number;
+            /**
+             * Charts
+             * @description The first few charts, in order
+             */
+            charts: components["schemas"]["DashboardChartPreview"][];
         };
         /** DashboardListResponse */
         DashboardListResponse: {
@@ -2323,6 +2338,20 @@ export interface components {
              */
             estimated: boolean;
         };
+        /** UsageDay */
+        UsageDay: {
+            /**
+             * Date
+             * @description The day in UTC, as YYYY-MM-DD. Days without calls are left out
+             */
+            date: string;
+            /** Calls */
+            calls: number;
+            /** Total Tokens */
+            total_tokens: number;
+            /** Cost Usd */
+            cost_usd: number;
+        };
         /** UsageGroup */
         UsageGroup: {
             /**
@@ -2367,6 +2396,8 @@ export interface components {
             totals: components["schemas"]["UsageTotals"];
             /** Groups */
             groups: components["schemas"]["UsageGroup"][];
+            /** Days */
+            days: components["schemas"]["UsageDay"][];
         };
         /** UsageTotals */
         UsageTotals: {

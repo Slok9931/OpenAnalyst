@@ -7,7 +7,7 @@ from sqlalchemy.orm import Session
 from app.llm.types import Usage
 from app.llm.usage import CostEstimate
 from app.models import LLMCall
-from app.schemas.usage import UsageGroup, UsageTotals
+from app.schemas.usage import UsageDay, UsageGroup, UsageTotals
 
 
 def record_llm_call(
@@ -90,3 +90,29 @@ def summarize_usage(
         calls_with_unknown_cost=sum(group.calls_with_unknown_cost for group in groups),
     )
     return totals, groups
+
+
+def usage_by_day(db: Session, owner_id: UUID, since: datetime | None = None) -> list[UsageDay]:
+    day = func.date(LLMCall.created_at)
+    statement = (
+        select(
+            day,
+            func.count(LLMCall.id),
+            func.coalesce(func.sum(LLMCall.total_tokens), 0),
+            func.coalesce(func.sum(LLMCall.cost_usd), 0.0),
+        )
+        .where(LLMCall.owner_id == owner_id)
+        .group_by(day)
+        .order_by(day)
+    )
+    if since is not None:
+        statement = statement.where(LLMCall.created_at >= since)
+    return [
+        UsageDay(
+            date=str(date),
+            calls=int(calls),
+            total_tokens=int(tokens),
+            cost_usd=round(float(cost), 8),
+        )
+        for date, calls, tokens, cost in db.execute(statement)
+    ]

@@ -6,7 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.data.query_runner import QueryResult
 from app.data.sql_validator import MAX_SQL_CHARS
-from app.data.visualization import Visualization
+from app.data.visualization import ChartKind, Visualization
 
 MAX_ITEMS = 30
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
@@ -69,8 +69,14 @@ class DashboardSummary(BaseModel):
     updated_at: datetime
 
 
+class DashboardChartPreview(BaseModel):
+    title: str
+    kind: ChartKind
+
+
 class DashboardListItem(DashboardSummary):
     item_count: int
+    charts: list[DashboardChartPreview] = Field(description="The first few charts, in order")
 
 
 class DashboardListResponse(BaseModel):

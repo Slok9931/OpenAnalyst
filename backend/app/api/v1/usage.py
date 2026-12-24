@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.api.v1.auth import get_current_user
 from app.core.database import get_db
-from app.llm.call_log import summarize_usage
+from app.llm.call_log import summarize_usage, usage_by_day
 from app.models import User
 from app.schemas.usage import UsageSummaryResponse
 
@@ -23,4 +23,6 @@ def usage_summary(
 ) -> UsageSummaryResponse:
     since = datetime.now(UTC) - timedelta(days=days) if days is not None else None
     totals, groups = summarize_usage(db, user.id, since)
-    return UsageSummaryResponse(since=since, totals=totals, groups=groups)
+    return UsageSummaryResponse(
+        since=since, totals=totals, groups=groups, days=usage_by_day(db, user.id, since)
+    )

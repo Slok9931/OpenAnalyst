@@ -24,6 +24,7 @@ from app.exports.report import dashboard_sections, to_html
 from app.models import Dashboard, DashboardItem, User
 from app.schemas.dashboard import (
     MAX_ITEMS,
+    DashboardChartPreview,
     DashboardCreate,
     DashboardItemCreate,
     DashboardListItem,
@@ -31,6 +32,8 @@ from app.schemas.dashboard import (
     DashboardResponse,
     DashboardUpdate,
 )
+
+PREVIEW_CHARTS = 4
 
 router = APIRouter(prefix="/dashboards", tags=["dashboards"])
 
@@ -73,6 +76,17 @@ def list_dashboards(db: DatabaseSession, user: AuthenticatedUser) -> DashboardLi
         .group_by(Dashboard.id)
         .order_by(Dashboard.updated_at.desc())
     )
+    charts: dict[UUID, list[DashboardChartPreview]] = {}
+    pinned = db.execute(
+        select(DashboardItem.dashboard_id, DashboardItem.title, DashboardItem.chart)
+        .join(Dashboard)
+        .where(Dashboard.owner_id == user.id)
+        .order_by(DashboardItem.position)
+    )
+    for dashboard_id, title, chart in pinned:
+        shown = charts.setdefault(dashboard_id, [])
+        if len(shown) < PREVIEW_CHARTS:
+            shown.append(DashboardChartPreview(title=title, kind=chart["kind"]))
     items = []
     for dashboard, count in rows:
         items.append(
@@ -82,6 +96,7 @@ def list_dashboards(db: DatabaseSession, user: AuthenticatedUser) -> DashboardLi
                 created_at=dashboard.created_at,
                 updated_at=dashboard.updated_at,
                 item_count=count,
+                charts=charts.get(dashboard.id, []),
             )
         )
     return DashboardListResponse(items=items)
