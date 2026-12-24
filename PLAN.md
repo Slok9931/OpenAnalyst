@@ -266,8 +266,8 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Data lifecycle: delete-my-data option, retention policy, backups
 
 ### Done when
-- [ ] No critical or high findings remain open
-- [ ] E2E suite passes in CI
+- [x] No critical or high findings remain open
+- [x] E2E suite passes in CI
 
 ---
 
