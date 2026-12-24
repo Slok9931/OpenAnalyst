@@ -22,12 +22,15 @@ services:
       options: { max-size: 10m, max-file: "3" }
 
   frontend:
+    # Set by deploy/update.sh. Without a version the image is built here.
+    image: ${IMAGES:-openanalyst}-frontend:${VERSION:-latest}
     build: ./frontend
     restart: unless-stopped
     networks: [web]
     logging: *logging
 
   backend:
+    image: ${IMAGES:-openanalyst}-backend:${VERSION:-latest}
     build: ./backend
     restart: unless-stopped
     init: true

@@ -1,0 +1,83 @@
+name: Release
+# A tag such as v1.0.0 runs every check, publishes the images, and updates the server if there is one.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+*']
+permissions:
+  contents: read
+concurrency:
+  group: release
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+  images:
+    needs: checks
+    strategy:
+      matrix:
+        # Each on its own kind of processor, because emulating one takes many times longer.
+        include:
+          - { runner: ubuntu-latest, arch: amd64, app: backend }
+          - { runner: ubuntu-24.04-arm, arch: arm64, app: backend }
+          - { runner: ubuntu-latest, arch: amd64, app: frontend }
+          - { runner: ubuntu-24.04-arm, arch: arm64, app: frontend }
+    runs-on: ${{ matrix.runner }}
+    permissions: { contents: read, packages: write }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and push for one processor
+        env:
+          APP: ${{ matrix.app }}
+          ARCH: ${{ matrix.arch }}
+          TOKEN: ${{ github.token }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-$APP"
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker build --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            -t "$image:${GITHUB_REF_NAME#v}-$ARCH" "$APP"
+          docker push "$image:${GITHUB_REF_NAME#v}-$ARCH"
+  publish:
+    needs: images
+    runs-on: ubuntu-latest
+    permissions: { contents: write, packages: write }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Join both processors under one name
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          version=${GITHUB_REF_NAME#v}
+          for app in backend frontend; do
+            image="ghcr.io/${GITHUB_REPOSITORY,,}-$app"
+            tags=(-t "$image:$version")
+            # A trial version such as v1.0.0-rc1 is not what people get by default.
+            [[ "$version" == *-* ]] || tags+=(-t "$image:latest")
+            docker buildx imagetools create "${tags[@]}" "$image:$version-amd64" "$image:$version-arm64"
+          done
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="docs/releases/$GITHUB_REF_NAME.md"
+          if [ -f "$notes" ]; then notes=(--notes-file "$notes"); else notes=(--generate-notes); fi
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --draft --title "$GITHUB_REF_NAME" "${notes[@]}"
+  # Runs once the repository has the variable DEPLOY_HOST. See docs/releasing.md.
+  deploy:
+    needs: publish
+    if: vars.DEPLOY_HOST != '' && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Update the server
+        env:
+          HOST: ${{ vars.DEPLOY_HOST }}
+          SSH_USER: ${{ vars.DEPLOY_USER || 'ubuntu' }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          umask 077
+          mkdir -p ~/.ssh
+          echo "$KEY" > ~/.ssh/deploy
+          echo "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy -o StrictHostKeyChecking=yes "$SSH_USER@$HOST" \
+            "sudo /opt/openanalyst/deploy/update.sh $GITHUB_REF_NAME"

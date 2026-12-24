@@ -63,6 +63,7 @@ Create an `A` record that points to the server, set `SITE_ADDRESS=example.com` i
 | Update to the newest version (makes a backup first) | `sudo bash deploy/oracle/setup.sh` |
 | See what is running | `sudo docker compose ps` |
 | Read the log | `sudo docker compose logs -f backend` |
+| Move to a released version, and back if it fails | `sudo deploy/update.sh v1.0.0` ([more](releasing.md)) |
 | Back up now | `sudo deploy/backup.sh` |
 | Restore a backup | `sudo deploy/restore.sh 20261224-030000` |
 | Check the app from outside | `deploy/smoke.sh https://<address>` (while registration is open) |
