@@ -72,11 +72,17 @@ def _text_table(columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> str:
     return "\n".join(lines)
 
 
+def _cell_text(value: object) -> str:
+    """Ten digits hide float noise such as 0.30000000000000004."""
+    if isinstance(value, float):
+        value = f"{value:.10g}"
+    return "" if value is None else svg_text(value)
+
+
 def html_table(columns: Sequence[str], rows: Sequence[Sequence[Any]]) -> str:
     head = "".join(f"<th>{svg_text(name)}</th>" for name in columns)
     body = "".join(
-        "<tr>" + "".join(f"<td>{'' if v is None else svg_text(v)}</td>" for v in row) + "</tr>"
-        for row in rows
+        "<tr>" + "".join(f"<td>{_cell_text(v)}</td>" for v in row) + "</tr>" for row in rows
     )
     return f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
 

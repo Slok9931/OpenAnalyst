@@ -37,7 +37,7 @@ export function themeOption(option: any, colors: ChartColors): any {
   const axis = (value: any) => {
     const styled = list(value).map((a) => ({
       ...a,
-      axisLabel: { ...a.axisLabel, ...label },
+      axisLabel: { hideOverlap: true, ...a.axisLabel, ...label },
       nameTextStyle: { ...a.nameTextStyle, ...label },
       axisLine: { ...a.axisLine, ...line },
       splitLine: { ...a.splitLine, ...line },

@@ -27,6 +27,11 @@ Most "chat with your data" tools lock you into one model, hide how answers were 
 - 📊 Interactive **Apache ECharts** visualizations, editable by chat ("make it a bar chart, top 10")
 - 🧾 Transparent results: view, edit, and re-run the generated SQL/Python
 - 📤 Export analyses as `.ipynb`, Python script, HTML, or PDF
+- 💡 One-click insights, statistical tests and forecasts, computed from your data without a model
+- 🧹 Suggested data fixes that you approve and can undo
+- 📌 Dashboards: pin charts, drag to arrange, share a read-only link that expires
+- 🔗 Import from PostgreSQL, MySQL and Google Sheets
+- 📐 Metrics: define "revenue = SUM(price × quantity)" once and use it in every question
 
 ### Bring-your-own-key
 - 🔑 Add keys for multiple providers and switch models per chat
@@ -44,7 +49,7 @@ Most "chat with your data" tools lock you into one model, hide how answers were 
 ### Safety
 - 🛡️ Generated code runs in a **sandbox** (no network, CPU/memory/time limits)
 - 🔒 API keys are never logged, and are encrypted at rest if stored server-side
-- 🕶️ Optional PII masking before data samples are sent to a model
+- 🕶️ Optional masking of names, emails and phone numbers before anything is sent to a model
 
 ---
 
@@ -163,7 +168,7 @@ Authentication endpoints are available under `/api/v1/auth`: `POST /register`, `
 ```bash
 cd frontend
 npm install
-cp .env.example .env               # set VITE_API_URL=http://localhost:8000
+cp .env.example .env               # set NEXT_PUBLIC_API_URL=http://localhost:8000
 npm run dev
 ```
 App: http://localhost:5173
@@ -208,6 +213,7 @@ Backend configuration is loaded by Pydantic Settings from environment variables 
 | `LLM_MAX_RETRIES` | Retries for rate limits, provider outages and connection errors | `2` |
 | `LLM_RETRY_BASE_DELAY_SECONDS` | First retry delay; later delays double with jitter | `1.0` |
 | `SANDBOX_BACKEND` | `docker`, `e2b`, or `local-dev` (⚠️ unsafe) | `docker` |
+| `DATABASE_CONNECTORS_ENABLED` | Lets users import tables from PostgreSQL and MySQL. Set to `false` on a shared server, because the server opens connections to the hosts users enter | `true` |
 | `MAX_UPLOAD_MB` | Upload limit | `200` |
 | `UPLOAD_STORAGE_DIR` | Local directory for uploaded dataset files | `./storage/uploads` |
 | `MAX_REQUEST_SIZE_MB` | Maximum size for any request body | `200` |
@@ -218,6 +224,13 @@ Backend configuration is loaded by Pydantic Settings from environment variables 
 The API rate limiter stores counters in process memory. Each server worker enforces its own limit; use a shared store such as Redis when deploying multiple workers or instances.
 
 > **Never commit `.env` files or API keys.** `.env` is listed in `.gitignore`.
+
+---
+
+## 📚 Guides
+
+- [Dashboards, sharing, imports, metrics and privacy](./docs/features.md)
+- [Providers and running everything locally](./docs/providers.md)
 
 ---
 
@@ -241,7 +254,7 @@ Model names and capabilities change often. Check your provider's current documen
 - **Generated code is untrusted.** It only runs inside the sandbox, never in the API process.
 - **Keys:** never logged, redacted from tracebacks, never embedded in generated code, never placed in URLs.
 - **Uploads:** size/type validated, stored per user, deletable on request.
-- **Data sent to models:** only the schema, profile statistics, and small samples, never the full dataset. Use local models for sensitive data.
+- **Data sent to models:** only the schema, profile statistics, and small samples, never the full dataset. Turn on **Privacy** for a dataset to hide personal data, or use local models for sensitive data. [Details and limits](./docs/features.md#hiding-personal-data).
 - Found a vulnerability? Please open a private security advisory instead of a public issue.
 
 ---
@@ -278,12 +291,12 @@ The report shows accuracy (overall and per difficulty), SQL repair retries, medi
 ## 🗺️ Roadmap
 
 - [ ] MVP: upload, profile, chat → SQL, ECharts, BYOK
-- [ ] Notebook/script export, saved sessions
+- [x] Notebook/script export, saved sessions
 - [ ] Sandboxed execution and repair loop
 - [x] Small-model optimization and benchmark suite
-- [ ] Dashboards and shareable links
-- [ ] Database connectors (Postgres, MySQL) and Google Sheets
-- [ ] Semantic layer (metric definitions)
+- [x] Dashboards and shareable links
+- [x] Database connectors (Postgres, MySQL) and Google Sheets
+- [x] Semantic layer (metric definitions)
 - [ ] Multi-user workspaces
 
 Full details in [PLAN.md](./PLAN.md).

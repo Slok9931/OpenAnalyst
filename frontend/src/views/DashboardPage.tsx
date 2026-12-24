@@ -24,9 +24,9 @@ import { ShareDialog } from '../components/ShareDialog';
 import { type Dashboard, type DashboardItem, useDashboard, useDashboardChange } from '../hooks/useDashboards';
 
 /** Text that turns into an input when pressed, and saves on Enter or when left. */
-function EditableText({ value, label, max, className, onSave }: { value: string; label: string; max: number; className?: string; onSave: (value: string) => void }) {
+function EditableText({ value, text = value, label, max, className, onSave }: { value: string; text?: string; label: string; max: number; className?: string; onSave: (value: string) => void }) {
   const [editing, setEditing] = useState(false);
-  if (!editing) return <button type="button" aria-label={`${label}: ${value}. Press to rename`} className={`hover:bg-muted -mx-1.5 max-w-full rounded-md px-1.5 text-left wrap-break-word ${className}`} onClick={() => setEditing(true)}>{value}</button>;
+  if (!editing) return <button type="button" aria-label={`${label}: ${value}. Press to rename`} className={`hover:bg-muted -mx-1.5 max-w-full rounded-md px-1.5 text-left wrap-break-word ${className}`} onClick={() => setEditing(true)}>{text}</button>;
   return (
     <input
       autoFocus aria-label={label} defaultValue={value} maxLength={max} className={`bg-card w-full rounded-md border px-1.5 ${className}`}
@@ -97,7 +97,7 @@ function Board({ dashboard }: { dashboard: Dashboard }) {
   return (
     <Page
       title={dashboard.name}
-      description={<EditableText value={dashboard.name} label="Dashboard name" max={120} onSave={(name) => update.mutate({ name })} />}
+      description={<EditableText value={dashboard.name} text="Rename" label="Dashboard name" max={120} onSave={(name) => update.mutate({ name })} />}
       actions={
         <>
           <ShareDialog dashboardId={id} />

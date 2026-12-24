@@ -64,6 +64,13 @@ def test_nothing_from_the_data_becomes_markup() -> None:
     assert "onerror" not in tags.attributes and "src" not in tags.attributes
 
 
+def test_numbers_are_shown_without_float_noise() -> None:
+    table = Table(columns=["n"], rows=[[11002.949999999999], [0.1 + 0.2], [1234567], [None]])
+    html = to_html("T", [Section(title="T", tables=[table])])
+    for cell in ("11002.95", "0.3", "1234567", ""):
+        assert f"<td>{cell}</td>" in html
+
+
 def test_long_tables_say_that_they_are_cut() -> None:
     rows = [[f"row{number}"] for number in range(MAX_ROWS + 1)]
     html = to_html("T", [Section(title="T", tables=[Table(columns=["a"], rows=rows)])])
