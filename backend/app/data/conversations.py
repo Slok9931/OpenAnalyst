@@ -38,22 +38,22 @@ def add_message(
     content: str,
     sql: str | None = None,
     metadata: dict[str, Any] | None = None,
-) -> None:
+) -> UUID:
     now = datetime.now(UTC)
-    db.add(
-        Message(
-            conversation_id=conversation_id,
-            role=role,
-            content=content,
-            sql_query=sql,
-            result_metadata=metadata,
-            created_at=now,
-        )
+    message = Message(
+        conversation_id=conversation_id,
+        role=role,
+        content=content,
+        sql_query=sql,
+        result_metadata=metadata,
+        created_at=now,
     )
+    db.add(message)
     conversation = db.get(Conversation, conversation_id)
     if conversation is not None:
         conversation.updated_at = now
     db.commit()
+    return message.id
 
 
 def recent_turns(db: Session, conversation_id: UUID) -> list[tuple[str, str]]:

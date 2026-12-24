@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
+from app.schemas.feedback import FeedbackItem
+
 
 class ConversationItem(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -28,6 +30,7 @@ class MessageItem(BaseModel):
     content: str
     sql_query: str | None
     result_metadata: dict[str, Any] | None
+    feedback: FeedbackItem | None = None
     created_at: datetime
 
 

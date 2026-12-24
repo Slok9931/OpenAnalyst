@@ -5,7 +5,9 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 
 import type { Turn } from '../api/ask';
+import { FeedbackBar } from './FeedbackBar';
 import { ErrorAlert, PANEL } from './Page';
+import { PinButton } from './PinButton';
 import { ResultTable } from './ResultTable';
 
 // Loaded on demand, because ECharts is large.
@@ -17,7 +19,7 @@ const STAGES: Record<string, string> = {
 const SUMMARY = 'flex w-fit cursor-pointer list-none items-center gap-1.5 text-sm font-medium [&::-webkit-details-marker]:hidden';
 const CHEVRON = 'text-muted-foreground size-4 transition-transform group-open:rotate-90';
 
-export function AnswerCard({ turn, onRun }: { turn: Turn; onRun: (sql: string) => void }) {
+export function AnswerCard({ turn, conversationId, datasetId, onRun }: { turn: Turn; datasetId: string; conversationId: string | null; onRun: (sql: string) => void }) {
   const [sql, setSql] = useState(turn.sql ?? '');
   useEffect(() => setSql(turn.sql ?? ''), [turn.sql]);
   const [copied, setCopied] = useState(false);
@@ -66,6 +68,14 @@ export function AnswerCard({ turn, onRun }: { turn: Turn; onRun: (sql: string) =
         )}
         {chart?.note && <p className="text-muted-foreground text-sm">{chart.note}</p>}
         {result && <ResultTable columns={result.columns.map((c) => c.name)} rows={result.rows} />}
+        {turn.assumptions && turn.assumptions.length > 0 && (
+          <details className="group" open>
+            <summary className={SUMMARY}><ChevronRight className={CHEVRON} />Assumptions</summary>
+            <ul className="text-muted-foreground mt-2 list-disc space-y-1 ps-6 text-sm">
+              {turn.assumptions.map((item) => <li key={item.text} className="wrap-break-word">{item.text}</li>)}
+            </ul>
+          </details>
+        )}
         {turn.sql && (
           <details className="group">
             <summary className={SUMMARY}><ChevronRight className={CHEVRON} />SQL query</summary>
@@ -86,6 +96,8 @@ export function AnswerCard({ turn, onRun }: { turn: Turn; onRun: (sql: string) =
             </div>
           </details>
         )}
+        {result && turn.sql && !turn.stage && <PinButton key={turn.sql} item={{ dataset_id: datasetId, title: turn.question, sql: turn.sql, note: turn.answer }} />}
+        {conversationId && turn.messageId && <FeedbackBar key={turn.messageId} conversationId={conversationId} messageId={turn.messageId} sql={turn.sql} initial={turn.feedback} />}
         {usage && (
           <p className="text-muted-foreground border-t pt-3 text-xs">
             {usage.total_tokens.toLocaleString()} tokens

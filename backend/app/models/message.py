@@ -9,6 +9,7 @@ from app.models.base import Base
 
 if TYPE_CHECKING:
     from app.models.conversation import Conversation
+    from app.models.feedback import Feedback
 
 
 class Message(Base):
@@ -25,3 +26,6 @@ class Message(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     conversation: Mapped["Conversation"] = relationship(back_populates="messages")
+    feedback: Mapped["Feedback | None"] = relationship(
+        back_populates="message", cascade="all, delete-orphan"
+    )

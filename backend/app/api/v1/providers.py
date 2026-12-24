@@ -3,7 +3,7 @@ import time
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
@@ -28,7 +28,8 @@ from app.llm.key_store import (
     delete_provider_config,
     list_provider_configs,
 )
-from app.llm.providers import list_providers
+from app.llm.ollama import OllamaStatus, check_ollama
+from app.llm.providers import build_llm_config, list_providers
 from app.llm.resolver import resolve_llm_target
 from app.llm.types import CompletionRequest, Message
 from app.llm.usage import estimate_cost
@@ -103,6 +104,19 @@ def list_supported_providers(
             ProviderInfo.model_validate(spec, from_attributes=True) for spec in list_providers()
         ],
     )
+
+
+@router.get("/ollama/status", response_model=OllamaStatus)
+async def ollama_status(
+    user: AuthenticatedUser, api_base: Annotated[str | None, Query(max_length=1024)] = None
+) -> OllamaStatus:
+    """Whether Ollama answers, what it has installed, and which models suit this app."""
+    try:
+        config = build_llm_config("ollama", "any", api_key=None, api_base=api_base or None)
+    except LLMConfigurationError as exc:
+        raise HTTPException(status_code=422, detail=exc.message) from None
+    assert config.api_base is not None  # Ollama has a default.
+    return await check_ollama(config.api_base)
 
 
 @router.get("/configs", response_model=ProviderConfigListResponse)

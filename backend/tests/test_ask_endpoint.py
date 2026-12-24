@@ -101,6 +101,7 @@ def test_streams_every_step_and_records_usage(client: TestClient, fake: FakeClie
         "sql",
         "result",
         "chart",
+        "assumptions",
         "explaining",
         "answer",
         "done",

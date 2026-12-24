@@ -32,6 +32,7 @@ class DatasetSummaryItem(BaseModel):
     row_count: int
     column_count: int
     has_profile: bool
+    masks_personal_data: bool = False
     created_at: datetime
     updated_at: datetime
 

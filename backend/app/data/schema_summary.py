@@ -30,10 +30,10 @@ WIDE_TABLE_COLUMNS = 30
 MAX_SAMPLE_VALUES = 3
 MAX_VALUE_CHARS = 40
 MAX_DESCRIPTION_CHARS = 120
-MAX_METRIC_CHARS = 160
+MAX_METRIC_CHARS = 400
 MAX_OMITTED_NAMES = 20
 
-_STOP_WORDS = frozenset(
+STOP_WORDS = frozenset(
     [
         "a",
         "an",
@@ -120,7 +120,7 @@ def _stems(text: str) -> set[str]:
 
 def question_terms(question: str) -> set[str]:
     """The words of a question that say what it is about."""
-    return _stems(question) - _STOP_WORDS
+    return _stems(question) - STOP_WORDS
 
 
 def _sanitize_text(value: str, max_length: int) -> str:

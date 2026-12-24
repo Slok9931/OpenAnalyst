@@ -1,30 +1,25 @@
 'use client';
 import { Dropdown } from '@/components/dropdown';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { type FormEvent, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
-import { api, type Schemas } from '../api/client';
+import type { Schemas } from '../api/client';
 import { errorMessage } from '../api/errors';
-import { useConnectionTest, useModels } from '../hooks/useProviders';
-import { useProviderStore } from '../store/providerStore';
+import { useConnectionTest, useModels, useSaveProvider } from '../hooks/useProviders';
 import { ErrorAlert } from './Page';
 import { TestStatus } from './TestStatus';
 
 const EMPTY = { name: '', model: '', apiKey: '', baseUrl: '' };
 
 export function ProviderForm({ registry }: { registry: Schemas['ProviderRegistryResponse'] }) {
-  const onServer = registry.key_storage_mode === 'server';
   const [providerId, setProviderId] = useState(registry.providers[0]?.id ?? '');
   const [fields, setFields] = useState(EMPTY);
   const spec = registry.providers.find((item) => item.id === providerId);
   const models = useModels(providerId);
   const test = useConnectionTest();
-  const addLocal = useProviderStore((state) => state.add);
-  const queryClient = useQueryClient();
 
   const values = () => ({
     provider: providerId,
@@ -33,21 +28,9 @@ export function ProviderForm({ registry }: { registry: Schemas['ProviderRegistry
     baseUrl: (spec?.supports_api_base && fields.baseUrl.trim()) || null,
   });
 
-  const save = useMutation({
-    gcTime: 0,
-    mutationFn: async () => {
-      const { apiKey, baseUrl, ...rest } = values();
-      const name = fields.name.trim() || (spec?.display_name ?? providerId);
-      if (!onServer) return addLocal({ ...rest, name, apiKey, baseUrl });
-      await api.POST('/api/v1/providers/configs', {
-        body: { ...rest, name, api_key: apiKey, base_url: baseUrl },
-      });
-      await queryClient.invalidateQueries({ queryKey: ['provider-configs'] });
-    },
-    onSuccess: () => {
-      setFields(EMPTY);
-      test.reset();
-    },
+  const save = useSaveProvider(() => {
+    setFields(EMPTY);
+    test.reset();
   });
 
   function set(key: keyof typeof EMPTY, value: string) {
@@ -58,7 +41,7 @@ export function ProviderForm({ registry }: { registry: Schemas['ProviderRegistry
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
-    save.mutate();
+    save.mutate({ ...values(), name: fields.name.trim() || (spec?.display_name ?? providerId) });
   }
 
   function runTest(form: HTMLFormElement) {

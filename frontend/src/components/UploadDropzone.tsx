@@ -1,11 +1,12 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
-import { CloudUpload } from 'lucide-react';
+import { CloudUpload, Lightbulb } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
+import { Link } from '@/src/router';
 
 import { ACCEPTED, type Upload, useUploadStore } from '../store/uploadStore';
 
@@ -85,6 +86,9 @@ export function UploadDropzone() {
               >
                 {statusText(upload)}
               </span>
+              {upload.datasetId && (
+                <Link to={`/datasets/${upload.datasetId}?tab=insights`} className={buttonVariants({ size: 'sm' })}><Lightbulb /> Show insights</Link>
+              )}
               {upload.status !== 'uploading' && (
                 <Button variant="ghost" size="sm" onClick={() => dismiss(upload.id)}>
                   {upload.status === 'queued' ? 'Cancel' : 'Dismiss'}

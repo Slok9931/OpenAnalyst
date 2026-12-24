@@ -11,7 +11,7 @@ from typing import Any, cast
 
 from pydantic import BaseModel
 
-from app.api.v1.ask import _schema_and_columns
+from app.api.v1.ask import schema_and_columns
 from app.data.dataset_checks import build_profile_with_checks
 from app.data.duckdb_store import convert_to_parquet
 from app.data.query_runner import QueryExecutionError, QueryResult, run_query
@@ -200,7 +200,7 @@ async def _answer(
     if is_destructive_request(question.question):
         return
     schema, columns, _ = await asyncio.to_thread(
-        _schema_and_columns, dataset.path, dataset.profile, question.question, None, None
+        schema_and_columns, dataset.path, dataset.profile, question.question, None, None
     )
     route = await choose_route(
         tiers[0].client,

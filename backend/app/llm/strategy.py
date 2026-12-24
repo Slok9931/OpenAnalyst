@@ -5,6 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.llm.examples import Example
 from app.llm.providers import ProviderSpec
 from app.llm.types import LLMConfig
 
@@ -29,6 +30,8 @@ class Strategy(BaseModel):
     # Write this many queries for a hard question and keep the result most of them agree on.
     samples: int = Field(default=1, ge=1, le=7)
     examples: int = Field(default=0, ge=0, le=5)
+    # Queries the user approved, which also become examples. See app/data/feedback.py.
+    own_examples: tuple[Example, ...] = ()
 
     def apply_to(self, config: LLMConfig) -> LLMConfig:
         """The settings that hold for every call: routing, writing and explaining."""

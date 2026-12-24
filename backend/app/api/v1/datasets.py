@@ -10,8 +10,9 @@ from uuid import UUID, uuid4
 
 import duckdb
 from fastapi import APIRouter, Depends, File, HTTPException, Query, Response, UploadFile, status
+from fastapi.responses import FileResponse
 from pydantic import ValidationError
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.api.v1.auth import get_current_user
@@ -22,7 +23,8 @@ from app.data.csv_loader import CsvLoadError, detect_encoding
 from app.data.dataset_checks import build_profile_with_checks
 from app.data.duckdb_store import DatasetConversionError, convert_to_parquet
 from app.data.json_values import json_value
-from app.models import Dataset, User
+from app.exports.files import attachment
+from app.models import DashboardItem, Dataset, User
 from app.schemas.dataset import (
     DatasetColumnItem,
     DatasetColumnsResponse,
@@ -134,6 +136,7 @@ def _to_summary_item(dataset: Dataset) -> DatasetSummaryItem:
         row_count=dataset.row_count or 0,
         column_count=dataset.column_count or 0,
         has_profile=dataset.profile is not None,
+        masks_personal_data=dataset.masked_columns is not None,
         created_at=dataset.created_at,
         updated_at=dataset.updated_at,
     )
@@ -160,6 +163,62 @@ def list_datasets(
     return DatasetListResponse(items=items, total=int(total), limit=limit, offset=offset)
 
 
+def store_dataset(
+    db: Session,
+    user: User,
+    *,
+    source: Path,
+    source_format: str,
+    name: str,
+    original_filename: str,
+    file_format: str,
+    storage_dir: Path,
+) -> DatasetUploadResponse:
+    """Convert a file to Parquet, profile it and add it to the user's datasets."""
+    dataset_id = uuid4()
+    stored_path = storage_dir / f"{dataset_id}.parquet"
+    converted_path = storage_dir / f".{dataset_id}.parquet.tmp"
+    try:
+        try:
+            converted = convert_to_parquet(source, source_format, converted_path)
+        except DatasetConversionError as error:
+            raise HTTPException(
+                status_code=422, detail="Uploaded dataset could not be parsed"
+            ) from error
+        os.replace(converted.path, stored_path)
+        dataset = Dataset(
+            id=dataset_id,
+            owner_id=user.id,
+            name=name[:255] or "Untitled dataset",
+            original_filename=original_filename[:255],
+            storage_path=str(stored_path),
+            file_format=file_format,
+            file_size_bytes=source.stat().st_size,
+            row_count=converted.row_count,
+            column_count=converted.column_count,
+            profile=build_profile_with_checks(stored_path),
+        )
+        db.add(dataset)
+        db.commit()
+        db.refresh(dataset)
+    except Exception:
+        db.rollback()
+        stored_path.unlink(missing_ok=True)
+        raise
+    finally:
+        converted_path.unlink(missing_ok=True)
+    return DatasetUploadResponse(
+        id=dataset.id,
+        name=dataset.name,
+        original_filename=dataset.original_filename,
+        file_format=dataset.file_format,
+        file_size_bytes=dataset.file_size_bytes,
+        row_count=dataset.row_count or 0,
+        column_count=dataset.column_count or 0,
+        created_at=dataset.created_at,
+    )
+
+
 @router.post("", response_model=DatasetUploadResponse, status_code=status.HTTP_201_CREATED)
 def upload_dataset(
     file: UploadedFile,
@@ -176,8 +235,6 @@ def upload_dataset(
 
     storage_dir.mkdir(parents=True, exist_ok=True)
     temp_path: Path | None = None
-    converted_path: Path | None = None
-    stored_path: Path | None = None
     file_size = 0
     prefix = f"{uuid4().hex}_"
     try:
@@ -197,54 +254,19 @@ def upload_dataset(
             raise HTTPException(status_code=400, detail="Uploaded file is empty")
         _validate_file_content(temp_path, extension, file_size)
 
-        dataset_id = uuid4()
-        converted_path = storage_dir / f".{dataset_id}.parquet.tmp"
-        try:
-            converted = convert_to_parquet(temp_path, extension[1:], converted_path)
-        except DatasetConversionError as error:
-            raise HTTPException(
-                status_code=422, detail="Uploaded dataset could not be parsed"
-            ) from error
-        stored_path = storage_dir / f"{dataset_id}.parquet"
-        os.replace(converted.path, stored_path)
-        converted_path = None
-        profile = build_profile_with_checks(stored_path)
-
-        dataset = Dataset(
-            id=dataset_id,
-            owner_id=user.id,
-            name=Path(original_filename).stem[:255] or "Untitled dataset",
+        return store_dataset(
+            db,
+            user,
+            source=temp_path,
+            source_format=extension[1:],
+            name=Path(original_filename).stem,
             original_filename=original_filename,
-            storage_path=str(stored_path),
             file_format=extension[1:],
-            file_size_bytes=file_size,
-            row_count=converted.row_count,
-            column_count=converted.column_count,
-            profile=profile,
+            storage_dir=storage_dir,
         )
-        db.add(dataset)
-        db.commit()
-        db.refresh(dataset)
-        return DatasetUploadResponse(
-            id=dataset.id,
-            name=dataset.name,
-            original_filename=dataset.original_filename,
-            file_format=dataset.file_format,
-            file_size_bytes=dataset.file_size_bytes,
-            row_count=dataset.row_count or 0,
-            column_count=dataset.column_count or 0,
-            created_at=dataset.created_at,
-        )
-    except Exception:
-        db.rollback()
-        if stored_path is not None:
-            stored_path.unlink(missing_ok=True)
-        raise
     finally:
         if temp_path is not None:
             temp_path.unlink(missing_ok=True)
-        if converted_path is not None:
-            converted_path.unlink(missing_ok=True)
         file.file.close()
 
 
@@ -253,6 +275,14 @@ def _get_owned_dataset(db: Session, dataset_id: UUID, user: User) -> Dataset:
     if dataset is None or dataset.owner_id != user.id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Dataset not found")
     return dataset
+
+
+def owned_dataset_file(db: Session, dataset_id: UUID, user: User) -> tuple[Dataset, Path]:
+    dataset = _get_owned_dataset(db, dataset_id, user)
+    path = Path(dataset.storage_path)
+    if not path.exists():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Dataset file not found")
+    return dataset, path
 
 
 def _known_dataset_columns(dataset: Dataset) -> set[str] | None:
@@ -297,11 +327,27 @@ def delete_dataset(
     user: AuthenticatedUser,
 ) -> Response:
     dataset = _get_owned_dataset(db, dataset_id, user)
-    storage_path = Path(dataset.storage_path)
+    files = {Path(dataset.storage_path), Path(dataset.original_path or dataset.storage_path)}
+    # Pinned charts hold rows of the data, so they go with it.
+    db.execute(delete(DashboardItem).where(DashboardItem.dataset_id == dataset_id))
     db.delete(dataset)
     db.commit()
-    storage_path.unlink(missing_ok=True)
+    for file in files:
+        file.unlink(missing_ok=True)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/{dataset_id}/download", response_class=FileResponse)
+def download_dataset(
+    dataset_id: UUID, db: DatabaseSession, user: AuthenticatedUser
+) -> FileResponse:
+    """The dataset as Parquet, which exported notebooks and scripts read."""
+    dataset, path = owned_dataset_file(db, dataset_id, user)
+    return FileResponse(
+        path,
+        media_type="application/vnd.apache.parquet",
+        headers=attachment(dataset.name, "parquet"),
+    )
 
 
 @router.get("/{dataset_id}/preview", response_model=DatasetPreviewResponse)

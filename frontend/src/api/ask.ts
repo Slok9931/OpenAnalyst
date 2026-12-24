@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- event payloads and ECharts options are untyped JSON */
+import type { Schemas } from './client';
 import { authFetch } from './authFetch';
 import { API_URL } from './config';
 
@@ -12,6 +13,10 @@ export interface Chart {
   kpi: { label: string; value: number } | null;
   note: string | null;
 }
+export interface Assumption {
+  kind: 'filter' | 'dates' | 'missing' | 'conversion' | 'rows';
+  text: string;
+}
 export interface Turn {
   question: string;
   stage?: string;
@@ -24,9 +29,12 @@ export interface Turn {
     texts: string[];
   };
   chart?: Chart;
+  assumptions?: Assumption[];
   answer?: string;
   error?: string;
   warning?: string;
+  messageId?: string;
+  feedback?: Schemas['FeedbackItem'] | null;
   usage?: { total_tokens: number; cost_usd: number | null };
 }
 
@@ -49,9 +57,10 @@ export function toPatch(event: string, data: any): Partial<Turn> {
   if (event === 'python') return { python: data };
   if (event === 'result') return { result: data };
   if (event === 'chart') return { chart: data };
+  if (event === 'assumptions') return { assumptions: data.items };
   if (event === 'answer') return { answer: data.text };
   if (event === 'error') return { error: data.message, sql: data.sql, stage: undefined };
-  if (event === 'done') return { usage: data, stage: undefined };
+  if (event === 'done') return { usage: data, messageId: data.message_id ?? undefined, stage: undefined };
   return {};
 }
 

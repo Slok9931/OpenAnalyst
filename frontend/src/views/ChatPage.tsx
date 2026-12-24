@@ -16,10 +16,10 @@ import { readEvents, request, toPatch, type Turn } from '../api/ask';
 import { errorMessage } from '../api/errors';
 import { AnswerCard } from '../components/AnswerCard';
 import { editChart } from '../components/chartEdit';
+import { ExportMenu } from '../components/ExportMenu';
 import { PANEL } from '../components/Page';
 import { useDatasets } from '../hooks/useDatasets';
-import { useProviderRegistry } from '../hooks/useProviders';
-import { useProviderStore } from '../store/providerStore';
+import { useSavedProviders } from '../hooks/useProviders';
 
 const SUGGESTIONS = ['Summarise this dataset', 'Which category appears most often?', 'Show the trend over time', 'What are the top 10 rows by value?'];
 
@@ -28,15 +28,7 @@ export function ChatPage() {
   // The screen minus the header and page padding (and the breadcrumb row in the top-bar layout).
   const height = useCustomizer((state) => state.layout) === 'top' ? 'h-[calc(100svh-8.75rem)]' : 'h-[calc(100svh-5.5rem)] md:h-[calc(100svh-7.5rem)]';
   const datasets = useDatasets().data?.items ?? [];
-  const registry = useProviderRegistry().data;
-  const local = useProviderStore((state) => state.items);
-  const onServer = registry?.key_storage_mode === 'server';
-  const saved = useQuery({
-    queryKey: ['provider-configs'],
-    enabled: onServer,
-    queryFn: async () => (await (await request('providers/configs')).json()) as { items: { id: string; name: string }[] },
-  });
-  const providers = onServer ? (saved.data?.items ?? []) : local;
+  const { providers, select } = useSavedProviders();
 
   const [chosenDataset, setDataset] = useState(() => new URLSearchParams(window.location.search).get('dataset') ?? '');
   const [chosenProvider, setProvider] = useState('');
@@ -87,7 +79,8 @@ export function ChatPage() {
       else if (loaded.length) {
         const meta = m.result_metadata ?? {};
         Object.assign(loaded.at(-1)!, {
-          sql: m.sql_query, code: meta.code, python: meta.python, result: meta.result, chart: meta.chart, usage: meta.usage,
+          sql: m.sql_query, code: meta.code, python: meta.python, result: meta.result, chart: meta.chart, assumptions: meta.assumptions, usage: meta.usage,
+          messageId: meta.error ? undefined : m.id, feedback: m.feedback,
           [meta.error ? 'error' : 'answer']: m.content,
         });
       }
@@ -105,12 +98,6 @@ export function ChatPage() {
     const edited = chart && editChart(chart, question);
     if (edited) return patch(turns.length - 1, { chart: edited });
 
-    const select = (id: string) => {
-      const provider = local.find((p) => p.id === id);
-      return onServer
-        ? { config_id: id }
-        : { provider: provider?.provider, model: provider?.model, api_key: provider?.apiKey, api_base: provider?.baseUrl };
-    };
     const index = turns.length;
     const controller = new AbortController();
     abort.current = controller;
@@ -135,7 +122,7 @@ export function ChatPage() {
   async function run(index: number, sql: string) {
     try {
       const data = await (await request(`datasets/${datasetId}/query`, { sql })).json();
-      patch(index, { ...data, answer: undefined, error: undefined, usage: undefined });
+      patch(index, { ...data, answer: undefined, error: undefined, usage: undefined, messageId: undefined });
     } catch (error) {
       patch(index, { error: errorMessage(error) });
     }
@@ -178,6 +165,17 @@ export function ChatPage() {
           <Dropdown label="Conversation" className="flex-1" value={conversationId ?? ''} onChange={(id) => void open(id)} options={[{ value: '', label: 'New conversation' }, ...conversations.map((c) => ({ value: c.id, label: c.title }))]} />
           {conversationId && <Button variant="outline" size="icon" className="size-10" aria-label="Delete this conversation" onClick={() => setDeleting(conversationId)}><Trash2 /></Button>}
         </div>
+        {conversationId && turns.length > 0 && !busy && (
+          <div className="mx-auto mb-3 flex w-full max-w-3xl justify-end px-1">
+            <ExportMenu items={[
+              { label: 'Jupyter notebook (.ipynb)', path: `conversations/${conversationId}/export?format=ipynb`, fallback: 'analysis.ipynb' },
+              { label: 'Python script (.py)', path: `conversations/${conversationId}/export?format=py`, fallback: 'analysis.py' },
+              { label: 'Report (.html)', path: `conversations/${conversationId}/export?format=html`, fallback: 'report.html' },
+              { label: 'Print or save as PDF', path: `conversations/${conversationId}/export?format=html` },
+              { label: 'Dataset (.parquet)', path: `datasets/${datasetId}/download`, fallback: 'dataset.parquet' },
+            ]} />
+          </div>
+        )}
         {/* Messages scroll here, above the input, so nothing ever passes behind it. */}
         <div className="min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto h-full w-full max-w-3xl px-1">
@@ -192,7 +190,7 @@ export function ChatPage() {
               </div>
             </div>
           ) : (
-            <ul className="space-y-8 pb-4">{turns.map((turn, i) => <AnswerCard key={i} turn={turn} onRun={(sql) => void run(i, sql)} />)}<li ref={end} aria-hidden="true" /></ul>
+            <ul className="space-y-8 pb-4">{turns.map((turn, i) => <AnswerCard key={i} turn={turn} datasetId={datasetId} conversationId={conversationId} onRun={(sql) => void run(i, sql)} />)}<li ref={end} aria-hidden="true" /></ul>
           )}
           </div>
         </div>
@@ -211,7 +209,7 @@ export function ChatPage() {
                 : <Button type="submit" size="lg" className="ms-auto" disabled={!datasetId || !providerId || !text.trim()}><Send /> Ask</Button>}
             </div>
           </div>
-          <p className="text-muted-foreground mt-2 text-center text-xs">Your question, column details and result rows are sent to your model provider.</p>
+          <p className="text-muted-foreground mt-2 text-center text-xs">{datasets.find((d) => d.id === datasetId)?.masks_personal_data ? 'Personal data in this dataset is hidden from the model.' : 'Your question, column details and result rows are sent to your model provider.'}</p>
         </form>
       </section>
 

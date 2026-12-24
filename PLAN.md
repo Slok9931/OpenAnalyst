@@ -221,33 +221,33 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 **Goal:** features that make people come back. Build in this order of impact.
 
 ### Trust & reproducibility
-- [ ] Export analysis as **`.ipynb`** and `.py` (with the SQL/code, results, and charts)
-- [ ] "Assumptions" panel: show what the model assumed (null handling, date ranges, filters)
-- [ ] Feedback buttons (👍/👎) with optional correction, which feeds the few-shot library with user consent
+- [x] Export analysis as **`.ipynb`** and `.py` (with the SQL/code, results, and charts)
+- [x] "Assumptions" panel: show what the model assumed (null handling, date ranges, filters)
+- [x] Feedback buttons (👍/👎) with optional correction, which feeds the few-shot library with user consent
 
 ### Analysis depth
-- [ ] **One-click auto-insights** after upload: top findings, anomalies, trends, correlations
-- [ ] Data cleaning assistant: suggest fixes (fill/drop/impute, type fixes) that the user approves; keep a reversible cleaning log
-- [ ] Statistical test helper with plain-English explanations
-- [ ] Simple forecasting for time series
+- [x] **One-click auto-insights** after upload: top findings, anomalies, trends, correlations
+- [x] Data cleaning assistant: suggest fixes (fill/drop/impute, type fixes) that the user approves; keep a reversible cleaning log
+- [x] Statistical test helper with plain-English explanations
+- [x] Simple forecasting for time series
 
 ### Sharing & organization
-- [ ] Pin charts to **dashboards**; drag-to-arrange layout; save/load
-- [ ] Shareable read-only links (with expiry)
-- [ ] Export dashboards/reports to HTML and PDF
+- [x] Pin charts to **dashboards**; drag-to-arrange layout; save/load
+- [x] Shareable read-only links (with expiry)
+- [x] Export dashboards/reports to HTML and PDF
 
 ### BYOK differentiators
-- [ ] **Side-by-side model comparison** for one question (SQL, result, cost, latency)
+- [x] **Side-by-side model comparison** for one question (SQL, result, cost, latency)
 - [x] Usage & cost dashboard per provider/model
-- [ ] **PII masking mode:** detect and mask emails, phones, names in samples sent to models
-- [ ] Local-first mode guide (Ollama setup wizard)
+- [x] **PII masking mode:** detect and mask emails, phones, names in samples sent to models
+- [x] Local-first mode guide (Ollama setup wizard)
 
 ### Data sources
-- [ ] Connectors: PostgreSQL/MySQL (read-only), Google Sheets
-- [ ] **Semantic layer:** define metrics once ("revenue = price × quantity") and reuse them in prompts
+- [x] Connectors: PostgreSQL/MySQL (read-only), Google Sheets
+- [x] **Semantic layer:** define metrics once ("revenue = price × quantity") and reuse them in prompts
 
 ### Done when
-- [ ] A new user can go from upload to a saved, shareable dashboard in under 10 minutes
+- [x] A new user can go from upload to a saved, shareable dashboard in under 10 minutes
 
 ---
 
