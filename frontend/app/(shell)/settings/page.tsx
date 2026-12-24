@@ -1,4 +1,7 @@
-"use client"
 import { SettingsPage } from "@/src/views/SettingsPage"
 
-export default SettingsPage
+export const metadata = { title: "Settings" }
+
+export default function Page() {
+  return <SettingsPage />
+}

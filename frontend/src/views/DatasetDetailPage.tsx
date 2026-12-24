@@ -124,7 +124,7 @@ export function DatasetDetailPage() {
   const { datasetId = '' } = useParams();
   const dataset = useDataset(datasetId);
   useBreadcrumbLabel(dataset.data?.name ?? null);
-  usePageTitle(dataset.data?.name ?? 'Dataset');
+  usePageTitle(dataset.data?.name);
   if (dataset.isPending) return <Skeleton role="status" aria-label="Loading" className="h-32" />;
   if (dataset.isError) return <ErrorAlert message={errorMessage(dataset.error)} />;
   return <Workspace key={datasetId} dataset={dataset.data} />;

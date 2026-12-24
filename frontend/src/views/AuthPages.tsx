@@ -1,7 +1,8 @@
 'use client';
 import { useMutation } from '@tanstack/react-query';
 import { Eye, EyeOff, LoaderCircle, Lock, Mail } from 'lucide-react';
-import { type FormEvent, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { type FormEvent, useEffect, useState } from 'react';
 import { Link, useLocation } from '@/src/router';
 
 import { Button, buttonVariants } from '@/components/ui/button';
@@ -12,7 +13,7 @@ import { api } from '../api/client';
 import { errorMessage } from '../api/errors';
 import { Logo } from '@/components/brand';
 import { Preview } from '@/components/preview';
-import { ErrorAlert, usePageTitle } from '../components/Page';
+import { ErrorAlert } from '../components/Page';
 
 const Brand = () => (
   <Link to="/" className="flex items-center gap-2 text-lg font-bold">
@@ -39,6 +40,9 @@ const ICON = 'text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-
 
 function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   const setTokens = useAuthStore((state) => state.setTokens);
+  const signedIn = useAuthStore((state) => state.tokens !== null);
+  const router = useRouter();
+  useEffect(() => { if (signedIn) router.replace('/home'); }, [signedIn, router]);
   const { state } = useLocation();
   const isLogin = mode === 'login';
   const [show, setShow] = useState(false);
@@ -64,7 +68,6 @@ function AuthForm({ mode }: { mode: 'login' | 'register' }) {
   }
 
   const title = isLogin ? 'Sign in' : 'Create account';
-  usePageTitle(title);
 
   return (
     <main className="grid min-h-svh bg-background lg:grid-cols-2">

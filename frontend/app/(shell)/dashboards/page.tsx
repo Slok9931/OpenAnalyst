@@ -1,4 +1,7 @@
-"use client"
 import { DashboardsPage } from "@/src/views/DashboardsPage"
 
-export default DashboardsPage
+export const metadata = { title: "Dashboards" }
+
+export default function Page() {
+  return <DashboardsPage />
+}

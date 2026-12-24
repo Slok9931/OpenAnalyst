@@ -1,4 +1,7 @@
-"use client"
 import { UsagePage } from "@/src/views/UsagePage"
 
-export default UsagePage
+export const metadata = { title: "Usage" }
+
+export default function Page() {
+  return <UsagePage />
+}

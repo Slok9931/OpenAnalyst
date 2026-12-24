@@ -261,7 +261,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Performance: profile slow endpoints, cache profiles and schema summaries, index metadata tables
 - [x] Load test chat and upload endpoints
 - [x] Accessibility pass (keyboard navigation, chart alt text/summary)
-- [ ] E2E tests (Playwright): signup → upload → add key → ask → export
+- [x] E2E tests (Playwright): signup → upload → add key → ask → export
 - [ ] Error-state polish: empty datasets, huge results, provider outages
 - [ ] Data lifecycle: delete-my-data option, retention policy, backups
 

@@ -11,7 +11,7 @@ import { errorMessage } from '../api/errors';
 import { ago } from '../components/ago';
 import { Composer, ModelPicker, useChosenModels } from '../components/Composer';
 import { DashboardCard } from '../components/DashboardCard';
-import { ErrorAlert, PANEL, usePageTitle } from '../components/Page';
+import { ErrorAlert, PANEL } from '../components/Page';
 import { useConversations } from '../hooks/useConversations';
 import { useDashboards } from '../hooks/useDashboards';
 import { useDatasets } from '../hooks/useDatasets';
@@ -33,7 +33,6 @@ const ROW = 'hover:bg-muted/60 relative flex items-center gap-3 px-4 py-3';
 const ROW_LINK = 'block truncate text-sm font-medium outline-none after:absolute after:inset-0 focus-visible:underline focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset';
 
 export function HomePage() {
-  usePageTitle('Home');
   const router = useRouter();
   const datasets = useDatasets();
   const conversations = useConversations(undefined, 20);

@@ -7,16 +7,12 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 /** The one surface every screen is built from. */
 export const PANEL = 'bg-card rounded-xl border shadow-(--surface-shadow)';
 
-/** Names the browser tab, which is also what a screen reader says when a page opens. */
-export function usePageTitle(title: string) {
-  useEffect(() => {
-    document.title = `${title} | OpenAnalyst`;
-    return () => { document.title = 'OpenAnalyst'; };
-  }, [title]);
+/** Names the browser tab after a dataset or dashboard. Other pages have a fixed `metadata.title`. */
+export function usePageTitle(title: string | undefined) {
+  useEffect(() => { if (title) document.title = `${title} | OpenAnalyst`; }, [title]);
 }
 
 export function Page(props: { title: string; description?: ReactNode; actions?: ReactNode; children: ReactNode }) {
-  usePageTitle(props.title);
   return (
     <section className="mx-auto w-full max-w-6xl space-y-6 py-2">
       <header className="flex flex-wrap items-end justify-between gap-4">

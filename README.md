@@ -309,8 +309,8 @@ cd backend && pytest
 # Frontend
 cd frontend && npm test
 
-# End-to-end
-npx playwright test
+# End-to-end, in a browser: starts its own copy of the app, and needs no model key
+cd frontend && npx playwright install chromium && npm run e2e
 
 # Model benchmark (question → expected answer)
 cd backend && python -m benchmarks.run --model <provider/model>

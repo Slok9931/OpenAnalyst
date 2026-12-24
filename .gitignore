@@ -20,3 +20,5 @@ coverage/
 storage/
 frontend/openapi.json
 backups/
+test-results/
+playwright-report/

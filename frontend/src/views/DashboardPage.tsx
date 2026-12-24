@@ -20,7 +20,7 @@ import { ago } from '../components/ago';
 import { ChartBody } from '../components/ChartBody';
 import { moveItem, toLayout } from '../components/dashboardLayout';
 import { ExportMenu } from '../components/ExportMenu';
-import { ErrorAlert, Page, PANEL } from '../components/Page';
+import { ErrorAlert, Page, PANEL, usePageTitle } from '../components/Page';
 import { RichText } from '../components/RichText';
 import { ShareDialog } from '../components/ShareDialog';
 import { type Dashboard, type DashboardItem, useDashboard, useDashboardChange } from '../hooks/useDashboards';
@@ -67,6 +67,7 @@ function Board({ dashboard }: { dashboard: Dashboard }) {
   const path = { dashboard_id: id };
   const [deleting, setDeleting] = useState(false);
   useBreadcrumbLabel(dashboard.name);
+  usePageTitle(dashboard.name);
 
   const update = useDashboardChange(id, async (body: { name?: string; items?: ReturnType<typeof toLayout> }) =>
     (await api.PATCH('/api/v1/dashboards/{dashboard_id}', { params: { path }, body })).data!);
