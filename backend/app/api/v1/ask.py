@@ -52,7 +52,12 @@ from app.data.query_runner import (
     run_query,
 )
 from app.data.schema_summary import WIDE_TABLE_COLUMNS, build_schema_text
-from app.data.sql_validator import DestructiveSQLError, SQLValidationError, validate_sql
+from app.data.sql_validator import (
+    DestructiveSQLError,
+    SQLValidationError,
+    plain_message,
+    validate_sql,
+)
 from app.data.visualization import visualize
 from app.llm.client import LLMClient
 from app.llm.diagnostics import diagnose
@@ -62,7 +67,7 @@ from app.llm.errors import (
     LLMConfigurationNotFoundError,
     LLMError,
 )
-from app.llm.explanation import explain_result
+from app.llm.explanation import explain_result, summarize
 from app.llm.guardrails import (
     DESTRUCTIVE_REFUSAL,
     HIDDEN_VALUES_WARNING,
@@ -84,6 +89,7 @@ from app.sandbox.executor import SandboxError, SandboxOutput, run_python
 from app.schemas.ask import AskRequest, QueryRequest, QueryResponse
 
 logger = logging.getLogger(__name__)
+PLAIN_SUMMARY = "The result below is complete, and its summary was written without the model."
 
 router = APIRouter(prefix="/datasets", tags=["ask"])
 
@@ -188,9 +194,9 @@ def describe_failure(error: Exception, target: ResolvedProvider) -> tuple[str, s
     if isinstance(error, DestructiveSQLError):
         return "refused", DESTRUCTIVE_REFUSAL
     if isinstance(error, SQLValidationError):
-        return "invalid_sql", str(error)
+        return "invalid_sql", plain_message(error)
     if isinstance(error, QueryTimeoutError):
-        return "query_timeout", str(error)
+        return "query_timeout", f"{error}. Try asking about a shorter period or fewer columns."
     if isinstance(error, QueryMemoryError):
         return "query_memory", str(error)
     if isinstance(error, QueryExecutionError):
@@ -468,15 +474,23 @@ async def ask_dataset(
 
             yield stage("explaining")
             purpose("explanation")
-            answer = await explain_result(
-                tiers[active].client,
-                tiers[active].config,
-                question=question,
-                sql=sql,
-                # Every row is masked, because the facts about the result are read from all of them.
-                result=masker.result(result, sql, len(result.rows)) if masker else result,
-                columns=list(columns),
-            )
+            try:
+                answer = await explain_result(
+                    tiers[active].client,
+                    tiers[active].config,
+                    question=question,
+                    sql=sql,
+                    # All rows are masked, because the facts about the result use all of them.
+                    result=masker.result(result, sql, len(result.rows)) if masker else result,
+                    columns=list(columns),
+                )
+            except LLMCancelledError:
+                raise
+            except LLMError as exc:
+                # The figures are known by now, so they are kept and summed up without a model.
+                _, message = describe_failure(exc, targets[active])
+                yield sse_event("warning", {"message": f"{message} {PLAIN_SUMMARY}"})
+                answer = summarize(result, sql)
             answer.text = restore(answer.text)
             follow_ups = [restore(item) for item in answer.follow_ups]
             saved = result.model_dump()
@@ -531,7 +545,9 @@ def run_edited_sql(
     try:
         sql = validate_sql(body.sql, read_column_types(path), table_name=TABLE_NAME)
         result = run_limited(sql, path)
-    except (SQLValidationError, QueryTimeoutError, QueryMemoryError) as exc:
+    except SQLValidationError as exc:
+        raise HTTPException(status_code=422, detail=plain_message(exc)) from None
+    except (QueryTimeoutError, QueryMemoryError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from None
     except QueryExecutionError:
         raise HTTPException(status_code=422, detail="The query could not be run") from None

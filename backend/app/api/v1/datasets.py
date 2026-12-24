@@ -188,6 +188,9 @@ def store_dataset(
             converted = convert_to_parquet(source, source_format, converted_path)
         except DatasetTooLargeError as error:
             raise HTTPException(status_code=413, detail=str(error)) from error
+        except CsvLoadError as error:
+            # Says what is wrong with the file, such as the row that does not fit.
+            raise HTTPException(status_code=422, detail=str(error)) from error
         except DatasetConversionError as error:
             raise HTTPException(
                 status_code=422, detail="Uploaded dataset could not be parsed"

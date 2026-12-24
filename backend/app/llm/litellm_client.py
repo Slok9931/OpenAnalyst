@@ -144,6 +144,8 @@ def _contains_any(text: str, markers: Sequence[str]) -> bool:
 def _refine_error_type(
     error_type: type[LLMError], status_code: int | None, text: str
 ) -> type[LLMError]:
+    if status_code == 402:
+        return LLMQuotaExceededError
     maybe_quota = error_type is LLMRateLimitError or status_code in QUOTA_STATUS_CODES
     if maybe_quota and _contains_any(text, QUOTA_MARKERS):
         return LLMQuotaExceededError

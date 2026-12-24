@@ -26,9 +26,11 @@ export async function toApiError(response: Response): Promise<ApiError> {
   );
 }
 
+export const UNREACHABLE = 'Cannot reach the server. Check your connection and try again.';
+
 /** Text that is safe to show to the user. */
 export function errorMessage(error: unknown): string {
-  if (!(error instanceof ApiError)) return 'Cannot reach the API. Is the backend running?';
+  if (!(error instanceof ApiError)) return UNREACHABLE;
   const first = Array.isArray(error.details) ? (error.details[0] as { message?: string }) : null;
   return first?.message ?? error.message;
 }

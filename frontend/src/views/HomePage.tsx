@@ -73,7 +73,7 @@ export function HomePage() {
             <ModelPicker />
           </Composer>
         )}
-        {!(ready && steps[2].done) && (
+        {!datasets.isError && !(ready && steps[2].done) && (
           <ol className={`${PANEL} grid overflow-hidden max-md:divide-y md:grid-cols-3 md:divide-x`}>
             {steps.map(({ done, Icon, title, text: detail, to }) => (
               <li key={title} className="hover:bg-muted/60 relative space-y-1 p-5">

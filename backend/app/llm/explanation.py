@@ -13,7 +13,7 @@ from collections.abc import Sequence
 from pydantic import BaseModel
 
 from app.data.facts import describe_result, format_value
-from app.data.query_runner import QueryResult
+from app.data.query_runner import DEFAULT_MAX_ROWS, QueryResult
 from app.llm.client import LLMClient
 from app.llm.guardrails import PLACEHOLDER, looks_like_instruction
 from app.llm.types import CompletionRequest, CompletionResponse, LLMConfig, Message
@@ -161,7 +161,13 @@ def build_messages(
     worked_out = "\n".join(
         f"- {PLACEHOLDER if looks_like_instruction(fact) else fact}" for fact in facts
     )
-    given = f"Facts about all {len(result.rows)} rows:\n{worked_out}\n\n" if facts else ""
+    count = len(result.rows)
+    given = f"Facts about all {count} rows:\n{worked_out}\n\n" if facts else ""
+    if count >= DEFAULT_MAX_ROWS:
+        given = (
+            f"The result was cut off at {count} rows, so more rows match. Say that this covers "
+            f"only the first {count} rows.\n\n{given.replace('about all', 'about only the first')}"
+        )
     user = (
         f"Question: {question}\n\nQuery:\n{sql}\n\n{listed}{given}"
         f"Result ({len(shown)} of {len(result.rows)} rows shown):\n{payload}"
@@ -176,8 +182,21 @@ def _fallback(result: QueryResult, facts: Sequence[str]) -> str:
             f"{c.name.replace('_', ' ')}: {'missing' if v is None else format_value(c.name, v)}"
             for c, v in pairs
         )[:500]
-    text = f"The query returned {len(result.rows)} rows. See the table for the details."
+    count = len(result.rows)
+    text = f"The query returned {count} rows. See the table for the details."
+    if count >= DEFAULT_MAX_ROWS:
+        text = f"The table shows the first {count} rows, and there may be more."
     return "\n".join([text, *(f"- {fact}" for fact in facts[:MAX_FACTS_IN_FALLBACK])])
+
+
+def summarize(result: QueryResult, sql: str) -> Explanation:
+    """The figures of a result in words, without a model."""
+    if not result.rows:
+        text = "No rows matched this question."
+        if re.search(r"\b(?:where|having)\b", sql, re.IGNORECASE):
+            text += " A wider date range or fewer filters may find some."
+        return Explanation(text=text, from_model=False)
+    return Explanation(text=_fallback(result, describe_result(result, sql)), from_model=False)
 
 
 async def explain_result(
@@ -191,10 +210,7 @@ async def explain_result(
 ) -> Explanation:
     """Ask for an explanation, retry once if a number is unsupported, then give up."""
     if not result.rows:
-        text = "No rows matched this question."
-        if re.search(r"\b(?:where|having)\b", sql, re.IGNORECASE):
-            text += " A wider date range or fewer filters may find some."
-        return Explanation(text=text, from_model=False)
+        return summarize(result, sql)
 
     facts = describe_result(result, sql)
     messages = build_messages(result, question, sql, facts, columns)

@@ -19,7 +19,7 @@ import { download } from '../api/download';
 import { errorMessage } from '../api/errors';
 import { AskPanel } from '../components/AskPanel';
 import { DataTable } from '../components/DataTable';
-import { ErrorAlert, usePageTitle } from '../components/Page';
+import { ErrorAlert, PANEL, usePageTitle } from '../components/Page';
 import { useDataset } from '../hooks/useDatasets';
 import { useUrlState } from '../hooks/useUrlState';
 
@@ -92,6 +92,7 @@ function Workspace({ dataset }: { dataset: Schemas['DatasetDetailResponse'] }) {
         </DropdownMenu>
       </header>
       {error && <div className="pt-3"><ErrorAlert message={errorMessage(error)} /></div>}
+      {row_count === 0 && <p role="status" className={`${PANEL} mt-3 p-3 text-sm`}>This dataset has columns but no rows, so there is nothing to ask about or chart. Check the file and upload it again.</p>}
       <TabsList variant="line" className="mt-3 mb-4 w-full shrink-0 justify-start overflow-x-auto border-b pb-1">
         {TABS.map(([value, label, Icon]) => <TabsTrigger key={value} value={value} className="flex-none px-3"><Icon />{label}</TabsTrigger>)}
       </TabsList>
