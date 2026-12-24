@@ -30,6 +30,7 @@ To report a problem, see [SECURITY.md](../SECURITY.md).
   hundred from anywhere, make an account wait.
 - Signing in answered faster for an email without an account, which showed who has one.
 - A disabled account could renew its session.
+- A question that asks to delete data crashed the answer instead of being refused.
 - A small Excel or Parquet file could unpack to more than the server can hold. Workbooks are now
   limited to 1 GB unpacked and datasets to 50 million rows, and the conversion uses at most 512 MB.
 - Pages had no content security policy.
@@ -43,5 +44,6 @@ To report a problem, see [SECURITY.md](../SECURITY.md).
   React escapes all data, and the content security policy blocks scripts from other addresses, but it
   has to allow inline ones, because Next.js uses them.
 - **Limits are kept in memory**, so they start again with the server and need a single API process.
-- **The sandbox shares the kernel of its host.** For strangers' code, use a separate machine or
+- **The sandbox shares the kernel of its host.** Docker Desktop also runs it without a system call
+  filter, which a Linux server has. For strangers' code, use a separate machine or
   a virtual machine based runtime.

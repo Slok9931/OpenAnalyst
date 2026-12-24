@@ -125,3 +125,41 @@ def test_container_runs_allowed_libraries(parquet: Path) -> None:
     code = "import scipy, sklearn, statsmodels; show_text(len(df))"
 
     assert run_python(code, parquet).texts == ["5"]
+
+
+@needs_docker
+def test_the_code_sees_nothing_but_its_data(parquet: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SECRET_KEY", "must-not-reach-the-container")
+    code = """
+import glob, os
+status = dict(line.split(":", 1) for line in open("/proc/self/status") if ":" in line)
+show_table({
+    "user": [os.getuid()],
+    "rights": [int(status["CapEff"], 16)],
+    "can_gain_rights": [int(status["NoNewPrivs"]) == 0],
+    "seccomp": [int(status["Seccomp"])],
+    "programs": [len(glob.glob("/proc/[0-9]*/exe"))],
+    "network": [",".join(sorted(os.listdir("/sys/class/net")))],
+    "secrets": ["must-not-reach" in str(dict(os.environ))],
+    "data": [",".join(os.listdir("/data"))],
+})
+"""
+    output = run_python(code, parquet)
+    assert output.error is None
+    [table] = output.tables
+    seen = dict(zip(table.columns, table.rows[0], strict=True))
+    assert seen.pop("user") != 0
+    network = set(seen.pop("network").split(","))
+    # Tunnel devices that every kernel lists are down and lead nowhere.
+    assert "eth0" not in network and "lo" in network
+    # Docker Desktop runs without a system call filter. A Linux server has one.
+    docker = subprocess.run(["docker", "info"], capture_output=True, text=True, check=True).stdout
+    docker = docker.replace("Profile: unconfined", "profile=unconfined")
+    assert seen == {
+        "rights": 0,
+        "can_gain_rights": False,
+        "seccomp": 0 if "profile=unconfined" in docker else 2,
+        "programs": 1,
+        "secrets": False,
+        "data": "dataset.parquet",
+    }

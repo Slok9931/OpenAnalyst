@@ -55,7 +55,8 @@ class Trace:
 
     def export(self) -> dict[str, Any]:
         now = time.perf_counter()
-        ends = [start for _, start in self._stages[1:]] + [now]
+        # A request that is refused at once has no stages.
+        ends = [start for _, start in self._stages[1:]] + [now] * bool(self._stages)
         stages = [
             {"stage": name, "duration_ms": round((end - start) * 1000)}
             for (name, start), end in zip(self._stages, ends, strict=True)
