@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query';
 import { create } from 'zustand';
 
-import { errorMessage } from '../api/errors';
+import { errorMessage, needsUpgrade } from '../api/errors';
 import { uploadDataset } from '../api/upload';
 
 export const ACCEPTED = ['.csv', '.xlsx', '.xls', '.json', '.parquet'];
@@ -13,6 +13,7 @@ export interface Upload {
   progress: number;
   error?: string;
   datasetId?: string;
+  upgrade?: boolean;
 }
 
 interface UploadState {
@@ -40,7 +41,7 @@ export const useUploadStore = create<UploadState>()((set, get) => {
       update(id, { status: 'done', datasetId: dataset.id });
       await queryClient.invalidateQueries({ queryKey: ['datasets'] });
     } catch (error) {
-      update(id, { status: 'error', error: errorMessage(error) });
+      update(id, { status: 'error', error: errorMessage(error), upgrade: needsUpgrade(error) });
     }
   }
 

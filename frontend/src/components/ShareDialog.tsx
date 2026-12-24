@@ -10,12 +10,15 @@ import { NativeSelect } from '@/components/ui/native-select';
 
 import { api } from '../api/client';
 import { errorMessage } from '../api/errors';
+import { useLimits } from '../hooks/useBilling';
 import { ErrorAlert } from './Page';
+import { UpgradeNotice } from './UpgradeNotice';
 
 const EXPIRY = [[1, '1 day'], [7, '7 days'], [30, '30 days'], [90, '90 days']] as const;
 
 export function ShareDialog({ dashboardId }: { dashboardId: string }) {
   const queryClient = useQueryClient();
+  const canShare = useLimits()?.sharing ?? true;
   const [open, setOpen] = useState(false);
   const [days, setDays] = useState(7);
   const [copied, setCopied] = useState(false);
@@ -48,14 +51,15 @@ export function ShareDialog({ dashboardId }: { dashboardId: string }) {
           <DialogDescription>Anyone with the link can see the charts, their notes and the figures behind them, including later changes. They cannot see the SQL, your files or your chats.</DialogDescription>
         </DialogHeader>
         {error && <ErrorAlert message={errorMessage(error)} />}
-        <div className="flex flex-wrap items-end gap-2">
+        {!canShare && <UpgradeNotice>Share links are part of Pro.</UpgradeNotice>}
+        {canShare && <div className="flex flex-wrap items-end gap-2">
           <label className="text-sm font-medium">Link works for
             <NativeSelect className="mt-1" value={days} onChange={(event) => setDays(Number(event.target.value))}>
               {EXPIRY.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </NativeSelect>
           </label>
           <Button disabled={create.isPending} onClick={() => create.mutate()}>Create link</Button>
-        </div>
+        </div>}
         {url && (
           <div className="space-y-1">
             <div className="flex gap-2">

@@ -6,9 +6,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 
-import { errorMessage } from '../api/errors';
+import { errorMessage, needsUpgrade } from '../api/errors';
 import { DashboardCard } from '../components/DashboardCard';
 import { ErrorAlert, Page, PANEL } from '../components/Page';
+import { UpgradeNotice } from '../components/UpgradeNotice';
 import { useCreateDashboard, useDashboards } from '../hooks/useDashboards';
 
 export function DashboardsPage() {
@@ -32,7 +33,7 @@ export function DashboardsPage() {
         </form>
       }
     >
-      {create.isError && <ErrorAlert message={errorMessage(create.error)} />}
+      {create.isError && (needsUpgrade(create.error) ? <UpgradeNotice>{errorMessage(create.error)}</UpgradeNotice> : <ErrorAlert message={errorMessage(create.error)} />)}
       {dashboards.isError && <ErrorAlert message={errorMessage(dashboards.error)} />}
       {dashboards.isPending && <Skeleton role="status" aria-label="Loading dashboards" className="h-40" />}
       {dashboards.data?.length === 0 && <p className={`${PANEL} text-muted-foreground p-8 text-center text-sm`}>No dashboards yet. Create one here, or press Pin under an answer.</p>}

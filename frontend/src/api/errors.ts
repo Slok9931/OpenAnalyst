@@ -32,3 +32,8 @@ export function errorMessage(error: unknown): string {
   const first = Array.isArray(error.details) ? (error.details[0] as { message?: string }) : null;
   return first?.message ?? error.message;
 }
+
+/** The plan stopped the request, so paying for Pro would help. */
+export function needsUpgrade(error: unknown): boolean {
+  return error instanceof ApiError && error.code === 'upgrade_required';
+}

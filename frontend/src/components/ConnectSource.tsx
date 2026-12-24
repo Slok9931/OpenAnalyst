@@ -12,7 +12,9 @@ import { NativeSelect } from '@/components/ui/native-select';
 
 import { api, type Schemas } from '../api/client';
 import { errorMessage } from '../api/errors';
+import { useLimits } from '../hooks/useBilling';
 import { ErrorAlert } from './Page';
+import { UpgradeNotice } from './UpgradeNotice';
 
 type Kind = Schemas['DatabaseConnection']['kind'];
 type TableInfo = Schemas['TableInfo'];
@@ -116,6 +118,7 @@ function DatabaseForm() {
 
 /** Other ways to get data in than a file. */
 export function ConnectSource() {
+  const canImport = useLimits()?.database_import ?? true;
   return (
     <div className="flex flex-wrap items-center gap-2 lg:h-19">
       <span className="text-muted-foreground text-sm">Or import from</span>
@@ -136,7 +139,7 @@ export function ConnectSource() {
             <DialogTitle>Import a database table</DialogTitle>
             <DialogDescription>One table is copied over a read-only connection. The password is used once and not saved. The server makes the connection, so localhost means the machine it runs on.</DialogDescription>
           </DialogHeader>
-          <DatabaseForm />
+          {canImport ? <DatabaseForm /> : <UpgradeNotice>Database import is part of Pro.</UpgradeNotice>}
         </DialogContent>
       </Dialog>
     </div>

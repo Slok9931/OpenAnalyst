@@ -1,6 +1,6 @@
 "use client"
 import { useQuery } from "@tanstack/react-query"
-import { FileSpreadsheetIcon, LayoutDashboardIcon, MessagesSquareIcon } from "lucide-react"
+import { FileSpreadsheetIcon, LayoutDashboardIcon, MessagesSquareIcon, SparklesIcon } from "lucide-react"
 
 import { Logo } from "@/components/brand"
 import { NAV, SECONDARY_NAV } from "@/config/nav"
@@ -8,6 +8,8 @@ import { CommandMenuProvider, type CommandSearchResult } from "@/kit/command/com
 import { AppShell } from "@/kit/shell/app-shell"
 import { ShortcutsProvider } from "@/kit/shortcuts/shortcuts"
 import { api } from "@/src/api/client"
+import { PLAN_PATH } from "@/src/components/UpgradeNotice"
+import { useBilling } from "@/src/hooks/useBilling"
 import { useConversations } from "@/src/hooks/useConversations"
 import { useDashboards } from "@/src/hooks/useDashboards"
 import { useDatasets } from "@/src/hooks/useDatasets"
@@ -19,6 +21,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const me = useQuery({ queryKey: ["me"], queryFn: async () => (await api.GET("/api/v1/auth/me")).data! })
   const datasets = useDatasets().data?.items ?? []
   const dashboards = useDashboards().data ?? []
+  const onFree = useBilling().data?.plan === "free"
   const conversations = useConversations(undefined, 20).data ?? []
 
   const email = me.data?.email ?? "Account"
@@ -26,7 +29,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const config = {
     brand: { name: "OpenAnalyst", logo: Logo },
     nav: recent.length ? [NAV[0], { label: "Recent datasets", items: recent }, ...NAV.slice(1)] : NAV,
-    secondary: SECONDARY_NAV,
+    secondary: onFree ? [{ title: "Upgrade to Pro", href: PLAN_PATH, icon: SparklesIcon }, ...SECONDARY_NAV] : SECONDARY_NAV,
     workspaces: [{ id: "oa", name: "OpenAnalyst", description: "AI data analyst", logo: Logo }],
     user: { name: email.split("@")[0], email },
   }

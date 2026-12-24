@@ -8,6 +8,7 @@ import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { Link } from '@/src/router';
 
+import { PLAN_PATH } from './UpgradeNotice';
 import { ACCEPTED, type Upload, useUploadStore } from '../store/uploadStore';
 
 function statusText({ status, progress, error }: Upload): string {
@@ -89,6 +90,7 @@ export function UploadDropzone() {
               {upload.datasetId && (
                 <Link to={`/datasets/${upload.datasetId}?tab=insights`} className={buttonVariants({ size: 'sm' })}><Lightbulb /> Show insights</Link>
               )}
+              {upload.upgrade && <Link to={PLAN_PATH} className={buttonVariants({ size: 'sm' })}>See plans</Link>}
               {upload.status !== 'uploading' && (
                 <Button variant="ghost" size="sm" onClick={() => dismiss(upload.id)}>
                   {upload.status === 'queued' ? 'Cancel' : 'Dismiss'}

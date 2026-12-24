@@ -186,6 +186,103 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/billing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Billing */
+        get: operations["get_billing_api_v1_billing_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Order
+         * @description Start a payment. The price comes from the server, never from the browser.
+         */
+        post: operations["create_order_api_v1_billing_orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Verify Payment
+         * @description Called by the browser after paying. Pro starts once Razorpay confirms the money.
+         */
+        post: operations["verify_payment_api_v1_billing_verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Check Payments
+         * @description Find payments the browser never reported, for example because its tab was closed.
+         */
+        post: operations["check_payments_api_v1_billing_check_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/billing/webhook": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Webhook
+         * @description Called by Razorpay itself, for payments and refunds. The signature is its sign-in.
+         */
+        post: operations["webhook_api_v1_billing_webhook_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/datasets/{dataset_id}/cleaning": {
         parameters: {
             query?: never;
@@ -945,6 +1042,29 @@ export interface components {
             kind: "filter" | "dates" | "missing" | "conversion" | "rows";
             /** Text */
             text: string;
+        };
+        /** BillingResponse */
+        BillingResponse: {
+            /** Enabled */
+            enabled: boolean;
+            /** Test Mode */
+            test_mode: boolean;
+            /**
+             * Plan
+             * @enum {string}
+             */
+            plan: "free" | "pro";
+            /** Pro Until */
+            pro_until: string | null;
+            free: components["schemas"]["Limits"];
+            pro: components["schemas"]["Limits"];
+            usage: components["schemas"]["PlanUsage"];
+            /** Prices */
+            prices: components["schemas"]["Price"][];
+            /** Payments */
+            payments: components["schemas"]["PaymentItem"][];
+            /** Has Open Payment */
+            has_open_payment: boolean;
         };
         /** Body_upload_dataset_api_v1_datasets_post */
         Body_upload_dataset_api_v1_datasets_post: {
@@ -1794,6 +1914,21 @@ export interface components {
             /** Value */
             value: number;
         };
+        /** Limits */
+        Limits: {
+            /** Max Datasets */
+            max_datasets: number | null;
+            /** Max Dashboards */
+            max_dashboards: number | null;
+            /** Max Upload Mb */
+            max_upload_mb: number;
+            /** Sharing */
+            sharing: boolean;
+            /** Compare Models */
+            compare_models: boolean;
+            /** Database Import */
+            database_import: boolean;
+        };
         /** MessageItem */
         MessageItem: {
             /**
@@ -1928,6 +2063,25 @@ export interface components {
              */
             recommended: components["schemas"]["RecommendedModel"][];
         };
+        /** OrderCreate */
+        OrderCreate: {
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "monthly" | "yearly";
+        };
+        /** OrderResponse */
+        OrderResponse: {
+            /** Order Id */
+            order_id: string;
+            /** Key Id */
+            key_id: string;
+            /** Amount */
+            amount: number;
+            /** Currency */
+            currency: string;
+        };
         /** OutlierColumn */
         OutlierColumn: {
             /** Name */
@@ -1947,6 +2101,59 @@ export interface components {
              * @description Outliers as a share of non-null values
              */
             outlier_pct: number;
+        };
+        /** PaymentItem */
+        PaymentItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Period */
+            period: string;
+            /** Amount */
+            amount: number;
+            /** Currency */
+            currency: string;
+            /** Status */
+            status: string;
+            /** Payment Id */
+            payment_id: string | null;
+            /** Paid At */
+            paid_at: string | null;
+        };
+        /**
+         * PaymentVerify
+         * @description What Razorpay Checkout hands to the browser after a payment.
+         */
+        PaymentVerify: {
+            /** Order Id */
+            order_id: string;
+            /** Payment Id */
+            payment_id: string;
+            /** Signature */
+            signature: string;
+        };
+        /** PlanUsage */
+        PlanUsage: {
+            /** Datasets */
+            datasets: number;
+            /** Dashboards */
+            dashboards: number;
+        };
+        /** Price */
+        Price: {
+            /**
+             * Period
+             * @enum {string}
+             */
+            period: "monthly" | "yearly";
+            /** Days */
+            days: number;
+            /** Amount */
+            amount: number;
+            /** Currency */
+            currency: string;
         };
         /** PrivacyColumn */
         PrivacyColumn: {
@@ -2774,6 +2981,141 @@ export interface operations {
                 "application/json": components["schemas"]["RefreshRequest"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_billing_api_v1_billing_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingResponse"];
+                };
+            };
+        };
+    };
+    create_order_api_v1_billing_orders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OrderCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_payment_api_v1_billing_verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentVerify"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    check_payments_api_v1_billing_check_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BillingResponse"];
+                };
+            };
+        };
+    };
+    webhook_api_v1_billing_webhook_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Razorpay-Signature": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             204: {
