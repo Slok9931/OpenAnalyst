@@ -2,6 +2,15 @@
 
 How the product features behave, and where their limits are.
 
+## Answers
+
+An answer starts with the direct reply and its key figure. When the result supports it, up to three points follow about what stands out, and then questions to ask next. Click one to ask it.
+
+- The server works out the figures that need arithmetic (highest, lowest, totals, shares and changes over time) and gives them to the model, which is told not to calculate anything itself.
+- A total or a share appears only if the rows cover everything the query reads. Averages, distinct counts and "top 10" lists get none, and a total of rounded values is marked "about".
+- Every number written in digits is checked against the result, those figures, the question and the query. If one has no source, the model tries once more. After that you see the server's own figures instead. The check does not notice a real number next to the wrong label, so look at the table for important decisions.
+- The model is told not to give reasons, because the data shows what happened and not why.
+
 ## Dashboards
 
 Press **Pin** under an answer, an insight or a compared model. A pin stores the query, and the server runs it itself, so a chart always comes from the data. Drag the handle to move a chart, or focus it and use Space and the arrow keys.

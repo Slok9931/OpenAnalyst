@@ -71,6 +71,14 @@ def test_numbers_are_shown_without_float_noise() -> None:
         assert f"<td>{cell}</td>" in html
 
 
+def test_answers_keep_bold_text_and_lists() -> None:
+    section = Section(title="t", texts=["**North** <b>leads</b>\n\n- 2 ** 3\n- **5**"])
+    html = to_html("t", [section])
+
+    assert '<p class="text" dir="auto"><strong>North</strong> &lt;b&gt;leads&lt;/b&gt;</p>' in html
+    assert '<ul dir="auto"><li>2 ** 3</li><li><strong>5</strong></li></ul>' in html
+
+
 def test_long_tables_say_that_they_are_cut() -> None:
     rows = [[f"row{number}"] for number in range(MAX_ROWS + 1)]
     html = to_html("T", [Section(title="T", tables=[Table(columns=["a"], rows=rows)])])

@@ -31,6 +31,7 @@ export interface Turn {
   chart?: Chart;
   assumptions?: Assumption[];
   answer?: string;
+  followUps?: string[];
   error?: string;
   warning?: string;
   messageId?: string;
@@ -58,7 +59,7 @@ export function toPatch(event: string, data: any): Partial<Turn> {
   if (event === 'result') return { result: data };
   if (event === 'chart') return { chart: data };
   if (event === 'assumptions') return { assumptions: data.items };
-  if (event === 'answer') return { answer: data.text };
+  if (event === 'answer') return { answer: data.text, followUps: data.follow_ups };
   if (event === 'error') return { error: data.message, sql: data.sql, stage: undefined };
   if (event === 'done') return { usage: data, messageId: data.message_id ?? undefined, stage: undefined };
   return {};

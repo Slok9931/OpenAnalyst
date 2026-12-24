@@ -1,5 +1,5 @@
 'use client';
-import { ChartColumn, Check, Code, Copy, Info, LoaderCircle, Play, Table2 } from 'lucide-react';
+import { ArrowUpRight, ChartColumn, Check, Code, Copy, Info, LoaderCircle, Play, Table2 } from 'lucide-react';
 import { lazy, Suspense, useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,7 @@ import { FeedbackBar } from './FeedbackBar';
 import { ErrorAlert, PANEL } from './Page';
 import { PinButton } from './PinButton';
 import { ResultTable } from './ResultTable';
+import { RichText } from './RichText';
 
 // Loaded on demand, because ECharts is large.
 const EChart = lazy(() => import('./EChart').then((m) => ({ default: m.EChart })));
@@ -86,9 +87,9 @@ function Evidence({ turn, onRun }: { turn: Turn; onRun: (sql: string) => void })
   );
 }
 
-interface Props { turn: Turn; datasetId: string; conversationId: string | null; onRun: (sql: string) => void }
+interface Props { turn: Turn; datasetId: string; conversationId: string | null; onRun: (sql: string) => void; onAsk?: (question: string) => void }
 
-export function AnswerCard({ turn, conversationId, datasetId, onRun }: Props) {
+export function AnswerCard({ turn, conversationId, datasetId, onRun, onAsk }: Props) {
   const { result, usage } = turn;
   return (
     <li className="space-y-4">
@@ -99,7 +100,7 @@ export function AnswerCard({ turn, conversationId, datasetId, onRun }: Props) {
         </p>
       )}
       {turn.warning && <p className="text-muted-foreground text-sm">{turn.warning}</p>}
-      {turn.answer && <p className="text-base leading-relaxed whitespace-pre-line wrap-break-word">{turn.answer}</p>}
+      {turn.answer && <RichText text={turn.answer} className="text-base leading-relaxed" />}
       {turn.error && <ErrorAlert message={turn.error} />}
       <Evidence turn={turn} onRun={onRun} />
       {turn.assumptions && turn.assumptions.length > 0 && (
@@ -120,6 +121,20 @@ export function AnswerCard({ turn, conversationId, datasetId, onRun }: Props) {
               {usage.total_tokens.toLocaleString()} tokens{usage.cost_usd === null ? ', cost unknown' : `, $${usage.cost_usd.toFixed(4)}`}
             </p>
           )}
+        </div>
+      )}
+      {!turn.stage && onAsk && turn.followUps && turn.followUps.length > 0 && (
+        <div>
+          <h3 className="text-muted-foreground mb-1 text-sm font-medium">Ask next</h3>
+          <ul className={`${PANEL} divide-y overflow-hidden`}>
+            {turn.followUps.map((question) => (
+              <li key={question}>
+                <button type="button" className="hover:bg-muted focus-visible:bg-muted flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm outline-none" onClick={() => onAsk(question)}>
+                  <span className="min-w-0 wrap-break-word">{question}</span><ArrowUpRight className="text-muted-foreground size-4 shrink-0" />
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
     </li>

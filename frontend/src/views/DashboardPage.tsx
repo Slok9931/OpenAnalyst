@@ -21,6 +21,7 @@ import { ChartBody } from '../components/ChartBody';
 import { moveItem, toLayout } from '../components/dashboardLayout';
 import { ExportMenu } from '../components/ExportMenu';
 import { ErrorAlert, Page, PANEL } from '../components/Page';
+import { RichText } from '../components/RichText';
 import { ShareDialog } from '../components/ShareDialog';
 import { type Dashboard, type DashboardItem, useDashboard, useDashboardChange } from '../hooks/useDashboards';
 
@@ -50,7 +51,7 @@ function Tile({ item, onChange, onRemove }: { item: DashboardItem; onChange: (ch
       </div>
       {item.error && <ErrorAlert message={`Could not refresh. This is the last result. ${item.error}`} />}
       <ChartBody chart={item.chart as Chart} result={item.result} label={`Chart: ${item.title}`} />
-      {item.note && <p className="text-muted-foreground text-sm whitespace-pre-line wrap-break-word">{item.note}</p>}
+      {item.note && <RichText text={item.note} className="text-muted-foreground text-sm" />}
       <details className="mt-auto">
         <summary className="text-muted-foreground w-fit cursor-pointer text-xs">Updated {ago(item.refreshed_at)}</summary>
         <pre className="bg-muted mt-2 overflow-auto rounded-md p-3 text-xs whitespace-pre-wrap">{item.sql}</pre>
