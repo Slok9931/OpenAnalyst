@@ -150,7 +150,7 @@ _WRITES = (
 )
 
 
-def _check_functions(tree: exp.Expression) -> None:
+def check_functions(tree: exp.Expression) -> None:
     for node in tree.find_all(exp.Func):
         name = node.name.lower() if isinstance(node, exp.Anonymous) else type(node).__name__
         if name not in ALLOWED_FUNCTIONS:
@@ -267,7 +267,7 @@ def validate_sql(
         raise SQLValidationError("Only SELECT queries are allowed")
 
     _rewrite_duckdb_unsupported_functions(tree)
-    _check_functions(tree)
+    check_functions(tree)
     _check_tables(tree, table_name)
     safe = _apply_row_limit(tree, max_rows).sql(dialect="duckdb", comments=False)
     if problem := type_problem(tree, columns):

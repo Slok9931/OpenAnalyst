@@ -33,7 +33,8 @@ from app.api.v1.providers import (
     OptionalEncryptor,
 )
 from app.data.feedback import own_examples
-from app.data.query_runner import QueryResult
+from app.data.metrics import metrics_for
+from app.data.query_runner import QueryResult, read_column_types
 from app.data.visualization import visualize
 from app.llm.client import LLMClient
 from app.llm.errors import LLMConfigurationError, LLMConfigurationNotFoundError
@@ -80,7 +81,8 @@ async def compare_models(
     except LLMConfigurationError as error:
         raise HTTPException(422, detail=error.message) from None
 
-    profile, descriptions, metrics = dataset.profile, dataset.column_descriptions, dataset.metrics
+    profile, descriptions = dataset.profile, dataset.column_descriptions
+    metrics = metrics_for(db, user.id, dataset, read_column_types(path))
     learned = [] if dataset.masked_columns is not None else own_examples(db, user.id)
     # Two local models at once compete for the same memory, so they take turns.
     local_turn = asyncio.Lock()

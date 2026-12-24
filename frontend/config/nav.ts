@@ -1,4 +1,4 @@
-import { ChartPieIcon, DatabaseIcon, GitCompareArrowsIcon, LayoutDashboardIcon, MessagesSquareIcon, SettingsIcon } from "lucide-react"
+import { ChartPieIcon, DatabaseIcon, GitCompareArrowsIcon, LayoutDashboardIcon, MessagesSquareIcon, SettingsIcon, SigmaIcon } from "lucide-react"
 import type { NavGroup, NavLink } from "@/kit/shell/types"
 
 export const NAV: NavGroup[] = [
@@ -9,6 +9,7 @@ export const NAV: NavGroup[] = [
     { title: "Dashboards", href: "/dashboards", icon: LayoutDashboardIcon, shortcut: "b" },
   ] },
   { label: "Workspace", items: [
+    { title: "Metrics", href: "/metrics", icon: SigmaIcon, shortcut: "e" },
     { title: "Usage", href: "/usage", icon: ChartPieIcon, shortcut: "u" },
   ] },
 ]

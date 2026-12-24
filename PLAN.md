@@ -244,7 +244,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 
 ### Data sources
 - [x] Connectors: PostgreSQL/MySQL (read-only), Google Sheets
-- [ ] **Semantic layer:** define metrics once ("revenue = price × quantity") and reuse them in prompts
+- [x] **Semantic layer:** define metrics once ("revenue = price × quantity") and reuse them in prompts
 
 ### Done when
 - [ ] A new user can go from upload to a saved, shareable dashboard in under 10 minutes

@@ -38,6 +38,7 @@ from app.data.conversations import (
 )
 from app.data.dataset_checks import build_profile_with_checks
 from app.data.feedback import own_examples
+from app.data.metrics import metrics_for
 from app.data.pii import Masker
 from app.data.query_runner import (
     QueryExecutionError,
@@ -245,7 +246,8 @@ async def ask_dataset(
         asked_about, asked = pending
         question = f"{asked_about}\nYou asked: {asked}\nAnswer: {typed}"[:MAX_QUESTION_CHARS]
 
-    profile, descriptions, metrics = dataset.profile, dataset.column_descriptions, dataset.metrics
+    profile, descriptions = dataset.profile, dataset.column_descriptions
+    metrics = metrics_for(db, user.id, dataset, read_column_types(path))
     if conversation_id is None:
         conversation_id = create_conversation(
             db, owner_id=user.id, dataset_id=dataset_id, title=question
