@@ -259,7 +259,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Penetration-style tests on upload, auth, sandbox, and share links
 - [x] Per-user quotas and rate limits (uploads, queries, sandbox time)
 - [x] Performance: profile slow endpoints, cache profiles and schema summaries, index metadata tables
-- [ ] Load test chat and upload endpoints
+- [x] Load test chat and upload endpoints
 - [ ] Accessibility pass (keyboard navigation, chart alt text/summary)
 - [ ] E2E tests (Playwright): signup → upload → add key → ask → export
 - [ ] Error-state polish: empty datasets, huge results, provider outages

@@ -89,6 +89,7 @@ async def compare_models(
     profile, descriptions = dataset.profile, dataset.column_descriptions
     metrics = metrics_for(db, user.id, dataset, read_column_types(path))
     learned = [] if dataset.masked_columns is not None else own_examples(db, user.id)
+    db.commit()  # Gives the connection back while the models work.
     # Two local models at once compete for the same memory, so they take turns.
     local_turn = asyncio.Lock()
     queue: asyncio.Queue[tuple[str, dict[str, Any]]] = asyncio.Queue()

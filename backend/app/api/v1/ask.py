@@ -305,6 +305,9 @@ async def ask_dataset(
             "cost_usd": sum(known) if len(known) == len(costs) else None,
         }
 
+    # Ends the read, which gives the connection back. Models can take minutes to answer.
+    db.commit()
+
     reply_id: UUID | None = None
 
     def save(content: str, sql: str | None, metadata: dict[str, Any]) -> None:

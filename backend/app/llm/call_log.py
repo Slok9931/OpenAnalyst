@@ -41,8 +41,7 @@ def record_llm_call(
         latency_ms=latency_ms,
     )
     db.add(record)
-    db.commit()
-    db.refresh(record)
+    db.commit()  # Reading it back would take a connection again, and keep it.
     return record
 
 

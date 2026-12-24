@@ -271,6 +271,7 @@ Rate limits and quotas are counted in the memory of the API process, so run one 
 - [Dashboards, sharing, imports, metrics and privacy](./docs/features.md)
 - [Providers and running everything locally](./docs/providers.md)
 - [Selling Pro with Razorpay](./docs/payments.md)
+- [Security](./docs/security.md) and [performance](./docs/performance.md)
 
 ---
 
