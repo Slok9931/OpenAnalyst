@@ -17,12 +17,25 @@ class Cause(StrEnum):
     PROVIDER_ERROR = "provider_error"
     REFUSED = "refused"  # The model said that the data cannot answer it.
     QUERY_FAILED = "query_failed"  # No query passed the checks and ran.
+    MESSY_VALUES = "messy_values"  # Spaces, letter case or symbols in the cells were left as is.
     GROUPING = "wrong_grouping"
     FILTER = "wrong_filter"
     COLUMN = "wrong_column"
     CALCULATION = "wrong_calculation"
     ORDER = "wrong_order_or_limit"
     OTHER = "other"
+
+
+# What cleans a cell, and what each one removes.
+_CLEANING: dict[type[exp.Expr], str] = {
+    exp.Trim: "spaces",
+    exp.Lower: "case",
+    exp.Upper: "case",
+    exp.ILike: "case",
+    exp.Replace: "symbols",
+    exp.RegexpReplace: "symbols",
+    exp.Substring: "symbols",
+}
 
 
 def _names(nodes: list[exp.Expr], aliases: dict[str, exp.Expr]) -> set[str]:
@@ -60,6 +73,12 @@ class _Shape:
         }
         self.columns = _names([tree], aliases) - set(aliases)
         self.aggregates = {type(node).__name__ for node in tree.find_all(exp.AggFunc)}
+        self.cleaning = {_CLEANING[type(node)] for node in tree.find_all(*_CLEANING)}
+        # COUNT(DISTINCT x) is not COUNT(x), and a rounded number is another number.
+        self.details = {type(node).__name__ for node in tree.find_all(exp.Distinct)} | {
+            node.args["decimals"].sql() if node.args.get("decimals") else "0"
+            for node in tree.find_all(exp.Round)
+        }
         self.ordered = tree.args.get("order") is not None or tree.find(exp.Window) is not None
         limit = tree.args.get("limit")
         self.limit = limit.expression.sql() if isinstance(limit, exp.Limit) else None
@@ -73,6 +92,8 @@ def compare_queries(expected: str, actual: str) -> Cause:
     # A filter that is missing matters more than one written in another way.
     if not want.filter_values <= got.filter_values or not want.filter_columns <= got.filter_columns:
         return Cause.FILTER
+    if not want.cleaning <= got.cleaning:
+        return Cause.MESSY_VALUES
     if want.grouping != got.grouping:
         return Cause.GROUPING
     if not want.columns <= got.columns:
@@ -81,6 +102,8 @@ def compare_queries(expected: str, actual: str) -> Cause:
         return Cause.CALCULATION
     if got.filter_values - want.filter_values or got.filter_columns - want.filter_columns:
         return Cause.FILTER
+    if want.details != got.details:
+        return Cause.CALCULATION
     # The app adds a limit of its own, so only a limit that was asked for counts.
     if want.ordered and not got.ordered or want.limit and want.limit != got.limit:
         return Cause.ORDER

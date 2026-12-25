@@ -9,7 +9,7 @@ from app.llm.errors import LLMAuthenticationError, LLMTimeoutError
 from app.llm.strategy import Strategy
 from app.llm.types import CompletionRequest, CompletionResponse, Usage
 from benchmarks import run, runner
-from benchmarks.collect import collect
+from benchmarks.collect import collect, scores
 from benchmarks.failures import Cause, compare_queries
 from benchmarks.runner import BenchmarkAborted, Contender, ModelReport, Status, run_model
 from benchmarks.suite import SUITES, Question, load_suite, result_matches
@@ -318,6 +318,37 @@ def test_a_missing_limit_is_found_but_the_apps_own_limit_is_not() -> None:
     )
 
 
+@pytest.mark.parametrize(
+    ("expected", "actual", "cause"),
+    [
+        (
+            "SELECT COUNT(*) FROM dataset WHERE LOWER(TRIM(dept)) = 'icu'",
+            "SELECT COUNT(*) FROM dataset WHERE LOWER(dept) = 'icu'",
+            Cause.MESSY_VALUES,
+        ),
+        (
+            "SELECT SUM(CAST(REPLACE(fee, '$', '') AS DOUBLE)) FROM dataset",
+            "SELECT SUM(TRY_CAST(fee AS DOUBLE)) FROM dataset",
+            Cause.MESSY_VALUES,
+        ),
+        (
+            "SELECT COUNT(DISTINCT site) FROM dataset",
+            "SELECT COUNT(site) FROM dataset",
+            Cause.CALCULATION,
+        ),
+        (
+            "SELECT ROUND(AVG(price), 1) FROM dataset",
+            "SELECT ROUND(AVG(price)) FROM dataset",
+            Cause.CALCULATION,
+        ),
+    ],
+)
+def test_uncleaned_values_and_other_numbers_have_their_own_cause(
+    expected: str, actual: str, cause: Cause
+) -> None:
+    assert compare_queries(expected, actual) is cause
+
+
 def test_causes_tell_a_needless_question_from_a_missing_one(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -357,3 +388,7 @@ def test_repeats_and_parts_are_joined_into_one_line(
     assert [(r.run, len(r.results)) for r in setups["standard auto"]] == [(1, 12), (2, 12)]
     line = run.format_runs(setups["standard auto"]).splitlines()[-1]
     assert "| 2 | 10.0/10 (100%), 10 to 10 | 2.0/2 (100%), 2 to 2 | - |" in line
+    [row] = scores(setups)
+    assert (row["correct"], row["questions"]) == ([10, 10], 10)
+    assert (row["vague_asked"], row["vague_questions"]) == ([2, 2], 2)
+    assert row["causes"] == {}
