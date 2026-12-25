@@ -12,7 +12,7 @@ import json
 import logging
 import threading
 import time
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Mapping
 from pathlib import Path
 from typing import Any, cast
 from uuid import UUID
@@ -30,6 +30,7 @@ from app.api.v1.providers import (
     DatabaseSession,
     OptionalEncryptor,
 )
+from app.api.v1.tables import choose_tables, load_tables
 from app.core.quotas import QuotaExceeded, sandbox_seconds
 from app.data.assumptions import describe_assumptions
 from app.data.conversations import (
@@ -58,6 +59,7 @@ from app.data.sql_validator import (
     plain_message,
     validate_sql,
 )
+from app.data.tables import OtherTable, find_links, join_text, merge_profiles, used_tables
 from app.data.visualization import visualize
 from app.llm.client import LLMClient
 from app.llm.diagnostics import diagnose
@@ -118,6 +120,7 @@ def schema_and_columns(
     descriptions: dict[str, str] | None,
     metrics: dict[str, str] | None,
     masker: Masker | None = None,
+    table_name: str = TABLE_NAME,
 ) -> tuple[str, dict[str, str], int]:
     profile = profile or build_profile_with_checks(path)
     if profile is None:
@@ -128,7 +131,7 @@ def schema_and_columns(
         profile = masker.profile(profile)
     schema = build_schema_text(
         profile,
-        table_name=TABLE_NAME,
+        table_name=table_name,
         question=question,
         column_descriptions=descriptions,
         metrics=metrics,
@@ -137,22 +140,62 @@ def schema_and_columns(
     return schema, columns, hidden
 
 
-def run_limited(sql: str, path: Path) -> QueryResult:
+def add_tables(
+    schema: str,
+    title: str,
+    path: Path,
+    columns: dict[str, str],
+    others: Mapping[str, OtherTable],
+    question: str,
+) -> tuple[str, int]:
+    """The schema with the other tables and how they join. Also counts hidden instructions."""
+    parts, hidden = [schema], 0
+    for name, table in others.items():
+        text, _, count = schema_and_columns(
+            table.path,
+            dict(table.profile) if table.profile else None,
+            question,
+            dict(table.descriptions) if table.descriptions else None,
+            None,
+            table_name=name,
+        )
+        parts.append(text)
+        hidden += count
+    links = find_links((TABLE_NAME, path, columns), others)
+    return "\n\n".join([*parts, join_text(title, others, links)]), hidden
+
+
+def run_limited(sql: str, path: Path, others: Mapping[str, Path] | None = None) -> QueryResult:
     if not _query_slots.acquire(timeout=QUEUE_TIMEOUT_SECONDS):
         raise ServerBusy
     try:
-        return run_query(sql, path, table_name=TABLE_NAME)
+        return run_query(sql, path, table_name=TABLE_NAME, others=others)
     finally:
         _query_slots.release()
 
 
+def check_and_run(
+    sql: str, columns: dict[str, str], path: Path, others: Mapping[str, OtherTable]
+) -> tuple[str, QueryResult]:
+    safe = validate_sql(
+        sql,
+        columns,
+        table_name=TABLE_NAME,
+        others={name: table.columns for name, table in others.items()},
+    )
+    return safe, run_limited(safe, path, {name: table.path for name, table in others.items()})
+
+
 async def execute_sql(
-    candidate: str, columns: dict[str, str], path: Path, masker: Masker | None
+    candidate: str,
+    columns: dict[str, str],
+    path: Path,
+    masker: Masker | None,
+    others: Mapping[str, OtherTable] | None = None,
 ) -> tuple[str, QueryResult]:
     """Check and run SQL from a model. With a masker, errors do not quote personal data."""
     if masker is None:
-        safe = await asyncio.to_thread(validate_sql, candidate, columns, table_name=TABLE_NAME)
-        return safe, await asyncio.to_thread(run_limited, safe, path)
+        return await asyncio.to_thread(check_and_run, candidate, columns, path, others or {})
     candidate = masker.restore_sql(candidate)
     safe = await asyncio.to_thread(validate_sql, candidate, columns, table_name=TABLE_NAME)
     try:
@@ -248,6 +291,7 @@ async def ask_dataset(
     except LLMConfigurationError as exc:
         raise HTTPException(status_code=422, detail=exc.message) from None
 
+    others = choose_tables(db, user, dataset, body.also)
     question = body.question.strip()
     history: list[tuple[str, str]] = []
     conversation_id = body.conversation_id
@@ -255,7 +299,9 @@ async def ask_dataset(
         conversation = get_owned_conversation(db, conversation_id, user.id)
         if conversation is None or conversation.dataset_id != dataset_id:
             raise HTTPException(status_code=404, detail="Conversation not found")
-        history = recent_turns(db, conversation_id)
+        history = recent_turns(
+            db, conversation_id, {name: str(table.id) for name, table in others.items()}
+        )
     pending = pending_clarification(db, conversation_id) if conversation_id else None
     typed = question
     if pending:
@@ -263,6 +309,9 @@ async def ask_dataset(
         question = f"{asked_about}\nYou asked: {asked}\nAnswer: {typed}"[:MAX_QUESTION_CHARS]
 
     profile, descriptions = dataset.profile, dataset.column_descriptions
+    title = dataset.name
+    # What the checks after the model go by: the columns of every table in the question.
+    known = merge_profiles(profile, [t.profile for t in others.values()]) if others else profile
     metrics = metrics_for(db, user.id, dataset, read_column_types(path))
     if conversation_id is None:
         conversation_id = create_conversation(
@@ -292,7 +341,9 @@ async def ask_dataset(
     tiers = []
     for client, target in zip(clients, targets, strict=True):
         strategy = choose_strategy(target.spec, target.model)
-        strategy = strategy.model_copy(update={"own_examples": learned})
+        strategy = strategy.model_copy(
+            update={"own_examples": learned, "several_tables": bool(others)}
+        )
         config = strategy.apply_to(target.config)
         sender = MaskingClient(cast(LLMClient, client), masker) if masker else client
         tiers.append(Tier(cast(LLMClient, sender), config, strategy))
@@ -341,11 +392,17 @@ async def ask_dataset(
             for attempt in attempts
         ]
 
+    def tables_in(sql: str) -> dict[str, str]:
+        """The other tables a query reads, which it needs to run again."""
+        return {name: str(others[name].id) for name in sorted(used_tables(sql, others))}
+
     def fail(code: str, message: str, sql: str | None = None) -> str:
         sql = sql or (attempts[-1].sql if attempts else None)
         sql = masker.restore_sql(sql) if masker and sql else sql
-        save(message, sql, {"error": code, "attempts": tried()})
-        return sse_event("error", {"code": code, "message": message, "sql": sql})
+        # A query that failed may not even parse, so it keeps every table it could have meant.
+        tables = {name: str(table.id) for name, table in others.items()} if sql else {}
+        save(message, sql, {"error": code, "attempts": tried(), "tables": tables})
+        return sse_event("error", {"code": code, "message": message, "sql": sql, "tables": tables})
 
     def done() -> str:
         message_id = str(reply_id) if reply_id else None
@@ -373,6 +430,12 @@ async def ask_dataset(
                 schema_and_columns, path, profile, question, descriptions, metrics, masker
             )
 
+            if others:
+                schema, more = await asyncio.to_thread(
+                    add_tables, schema, title, path, columns, others, question
+                )
+                hidden += more
+
             if hidden:
                 logger.warning("Instruction-like values hidden", extra={"count": hidden})
                 yield sse_event("warning", {"message": HIDDEN_VALUES_WARNING})
@@ -380,8 +443,8 @@ async def ask_dataset(
             # A follow-up can mean the measure of the question before it, so only a first one is
             # checked. Never ask twice in a row.
             vague = None
-            if pending is None and not history and profile:
-                vague = find_vague(question, profile, metrics)
+            if pending is None and not history and known:
+                vague = find_vague(question, known, metrics)
             if vague:
                 save(
                     vague.question,
@@ -411,8 +474,10 @@ async def ask_dataset(
                 schema_text=schema,
                 question=question,
                 history=history,
-                allow_python=settings.python_analysis_enabled,
+                # The sandbox gets one file, so questions over several tables are always SQL.
+                allow_python=settings.python_analysis_enabled and not others,
                 allow_clarify=pending is None,  # Never ask twice in a row.
+                several_tables=bool(others),
             )
             if route.kind == "clarify":
                 asking = restore(route.question)
@@ -454,7 +519,7 @@ async def ask_dataset(
             yield stage("writing_sql")
 
             async def execute(candidate: str) -> tuple[str, QueryResult]:
-                return await execute_sql(candidate, columns, path, masker)
+                return await execute_sql(candidate, columns, path, masker, others)
 
             outcome = Outcome()
             async for step in answer_in_tiers(
@@ -464,7 +529,11 @@ async def ask_dataset(
                 history=history,
                 execute=execute,
                 attempts=attempts,
-                hidden=(str(path.resolve()), str(path)),
+                hidden=[
+                    text
+                    for file in (path, *(table.path for table in others.values()))
+                    for text in (str(file.resolve()), str(file))
+                ],
                 columns=columns,
             ):
                 if isinstance(step, Outcome):
@@ -489,14 +558,15 @@ async def ask_dataset(
                 yield done()
                 return
             sql, result = outcome.sql, outcome.result
-            yield sse_event("sql", {"sql": sql})
+            tables = tables_in(sql)
+            yield sse_event("sql", {"sql": sql, "tables": tables})
 
             yield sse_event("result", result.model_dump())
             chart = visualize(result).model_dump()
             yield sse_event("chart", chart)
             assumptions = [
                 item.model_dump()
-                for item in describe_assumptions(sql, profile, returned_rows=len(result.rows))
+                for item in describe_assumptions(sql, known, returned_rows=len(result.rows))
             ]
             yield sse_event("assumptions", {"items": assumptions})
 
@@ -536,6 +606,7 @@ async def ask_dataset(
                     "usage": usage(),
                     "attempts": tried(),
                     "model": targets[active].model,
+                    "tables": tables,
                 },
             )
             yield sse_event(
@@ -571,8 +642,8 @@ def run_edited_sql(
     if not path.exists():
         raise HTTPException(status_code=404, detail="Dataset file not found")
     try:
-        sql = validate_sql(body.sql, read_column_types(path), table_name=TABLE_NAME)
-        result = run_limited(sql, path)
+        others = load_tables(db, user, body.tables or {})
+        sql, result = check_and_run(body.sql, read_column_types(path), path, others)
     except SQLValidationError as exc:
         raise HTTPException(status_code=422, detail=plain_message(exc)) from None
     except (QueryTimeoutError, QueryMemoryError) as exc:
@@ -585,5 +656,13 @@ def run_edited_sql(
         sql=sql,
         result=result,
         chart=visualize(result),
-        assumptions=describe_assumptions(sql, dataset.profile, returned_rows=len(result.rows)),
+        assumptions=describe_assumptions(
+            sql,
+            (
+                merge_profiles(dataset.profile, [table.profile for table in others.values()])
+                if others
+                else dataset.profile
+            ),
+            returned_rows=len(result.rows),
+        ),
     )

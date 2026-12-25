@@ -1132,6 +1132,11 @@ export interface components {
             fallback?: components["schemas"]["ProviderSelection"] | null;
             /** Conversation Id */
             conversation_id?: string | null;
+            /**
+             * Also
+             * @default []
+             */
+            also: string[];
         };
         /** Assumption */
         Assumption: {
@@ -1466,6 +1471,10 @@ export interface components {
             sql: string;
             /** Note */
             note?: string | null;
+            /** Tables */
+            tables?: {
+                [key: string]: string;
+            } | null;
         };
         /** DashboardItemResponse */
         DashboardItemResponse: {
@@ -2424,6 +2433,10 @@ export interface components {
         QueryRequest: {
             /** Sql */
             sql: string;
+            /** Tables */
+            tables?: {
+                [key: string]: string;
+            } | null;
         };
         /** QueryResponse */
         QueryResponse: {

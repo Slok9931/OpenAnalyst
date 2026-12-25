@@ -1,12 +1,12 @@
-"""Run validated SQL against one dataset file, with limits.
+"""Run validated SQL against dataset files, with limits.
 
-Each query gets its own in-memory DuckDB that can read only that file. Pass SQL that
+Each query gets its own in-memory DuckDB that can read only those files. Pass SQL that
 `validate_sql` returned; these limits are a second line of defence, not a replacement.
 This call blocks, so call it from a worker thread.
 """
 
 import threading
-from collections.abc import Iterator
+from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -52,18 +52,19 @@ def _literal(value: str) -> str:
 
 
 @contextmanager
-def _sandbox(parquet_path: Path, table_name: str) -> Iterator[duckdb.DuckDBPyConnection]:
-    path = _literal(str(parquet_path.resolve()))
-    table = '"' + table_name.replace('"', '""') + '"'
+def _sandbox(tables: Mapping[str, Path]) -> Iterator[duckdb.DuckDBPyConnection]:
+    paths = {name: _literal(str(path.resolve())) for name, path in tables.items()}
     config: dict[str, str | bool | int | float | list[str]] = {
         "memory_limit": MEMORY_LIMIT,
         "threads": THREADS,
         "max_temp_directory_size": "0B",
     }
     with duckdb.connect(config=config) as connection:
-        connection.execute(f"SET allowed_paths = [{path}]")
+        connection.execute(f"SET allowed_paths = [{', '.join(paths.values())}]")
         connection.execute("SET enable_external_access = false")
-        connection.execute(f"CREATE VIEW {table} AS SELECT * FROM read_parquet({path})")
+        for name, path in paths.items():
+            table = '"' + name.replace('"', '""') + '"'
+            connection.execute(f"CREATE VIEW {table} AS SELECT * FROM read_parquet({path})")
         connection.execute("SET lock_configuration = true")
         yield connection
 
@@ -115,9 +116,10 @@ def run_query(
     table_name: str = "dataset",
     timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
     max_rows: int = DEFAULT_MAX_ROWS,
+    others: Mapping[str, Path] | None = None,
 ) -> QueryResult:
     with (
-        _sandbox(parquet_path, table_name) as connection,
+        _sandbox({table_name: parquet_path, **(others or {})}) as connection,
         _deadline(connection, timeout_seconds) as expired,
     ):
         try:

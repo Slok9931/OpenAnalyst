@@ -16,6 +16,7 @@ from benchmarks.suite import SUITES, Question, load_suite, result_matches
 
 SUITE = load_suite()
 HARD = load_suite(SUITES["hard"])
+TABLES = load_suite(SUITES["tables"])
 COUNT = next(q for q in SUITE.questions if q.id == "orders-01")
 TARGET = run.resolve_model("ollama/test-model", api_base=None, env={})
 
@@ -47,7 +48,9 @@ class FakeClient:
 
 def perfect(kind: str, prompt: str) -> str:
     asked = prompt.rsplit("Question: ", 1)[1]
-    question = next(q for q in (*SUITE.questions, *HARD.questions) if q.question == asked)
+    question = next(
+        q for q in (*SUITE.questions, *HARD.questions, *TABLES.questions) if q.question == asked
+    )
     if question.expects_clarification:
         return "CLARIFY: What do you mean?" if kind == "route" else "CANNOT_ANSWER: unclear"
     return "SQL" if kind == "route" else f"```sql\n{question.sql}\n```"
@@ -77,6 +80,19 @@ def test_the_hard_suite_can_be_answered_in_full() -> None:
     assert [(r.id, r.error) for r in report.results if r.status is not Status.CORRECT] == []
     assert report.score(vague=False) == (26, 26)
     assert report.score(vague=True) == (12, 12)
+
+
+def test_questions_over_several_files_can_be_answered_in_full() -> None:
+    prompts: list[str] = []
+
+    def reply(kind: str, prompt: str) -> str:
+        prompts.append(prompt)
+        return perfect(kind, prompt)
+
+    report = run_suite(FakeClient(reply), TABLES.questions)
+
+    assert [(r.id, r.error) for r in report.results if r.status is not Status.CORRECT] == []
+    assert all("Joins:" in prompt for prompt in prompts)
 
 
 def test_a_different_query_with_a_different_result_is_wrong() -> None:

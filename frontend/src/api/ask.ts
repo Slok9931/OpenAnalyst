@@ -21,6 +21,8 @@ export interface Turn {
   question: string;
   stage?: string;
   sql?: string | null;
+  /** The other datasets the query reads, by the name it uses for them. */
+  tables?: Record<string, string>;
   result?: Result;
   code?: string;
   python?: {
@@ -53,14 +55,14 @@ export async function request(path: string, body?: unknown, signal?: AbortSignal
 export function toPatch(event: string, data: any): Partial<Turn> {
   if (event === 'stage') return { stage: data.stage };
   if (event === 'warning') return { warning: data.message };
-  if (event === 'sql') return { sql: data.sql };
+  if (event === 'sql') return { sql: data.sql, tables: data.tables };
   if (event === 'code') return { code: data.code };
   if (event === 'python') return { python: data };
   if (event === 'result') return { result: data };
   if (event === 'chart') return { chart: data };
   if (event === 'assumptions') return { assumptions: data.items };
   if (event === 'answer') return { answer: data.text, followUps: data.follow_ups };
-  if (event === 'error') return { error: data.message, sql: data.sql, stage: undefined };
+  if (event === 'error') return { error: data.message, sql: data.sql, tables: data.tables, stage: undefined };
   if (event === 'done') return { usage: data, messageId: data.message_id ?? undefined, stage: undefined };
   return {};
 }

@@ -24,6 +24,7 @@ import { Composer, ModelPicker, useChosenModels } from './Composer';
 import { ExportMenu } from './ExportMenu';
 import { ErrorAlert, PANEL } from './Page';
 import { suggestQuestions } from './suggestions';
+import { TablePicker } from './TablePicker';
 
 /** The turns of a saved conversation. */
 export function toTurns(messages: Schemas['MessageItem'][]): Turn[] {
@@ -33,7 +34,7 @@ export function toTurns(messages: Schemas['MessageItem'][]): Turn[] {
     else if (turns.length) {
       const meta = (m.result_metadata ?? {}) as Partial<Turn>;
       Object.assign(turns.at(-1)!, {
-        sql: m.sql_query, code: meta.code, python: meta.python, result: meta.result, chart: meta.chart, assumptions: meta.assumptions, usage: meta.usage,
+        sql: m.sql_query, tables: meta.tables, code: meta.code, python: meta.python, result: meta.result, chart: meta.chart, assumptions: meta.assumptions, usage: meta.usage,
         followUps: (m.result_metadata as { follow_ups?: string[] } | null)?.follow_ups,
         messageId: meta.error ? undefined : m.id, feedback: m.feedback,
         [meta.error ? 'error' : 'answer']: m.content,
@@ -42,6 +43,9 @@ export function toTurns(messages: Schemas['MessageItem'][]): Turn[] {
   }
   return turns;
 }
+
+/** The other datasets that the last query of a conversation read. */
+const lastTables = (turns: Turn[]) => Object.values(turns.findLast((turn) => turn.tables && Object.keys(turn.tables).length > 0)?.tables ?? {});
 
 /** Ask about one dataset, with its columns and earlier conversations next to the answers. */
 export function AskPanel({ dataset }: { dataset: Schemas['DatasetDetailResponse'] }) {
@@ -58,6 +62,7 @@ export function AskPanel({ dataset }: { dataset: Schemas['DatasetDetailResponse'
   const [turns, setTurns] = useState<Turn[]>([]);
   const [loadError, setLoadError] = useState('');
   const [text, setText] = useState('');
+  const [also, setAlso] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [side, setSide] = useState<'columns' | 'history'>('columns');
@@ -86,7 +91,12 @@ export function AskPanel({ dataset }: { dataset: Schemas['DatasetDetailResponse'
     setLoadError('');
     if (!conversationId) return;
     api.GET('/api/v1/conversations/{conversation_id}', { params: { path: { conversation_id: conversationId } } }).then(
-      ({ data }) => { if (shown.current === conversationId) setTurns(toTurns(data!.messages)); },
+      ({ data }) => {
+        if (shown.current !== conversationId) return;
+        const saved = toTurns(data!.messages);
+        setTurns(saved);
+        setAlso(lastTables(saved));
+      },
       (error: unknown) => { if (shown.current === conversationId) setLoadError(errorMessage(error)); },
     );
   }, [conversationId]);
@@ -107,7 +117,7 @@ export function AskPanel({ dataset }: { dataset: Schemas['DatasetDetailResponse'
     setTurns([...turns, { question, stage: 'planning' }]);
     setBusy(true);
     try {
-      const body = { question, provider: select(providerId), fallback: fallbackId ? select(fallbackId) : undefined, conversation_id: conversationId };
+      const body = { question, provider: select(providerId), fallback: fallbackId ? select(fallbackId) : undefined, conversation_id: conversationId, also };
       const response = await request(`datasets/${datasetId}/ask`, body, controller.signal);
       await readEvents(response, (name, data) => {
         if (controller.signal.aborted) return;
@@ -139,8 +149,9 @@ export function AskPanel({ dataset }: { dataset: Schemas['DatasetDetailResponse'
   useEffect(() => () => abort.current?.abort(), []);
 
   async function run(index: number, sql: string) {
+    const { tables } = turns[index];
     try {
-      const data = await (await request(`datasets/${datasetId}/query`, { sql })).json();
+      const data = await (await request(`datasets/${datasetId}/query`, { sql, tables })).json();
       patch(index, { ...data, answer: undefined, followUps: undefined, error: undefined, usage: undefined, messageId: undefined });
     } catch (error) {
       patch(index, { error: errorMessage(error) });
@@ -257,6 +268,7 @@ export function AskPanel({ dataset }: { dataset: Schemas['DatasetDetailResponse'
           <Composer inputRef={input} value={text} onChange={setText} onSubmit={() => void ask(text.trim())} busy={busy} onStop={stop} disabled={!providerId}
             placeholder={turns.length ? 'Ask a follow-up, or change the chart' : `Ask about ${dataset.name}`}>
             <ModelPicker />
+            <TablePicker dataset={dataset} value={also} onChange={setAlso} />
           </Composer>
           <p className="text-muted-foreground mt-2 text-center text-xs">{dataset.masks_personal_data ? 'Personal data in this dataset is hidden from the model.' : 'Your question, column details and result rows are sent to your model provider.'}</p>
         </div>

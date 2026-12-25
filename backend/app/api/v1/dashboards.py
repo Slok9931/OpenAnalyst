@@ -1,5 +1,6 @@
 """Dashboards: queries pinned from an answer or an insight, in an order the user chose."""
 
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -12,6 +13,7 @@ from app.api.v1.analysis import query_runner
 from app.api.v1.ask import MAX_SAVED_ROWS
 from app.api.v1.datasets import AuthenticatedUser, DatabaseSession, owned_dataset_file
 from app.api.v1.limits import counts_as_query, room_for_dashboard
+from app.api.v1.tables import load_tables
 from app.data.query_runner import (
     QueryExecutionError,
     QueryMemoryError,
@@ -46,11 +48,14 @@ def owned_dashboard(db: Session, dashboard_id: UUID, user: User) -> Dashboard:
     return dashboard
 
 
-def _query(db: Session, user: User, dataset_id: UUID, sql: str) -> QueryResult:
+def _query(
+    db: Session, user: User, dataset_id: UUID, sql: str, tables: Mapping[str, UUID]
+) -> QueryResult:
     """Run a pinned query. The message of an HTTPException is safe to show."""
     _, path = owned_dataset_file(db, dataset_id, user)
+    others = load_tables(db, user, tables)
     try:
-        return query_runner(path)(sql)
+        return query_runner(path, others)(sql)
     except (SQLValidationError, QueryTimeoutError, QueryMemoryError) as error:
         raise HTTPException(422, detail=str(error)) from None
     except QueryExecutionError:
@@ -181,8 +186,9 @@ def pin_item(
         title=body.title,
         note=body.note,
         sql=body.sql,
+        tables={name: str(dataset_id) for name, dataset_id in (body.tables or {}).items()} or None,
     )
-    _store(item, _query(db, user, body.dataset_id, body.sql))
+    _store(item, _query(db, user, body.dataset_id, body.sql, body.tables or {}))
     dashboard.items.append(item)
     _touch(dashboard)
     db.commit()
@@ -216,7 +222,8 @@ def refresh_dashboard(
     for item in dashboard.items:
         before = item.result
         try:
-            _store(item, _query(db, user, item.dataset_id, item.sql))
+            tables = {name: UUID(dataset_id) for name, dataset_id in (item.tables or {}).items()}
+            _store(item, _query(db, user, item.dataset_id, item.sql, tables))
         except HTTPException as error:
             item.error = str(error.detail)[:500]
             continue

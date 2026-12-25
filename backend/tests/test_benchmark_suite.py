@@ -23,9 +23,10 @@ from benchmarks.suite import (
 
 SUITE = load_suite()
 HARD = load_suite(SUITES["hard"])
+TABLES = load_suite(SUITES["tables"])
 ANSWERABLE = [
     question
-    for suite in (SUITE, HARD)
+    for suite in (SUITE, HARD, TABLES)
     for question in suite.questions
     if not question.expects_clarification
 ]
@@ -58,6 +59,11 @@ def test_the_hard_suite_uses_other_datasets_and_covers_every_kind() -> None:
     assert counts[Difficulty.AMBIGUOUS] >= 10
 
 
+def test_the_tables_suite_joins_files() -> None:
+    assert len(TABLES.questions) >= 12 and all(question.also for question in TABLES.questions)
+    assert max(len(question.also) for question in TABLES.questions) == 2
+
+
 def test_the_hard_datasets_are_the_ones_the_script_writes(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -67,6 +73,9 @@ def test_the_hard_datasets_are_the_ones_the_script_writes(
         getattr(make_hard_data, name)(random.Random(make_hard_data.SEED + number))
 
         assert (tmp_path / f"{name}.csv").read_bytes() == dataset_path(name).read_bytes()
+    make_hard_data.club_files(random.Random(make_hard_data.SEED + 10))
+    for path in tmp_path.glob("club_*.csv"):
+        assert path.read_bytes() == dataset_path(path.stem).read_bytes()
 
 
 def test_question_texts_are_unique_per_dataset() -> None:
@@ -77,9 +86,11 @@ def test_question_texts_are_unique_per_dataset() -> None:
 @pytest.mark.parametrize("question", ANSWERABLE, ids=lambda question: question.id)
 def test_expected_rows_match_the_reference_sql(question: Question, parquet_for) -> None:
     parquet = parquet_for(question.dataset)
-    sql = validate_sql(question.sql, read_column_types(parquet))
+    others = {name: parquet_for(name) for name in question.also}
+    columns = {name: read_column_types(path) for name, path in others.items()}
+    sql = validate_sql(question.sql, read_column_types(parquet), others=columns)
 
-    result = run_query(sql, parquet)
+    result = run_query(sql, parquet, others=others)
 
     assert rows_match(question.rows, result.rows, ordered=question.ordered), result.rows
 

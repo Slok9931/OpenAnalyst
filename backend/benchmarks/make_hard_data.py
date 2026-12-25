@@ -1,7 +1,8 @@
-"""Write the four messy datasets of the hard suite. The seed is fixed, so the files never change.
+"""Write the datasets of the hard and the tables suite. The seed is fixed, so they never change.
 
-Each has the kind of mess real exports have: spellings that differ, dates and amounts stored as
-text, codes for missing values, a totals row among the data, refunds, and short column names.
+The first four have the kind of mess real exports have: spellings that differ, dates and amounts stored as
+text, codes for missing values, a totals row among the data, refunds, and short column names. The last function writes four files
+that belong together, for questions that need a join.
 Run it with `python -m benchmarks.make_hard_data`.
 """
 
@@ -116,6 +117,47 @@ def donations(rng: random.Random) -> None:
     _write("donations", header, rows)
 
 
+def club_files(rng: random.Random) -> None:
+    """Members who never bought anything, and goals that repeat a city, as purchases do."""
+    cities = ["Lyon", "Porto", "Graz", "Turku"]
+    members = [
+        [
+            f"M{number:03d}",
+            rng.choice(cities),
+            rng.choice(["basic", "basic", "plus", "gold"]),
+            (date(2023, 1, 1) + timedelta(days=rng.randrange(900))).isoformat(),
+        ]
+        for number in range(1, 46)
+    ]
+    _write("club_members", ["member_id", "city", "tier", "joined"], members)
+    names = ["Tent", "Stove", "Rope", "Lamp", "Boots", "Map", "Bottle", "Jacket", "Skis", "Helmet"]
+    catalog = [
+        [f"SKU-{i:02d}", name, rng.choice(["Alpina", "Borealis", "Cima"]), rng.randrange(8, 240)]
+        for i, name in enumerate(names, start=1)
+    ]
+    _write("club_catalog", ["sku", "product", "maker", "price"], catalog)
+    buyers = [member[0] for member in members if rng.random() > 0.2]
+    purchases = [
+        [
+            number,
+            rng.choice(buyers),
+            f"SKU-{rng.randrange(1, 10):02d}",  # Nobody buys the last product.
+            rng.randrange(1, 6),
+            (date(2025, 1, 1) + timedelta(days=rng.randrange(181))).isoformat(),
+        ]
+        for number in range(1, 181)
+    ]
+    header = ["purchase_id", "member_id", "sku", "units", "bought_on"]
+    _write("club_purchases", header, purchases)
+    goals = [
+        [city, f"2025-{month:02d}-01", rng.randrange(20, 60)]
+        for city in cities
+        for month in range(1, 7)
+    ]
+    _write("club_goals", ["city", "month", "goal_units"], goals)
+
+
 if __name__ == "__main__":
+    club_files(random.Random(SEED + 10))
     for number, make in enumerate((clinic_visits, fleet_trips, plant_output, donations)):
         make(random.Random(SEED + number))

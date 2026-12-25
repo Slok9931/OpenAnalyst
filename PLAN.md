@@ -327,7 +327,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [ ] Harder data: messy, unfamiliar datasets in the benchmark, with the failures sorted by cause
 
 ### Do next
-- [ ] Questions over several tables
+- [x] Questions over several tables: choose up to three more datasets, checked join columns, and a benchmark with 14 join questions
 - [ ] Move the session out of local storage into an HTTP-only cookie
 - [ ] README: the real frontend stack, an accurate roadmap, and the benchmark table near the top
 

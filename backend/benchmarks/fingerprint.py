@@ -18,6 +18,7 @@ def prompt_fingerprint() -> str:
     parts = [
         *(message.content for message in messages),
         text_to_sql.STRUCTURED_PROMPT,
+        text_to_sql.for_several_tables(text_to_sql.SYSTEM_PROMPT),
         query_spec.SPEC_PROMPT,
         json.dumps(query_spec.QuerySpec.model_json_schema(), sort_keys=True),
         planner.PLAN_PROMPT,

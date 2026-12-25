@@ -3,19 +3,21 @@ import statistics
 import tempfile
 import time
 from collections import Counter
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 from typing import Any, cast
+from uuid import uuid4
 
 from pydantic import BaseModel
 
-from app.api.v1.ask import schema_and_columns
+from app.api.v1.ask import add_tables, check_and_run, schema_and_columns
 from app.data.dataset_checks import build_profile_with_checks
 from app.data.duckdb_store import convert_to_parquet
-from app.data.query_runner import QueryExecutionError, QueryResult, run_query
-from app.data.sql_validator import SQLValidationError, validate_sql
+from app.data.query_runner import QueryExecutionError, QueryResult, read_column_types
+from app.data.sql_validator import SQLValidationError
+from app.data.tables import OtherTable, merge_profiles
 from app.llm.capabilities import ModelCatalog
 from app.llm.client import LLMClient
 from app.llm.diagnostics import diagnose
@@ -33,7 +35,7 @@ from app.llm.repair import Attempt, Outcome
 from app.llm.resolver import ResolvedProvider
 from app.llm.router import choose_route
 from app.llm.strategy import DEFAULT_STRATEGY, Strategy
-from app.llm.text_to_sql import TABLE_NAME, SQLGenerationError
+from app.llm.text_to_sql import SQLGenerationError
 from app.llm.tiers import Tier, answer_in_tiers
 from app.llm.types import CompletionRequest, CompletionResponse
 from app.llm.usage import estimate_cost
@@ -212,13 +214,24 @@ async def _answer(
     answer: _Answer,
     *,
     explain: bool,
+    also: Mapping[str, PreparedDataset],
 ) -> None:
     if is_destructive_request(question.question):
         return
     schema, columns, _ = await asyncio.to_thread(
         schema_and_columns, dataset.path, dataset.profile, question.question, None, None
     )
-    if find_vague(question.question, dataset.profile or {}):
+    others = {
+        name: OtherTable(uuid4(), name, item.path, read_column_types(item.path), item.profile)
+        for name, item in also.items()
+    }
+    known = dataset.profile or {}
+    if others:
+        schema, _ = await asyncio.to_thread(
+            add_tables, schema, question.dataset, dataset.path, columns, others, question.question
+        )
+        known = merge_profiles(known, [table.profile for table in others.values()])
+    if find_vague(question.question, known):
         answer.asked = True
         answer.status = Status.CORRECT if question.expects_clarification else Status.WRONG
         return
@@ -230,6 +243,7 @@ async def _answer(
         history=[],
         allow_python=False,
         allow_clarify=True,
+        several_tables=bool(others),
     )
     if route.kind == "clarify":
         answer.asked = True
@@ -237,8 +251,7 @@ async def _answer(
         return
 
     async def execute(candidate: str) -> tuple[str, QueryResult]:
-        safe = await asyncio.to_thread(validate_sql, candidate, columns, table_name=TABLE_NAME)
-        return safe, await asyncio.to_thread(run_query, safe, dataset.path, table_name=TABLE_NAME)
+        return await asyncio.to_thread(check_and_run, candidate, columns, dataset.path, others)
 
     outcome = Outcome()
     async for step in answer_in_tiers(
@@ -299,17 +312,23 @@ async def run_question(
     dataset: PreparedDataset,
     *,
     explain: bool = True,
+    also: Mapping[str, PreparedDataset] | None = None,
 ) -> QuestionResult:
     metered = [_MeteredClient(client, item.target, catalog) for item in contenders]
+    several = {"several_tables": bool(also)}
     tiers = [
-        Tier(cast(LLMClient, meter), item.strategy.apply_to(item.target.config), item.strategy)
+        Tier(
+            cast(LLMClient, meter),
+            item.strategy.apply_to(item.target.config),
+            item.strategy.model_copy(update=several),
+        )
         for meter, item in zip(metered, contenders, strict=True)
     ]
     attempts: list[Attempt] = []
     answer = _Answer()
     started = time.perf_counter()
     try:
-        await _answer(tiers, question, dataset, attempts, answer, explain=explain)
+        await _answer(tiers, question, dataset, attempts, answer, explain=explain, also=also or {})
     except LLMError as exc:
         target = contenders[answer.tier].target
         diagnosis = diagnose(
@@ -354,12 +373,20 @@ async def run_model(
     contenders = [Contender(target, strategy), *([fallback] if fallback else [])]
     results: list[QuestionResult] = []
     with tempfile.TemporaryDirectory() as directory:
-        datasets = prepare_datasets([q.dataset for q in questions], Path(directory))
+        datasets = prepare_datasets(
+            [name for q in questions for name in (q.dataset, *q.also)], Path(directory)
+        )
         for index, question in enumerate(questions):
             if index and delay_seconds:
                 await asyncio.sleep(delay_seconds)
             result = await run_question(
-                client, contenders, catalog, question, datasets[question.dataset], explain=explain
+                client,
+                contenders,
+                catalog,
+                question,
+                datasets[question.dataset],
+                explain=explain,
+                also={name: datasets[name] for name in question.also},
             )
             results.append(result)
             if on_result:
