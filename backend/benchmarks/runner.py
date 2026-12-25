@@ -37,6 +37,7 @@ from app.llm.text_to_sql import TABLE_NAME, SQLGenerationError
 from app.llm.tiers import Tier, answer_in_tiers
 from app.llm.types import CompletionRequest, CompletionResponse
 from app.llm.usage import estimate_cost
+from app.llm.vague import find_vague
 from benchmarks.failures import Cause, compare_queries
 from benchmarks.suite import Difficulty, Question, dataset_path, result_matches
 
@@ -217,6 +218,10 @@ async def _answer(
     schema, columns, _ = await asyncio.to_thread(
         schema_and_columns, dataset.path, dataset.profile, question.question, None, None
     )
+    if find_vague(question.question, dataset.profile or {}):
+        answer.asked = True
+        answer.status = Status.CORRECT if question.expects_clarification else Status.WRONG
+        return
     route = await choose_route(
         tiers[0].client,
         tiers[0].config,

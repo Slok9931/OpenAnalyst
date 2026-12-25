@@ -8,7 +8,7 @@ import pytest
 from app.llm.errors import LLMAuthenticationError, LLMTimeoutError
 from app.llm.strategy import Strategy
 from app.llm.types import CompletionRequest, CompletionResponse, Usage
-from benchmarks import run
+from benchmarks import run, runner
 from benchmarks.collect import collect
 from benchmarks.failures import Cause, compare_queries
 from benchmarks.runner import BenchmarkAborted, Contender, ModelReport, Status, run_model
@@ -302,7 +302,10 @@ def test_a_missing_limit_is_found_but_the_apps_own_limit_is_not() -> None:
     )
 
 
-def test_causes_tell_a_needless_question_from_a_missing_one() -> None:
+def test_causes_tell_a_needless_question_from_a_missing_one(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(runner, "find_vague", lambda *_: None)
     vague = next(q for q in SUITE.questions if q.expects_clarification)
     asks = FakeClient(lambda kind, _: "CLARIFY: Which one?")
     never = FakeClient(lambda kind, _: "SQL" if kind == "route" else COUNT.sql)

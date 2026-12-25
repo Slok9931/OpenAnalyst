@@ -84,6 +84,7 @@ from app.llm.strategy import choose_strategy
 from app.llm.text_to_sql import MAX_QUESTION_CHARS, TABLE_NAME, SQLGenerationError
 from app.llm.tiers import Tier, answer_in_tiers
 from app.llm.trace import Trace
+from app.llm.vague import find_vague
 from app.models import Dataset
 from app.sandbox.executor import SandboxError, SandboxOutput, run_python
 from app.schemas.ask import AskRequest, QueryRequest, QueryResponse
@@ -375,6 +376,33 @@ async def ask_dataset(
             if hidden:
                 logger.warning("Instruction-like values hidden", extra={"count": hidden})
                 yield sse_event("warning", {"message": HIDDEN_VALUES_WARNING})
+
+            # A follow-up can mean the measure of the question before it, so only a first one is
+            # checked. Never ask twice in a row.
+            vague = None
+            if pending is None and not history and profile:
+                vague = find_vague(question, profile, metrics)
+            if vague:
+                save(
+                    vague.question,
+                    None,
+                    {
+                        "clarification": True,
+                        "full_question": question,
+                        "from_model": False,
+                        "follow_ups": vague.options,
+                    },
+                )
+                yield sse_event(
+                    "answer",
+                    {
+                        "text": vague.question,
+                        "from_model": False,
+                        "follow_ups": vague.options,
+                    },
+                )
+                yield done()
+                return
 
             purpose("routing")
             route = await choose_route(

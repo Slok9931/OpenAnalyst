@@ -128,7 +128,7 @@ export function AnswerCard({ turn, conversationId, datasetId, onRun, onAsk }: Pr
       )}
       {!turn.stage && onAsk && turn.followUps && turn.followUps.length > 0 && (
         <div>
-          <h3 className="text-muted-foreground mb-1 text-sm font-medium">Ask next</h3>
+          <h3 className="text-muted-foreground mb-1 text-sm font-medium">{turn.sql ? 'Ask next' : 'Pick one'}</h3>
           <ul className={`${PANEL} divide-y overflow-hidden`}>
             {turn.followUps.map((question) => (
               <li key={question}>
