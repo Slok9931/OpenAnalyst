@@ -9,15 +9,15 @@ from pathlib import Path
 from typing import Annotated, Any, NamedTuple
 from uuid import uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import func, select
 
 from app.api.v1.analysis import query_runner
-from app.api.v1.auth import DatabaseSession
+from app.api.v1.auth import DatabaseSession, start_session
 from app.api.v1.datasets import get_upload_storage_dir
 from app.core import quotas
 from app.core.config import get_settings
-from app.core.security import create_token_pair, hash_password
+from app.core.security import hash_password
 from app.data.dataset_checks import build_profile_with_checks
 from app.data.duckdb_store import convert_to_parquet
 from app.data.lifecycle import delete_account, delete_expired_accounts
@@ -128,6 +128,7 @@ def fill(db: DatabaseSession, user: User, folder: Path) -> None:
 @router.post("", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
 def start_demo(
     request: Request,
+    response: Response,
     db: DatabaseSession,
     folder: Annotated[Path, Depends(get_upload_storage_dir)],
 ) -> TokenResponse:
@@ -153,4 +154,4 @@ def start_demo(
         db.rollback()
         delete_account(db, user_id)
         raise
-    return TokenResponse(**create_token_pair(str(user_id)))
+    return start_session(request, response, str(user_id))

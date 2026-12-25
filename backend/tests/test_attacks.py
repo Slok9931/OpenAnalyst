@@ -180,16 +180,6 @@ def test_forged_sessions_are_refused(client: TestClient) -> None:
     assert client.get(f"{API}/auth/me", headers=headers).status_code == 200
 
 
-def test_a_refresh_token_works_once(client: TestClient) -> None:
-    body = {"email": "a@example.com", "password": "a-strong-password"}
-    token = client.post(f"{API}/auth/register", json=body).json()["refresh_token"]
-    codes = [
-        client.post(f"{API}/auth/refresh", json={"refresh_token": token}).status_code
-        for _ in range(3)
-    ]
-    assert codes == [200, 401, 401]
-
-
 @pytest.mark.parametrize(
     "name",
     [

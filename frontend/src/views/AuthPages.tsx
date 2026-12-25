@@ -44,7 +44,7 @@ function addDemoMode() {
 const ICON = 'text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2';
 
 function AuthForm({ mode }: { mode: 'login' | 'register' }) {
-  const setTokens = useAuthStore((state) => state.setTokens);
+  const signIn = useAuthStore((state) => state.signIn);
   const signedIn = useAuthStore((state) => state.tokens !== null);
   const router = useRouter();
   useEffect(() => { if (signedIn) router.replace('/home'); }, [signedIn, router]);
@@ -62,7 +62,7 @@ function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     },
     onSuccess: (data, { email }) => {
       if (DEMO && email === DEMO_ACCOUNT.email) addDemoModels();
-      setTokens({ accessToken: data.access_token, refreshToken: data.refresh_token });
+      signIn(data.access_token);
     },
   });
 
@@ -74,7 +74,7 @@ function AuthForm({ mode }: { mode: 'login' | 'register' }) {
     mutationFn: async () => (await api.POST('/api/v1/demo')).data!,
     onSuccess: (data) => {
       addDemoMode();
-      setTokens({ accessToken: data.access_token, refreshToken: data.refresh_token });
+      signIn(data.access_token);
     },
   });
 

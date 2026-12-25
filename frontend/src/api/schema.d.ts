@@ -181,8 +181,11 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Refresh Tokens */
-        post: operations["refresh_tokens_api_v1_auth_refresh_post"];
+        /**
+         * Refresh Session
+         * @description Renew the session in the cookie, and give the page a new access token.
+         */
+        post: operations["refresh_session_api_v1_auth_refresh_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2478,11 +2481,6 @@ export interface components {
              */
             suggested: boolean;
         };
-        /** RefreshRequest */
-        RefreshRequest: {
-            /** Refresh Token */
-            refresh_token: string;
-        };
         /** ResultColumn */
         ResultColumn: {
             /** Name */
@@ -2643,12 +2641,13 @@ export interface components {
             result: components["schemas"]["QueryResult"];
             chart: components["schemas"]["Visualization"];
         };
-        /** TokenResponse */
+        /**
+         * TokenResponse
+         * @description The token that renews the session is not here. It is in an HTTP-only cookie.
+         */
         TokenResponse: {
             /** Access Token */
             access_token: string;
-            /** Refresh Token */
-            refresh_token: string;
             /**
              * Token Type
              * @default bearer
@@ -3098,18 +3097,16 @@ export interface operations {
             };
         };
     };
-    refresh_tokens_api_v1_auth_refresh_post: {
+    refresh_session_api_v1_auth_refresh_post: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RefreshRequest"];
+            cookie?: {
+                openanalyst_session?: string | null;
             };
         };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {
@@ -3136,13 +3133,11 @@ export interface operations {
             query?: never;
             header?: never;
             path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RefreshRequest"];
+            cookie?: {
+                openanalyst_session?: string | null;
             };
         };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             204: {

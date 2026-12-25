@@ -66,11 +66,11 @@ def test_an_unknown_email_costs_the_same_work(
 
 def test_a_disabled_account_cannot_renew_its_session(client: TestClient) -> None:
     body = {"email": "a@example.com", "password": "a-strong-password"}
-    tokens = client.post("/api/v1/auth/register", json=body).json()
+    client.post("/api/v1/auth/register", json=body)
     db = next(app.dependency_overrides[get_db]())
     db.scalar(select(User)).is_active = False
     db.commit()
-    renewed = client.post("/api/v1/auth/refresh", json={"refresh_token": tokens["refresh_token"]})
+    renewed = client.post("/api/v1/auth/refresh")
     assert renewed.status_code == 401
 
 
