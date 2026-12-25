@@ -329,10 +329,10 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 ### Do next
 - [x] Questions over several tables: choose up to three more datasets, checked join columns, and a benchmark with 14 join questions
 - [x] Move the session out of local storage into an HTTP-only cookie
-- [ ] README: the real frontend stack, an accurate roadmap, and the benchmark table near the top
+- [x] README: the real frontend stack, an accurate roadmap, and the benchmark table near the top
 
 ### Done when
-- [ ] Every number in the README comes from repeated runs
+- [x] Every number in the README comes from repeated runs
 - [x] A question that joins two uploaded files gets a correct answer
 
 ---
