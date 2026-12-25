@@ -2,9 +2,12 @@ import argparse
 import asyncio
 import json
 import os
+import statistics
 import sys
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
+from itertools import product
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -28,7 +31,7 @@ from benchmarks.runner import (
     Status,
     run_model,
 )
-from benchmarks.suite import Difficulty, Question, load_suite
+from benchmarks.suite import SUITES, Difficulty, Question, load_suite
 
 MAX_NOTICE_CHARS = 4000  # GitHub cuts notices off at 4096.
 
@@ -118,6 +121,35 @@ def format_report(reports: Sequence[ModelReport]) -> str:
     return "\n".join(lines)
 
 
+def _spread(scores: Sequence[tuple[int, int]]) -> str:
+    passed = [score[0] for score in scores]
+    if not scores or not scores[0][1]:
+        return "-"
+    mean = statistics.mean(passed)
+    text = f"{mean:.1f}/{scores[0][1]} ({mean / scores[0][1]:.0%})"
+    return text if len(passed) == 1 else f"{text}, {min(passed)} to {max(passed)}"
+
+
+def format_runs(reports: Sequence[ModelReport]) -> str:
+    """One row for each model and setup, with the mean and the range over its repeats."""
+    groups: dict[str, list[ModelReport]] = {}
+    for report in reports:
+        groups.setdefault(f"{report.provider}/{report.model}", []).append(report)
+    lines = [
+        "| Model | Runs | Correct answers | Vague questions | Why it failed |",
+        "|---|---|---|---|---|",
+    ]
+    for name, group in groups.items():
+        causes: Counter[str] = Counter()
+        for report in group:
+            causes.update(report.causes())
+        why = ", ".join(f"{cause} {count}" for cause, count in causes.most_common()) or "-"
+        answers = _spread([report.score(vague=False) for report in group])
+        vague = _spread([report.score(vague=True) for report in group])
+        lines.append(f"| {name} | {len(group)} | {answers} | {vague} | {why} |")
+    return "\n".join(lines)
+
+
 def write_report(path: Path, reports: Sequence[ModelReport]) -> None:
     payload = {
         "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
@@ -128,6 +160,7 @@ def write_report(path: Path, reports: Sequence[ModelReport]) -> None:
                 "provider": report.provider,
                 "model": report.model,
                 "fallback": report.fallback,
+                "run": report.run,
                 "strategy": report.strategy.model_dump(mode="json"),
                 "summary": report.summary(),
                 "results": [result.model_dump(mode="json") for result in report.results],
@@ -159,12 +192,20 @@ async def run_benchmark(
     explain: bool = True,
     min_accuracy: float = 0.0,
     annotate: str | None = None,
+    repeat: int = 1,
+    first_run: int = 1,
 ) -> int:
     reports: list[ModelReport] = []
     failed = False
-    for contender in contenders:
+    stopped: set[int] = set()
+    # Every model runs once before the next repeat, so a slow hour does not hit only one of them.
+    for number, (index, contender) in product(
+        range(first_run, first_run + repeat), enumerate(contenders)
+    ):
+        if index in stopped:
+            continue
         target = contender.target
-        print(f"{target.spec.id}/{target.model}", file=sys.stderr, flush=True)
+        print(f"{target.spec.id}/{target.model} run {number}", file=sys.stderr, flush=True)
         try:
             report = await run_model(
                 client,
@@ -175,10 +216,12 @@ async def run_benchmark(
                 fallback=fallback,
                 explain=explain,
                 delay_seconds=delay_seconds,
+                run=number,
                 on_result=_progress,
             )
         except BenchmarkAborted as exc:
             print(f"Stopped: {exc}", file=sys.stderr)
+            stopped.add(index)
             failed = True
             continue
         reports.append(report)
@@ -186,6 +229,7 @@ async def run_benchmark(
             write_report(output, reports)
     if reports:
         print(format_report(reports))
+        print("\n" + format_runs(reports))
     for report in reports:
         if annotate:
             print(format_annotation(report, annotate))
@@ -203,6 +247,9 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     parser.add_argument("--model", action="append", required=True, help="provider/model")
     parser.add_argument("--fallback", help="provider/model to ask if --model fails or is unsure")
     parser.add_argument("--api-base", help="base URL for every --model in this run")
+    parser.add_argument("--suite", choices=list(SUITES), default="standard")
+    parser.add_argument("--repeat", type=int, default=1, help="run everything this many times")
+    parser.add_argument("--first-run", type=int, default=1, help="number of the first repeat")
     parser.add_argument("--dataset", action="append")
     parser.add_argument("--difficulty", action="append", choices=[d.value for d in Difficulty])
     parser.add_argument("--limit", type=int)
@@ -232,6 +279,8 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
     args = parser.parse_args(argv)
     if args.limit is not None and args.limit < 1:
         parser.error("--limit must be at least 1")
+    if args.repeat < 1:
+        parser.error("--repeat must be at least 1")
     if args.delay < 0:
         parser.error("--delay cannot be negative")
     return args
@@ -240,7 +289,7 @@ def parse_args(argv: Sequence[str] | None) -> argparse.Namespace:
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     questions = select_questions(
-        load_suite().questions,
+        load_suite(SUITES[args.suite]).questions,
         datasets=args.dataset,
         difficulties=args.difficulty,
         limit=args.limit,
@@ -284,6 +333,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             explain=not args.skip_explanations,
             min_accuracy=args.min_accuracy,
             annotate=args.annotate,
+            repeat=args.repeat,
+            first_run=args.first_run,
         )
     )
 

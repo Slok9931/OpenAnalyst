@@ -1,12 +1,12 @@
 """Check model-written SQL before it runs.
 
-`sqlglot` enforces the safety rules: one SELECT, one table, listed functions, a row limit.
-DuckDB then binds the query against an empty copy of the table, which catches unknown
+`sqlglot` enforces the safety rules: one SELECT, known tables, listed functions, a row limit.
+DuckDB then binds the query against empty copies of the tables, which catches unknown
 columns and type errors without reading any data.
 """
 
 import re
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 
 import duckdb
 import sqlglot
@@ -191,15 +191,15 @@ def _rewrite_duckdb_unsupported_functions(tree: exp.Expression) -> None:
         )
 
 
-def _check_tables(tree: exp.Query, table_name: str) -> None:
-    """Allow only the dataset table and CTEs defined earlier in the top-level WITH."""
+def _check_tables(tree: exp.Query, tables: Iterable[str]) -> None:
+    """Allow only the given tables and CTEs defined earlier in the top-level WITH."""
     with_ = tree.args.get("with_") or tree.args.get("with")
     if len(list(tree.find_all(exp.With))) > (1 if with_ else 0):
         raise SQLValidationError("WITH is only allowed at the start of the query")
     if with_ is not None and with_.args.get("recursive"):
         raise SQLValidationError("Recursive queries are not allowed")
 
-    allowed = {table_name.lower()}
+    allowed = {name.lower() for name in tables}
     checked: set[int] = set()
 
     def check(node: exp.Expr) -> None:
@@ -227,13 +227,14 @@ def _apply_row_limit(tree: exp.Query, max_rows: int) -> exp.Query:
     return tree.limit(max_rows)
 
 
-def _bind(sql: str, columns: Mapping[str, str], table_name: str) -> None:
+def _bind(sql: str, tables: Mapping[str, Mapping[str, str]]) -> None:
     def quote(name: str) -> str:
         return '"' + name.replace('"', '""') + '"'
 
-    fields = ", ".join(f"{quote(name)} {dtype}" for name, dtype in columns.items())
     with duckdb.connect(config={"enable_external_access": False}) as connection:
-        connection.execute(f"CREATE TABLE {quote(table_name)} ({fields})")
+        for table_name, columns in tables.items():
+            fields = ", ".join(f"{quote(name)} {dtype}" for name, dtype in columns.items())
+            connection.execute(f"CREATE TABLE {quote(table_name)} ({fields})")
         try:
             connection.execute(f"EXPLAIN {sql}")
         except duckdb.Error as error:
@@ -251,16 +252,33 @@ def plain_message(error: SQLValidationError) -> str:
     return _ERROR_KIND.sub("", hint).strip()
 
 
+def merge_columns(
+    columns: Mapping[str, str], others: Mapping[str, Mapping[str, str]]
+) -> dict[str, str]:
+    """Every column that has one type, whichever table it is in."""
+    merged: dict[str, set[str]] = {}
+    for table in (columns, *others.values()):
+        for name, dtype in table.items():
+            merged.setdefault(name, set()).add(dtype)
+    return {name: next(iter(types)) for name, types in merged.items() if len(types) == 1}
+
+
+def _all_columns(others: Mapping[str, Mapping[str, str]] | None) -> dict[str, str]:
+    return {name: dtype for table in (others or {}).values() for name, dtype in table.items()}
+
+
 def validate_sql(
     sql: str,
     columns: Mapping[str, str],
     *,
     table_name: str = "dataset",
     max_rows: int = DEFAULT_MAX_ROWS,
+    others: Mapping[str, Mapping[str, str]] | None = None,
 ) -> str:
     """Return the query to execute, rewritten from its parse tree.
 
-    `columns` maps each column name of the table to its DuckDB type.
+    `columns` maps each column name of the table to its DuckDB type. `others` holds the same for
+    each further table that the query may read.
     """
     if len(sql) > MAX_SQL_CHARS:
         raise SQLValidationError("The query is too long")
@@ -280,14 +298,14 @@ def validate_sql(
 
     _rewrite_duckdb_unsupported_functions(tree)
     check_functions(tree)
-    _check_tables(tree, table_name)
+    _check_tables(tree, [table_name, *(others or {})])
     safe = _apply_row_limit(tree, max_rows).sql(dialect="duckdb", comments=False)
-    if problem := type_problem(tree, columns):
+    if problem := type_problem(tree, merge_columns(columns, others or {})):
         raise SQLValidationError(problem)
     try:
-        _bind(safe, columns, table_name)
+        _bind(safe, {table_name: columns, **(others or {})})
     except SQLValidationError as error:
-        if hint := binding_hint(tree, columns):
+        if hint := binding_hint(tree, {**columns, **_all_columns(others)}):
             raise SQLValidationError(f"{hint}\n{error}") from error
         raise
     return safe

@@ -35,6 +35,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 | 9 | Hardening & testing | Security, perf, E2E tests | 1–2 wks |
 | 10 | Deploy & launch | Docker, CI/CD, docs, release | 1 wk |
 | 11 | Pro plan & payments | Optional Free and Pro plans, sold through Razorpay | 1 wk |
+| 12 | Answer quality & reach | Vague questions, messy data, several tables, safer sessions | 2 wks |
 
 ---
 
@@ -48,7 +49,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Add `README.md`, `PLAN.md`, `LICENSE`, `.gitignore` (include `.env`), `.env.example`
 - [x] Set up tooling:
   - Backend: `uv` or `pip` + `pyproject.toml`, `ruff`, `black`, `mypy`, `pytest`, `pre-commit`
-  - Frontend: Vite + React + TypeScript, ESLint, Prettier, Vitest
+  - Frontend: Vite + React + TypeScript, ESLint, Prettier, Vitest (now Next.js)
 - [x] Set up GitHub Actions: lint + test/build checks on every PR (workflow added; first hosted run pending)
 - [x] **Decide and write down (ADR files in `docs/decisions/`):**
   - Key storage: *browser-only per-request* vs *server-side encrypted* (recommended: support both, default to browser)
@@ -129,7 +130,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 **Goal:** a usable shell with auth, upload, and data exploration. (Can overlap with Phase 3.)
 
 ### Tasks
-- [x] Project setup: React + TypeScript + Vite, Tailwind, React Router
+- [x] Project setup: React + TypeScript + Vite, Tailwind, React Router (now Next.js)
 - [x] State: TanStack Query for server data, Zustand for UI state
 - [x] Typed API client (generate from FastAPI's OpenAPI schema)
 - [x] Pages: Login/Register, Datasets, Dataset Detail, Chat, Settings
@@ -311,6 +312,28 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 ### Done when
 - [x] A test-mode payment turns an account from Free to Pro
 - [ ] A real payment works, and a refund removes Pro
+
+---
+
+## Phase 12: Answer Quality & Reach (Weeks 22–23)
+
+**Goal:** close the gaps the benchmark and the security review name, and show each gain with numbers.
+
+### Do first
+- [ ] Benchmark hosted models, cheap or free-tier ones, and repeat every run
+  - [x] Repeat runs, report the mean and the range, and run hosted models from GitHub with a key stored as a secret
+  - [ ] Run them and publish the scores (needs a key)
+- [x] Vague questions: notice them and ask what is meant before writing SQL, with a before-and-after score
+- [x] Harder data: messy, unfamiliar datasets in the benchmark, with the failures sorted by cause
+
+### Do next
+- [x] Questions over several tables: choose up to three more datasets, checked join columns, and a benchmark with 14 join questions
+- [x] Move the session out of local storage into an HTTP-only cookie
+- [x] README: the real frontend stack, an accurate roadmap, and the benchmark table near the top
+
+### Done when
+- [x] Every number in the README comes from repeated runs
+- [x] A question that joins two uploaded files gets a correct answer
 
 ---
 

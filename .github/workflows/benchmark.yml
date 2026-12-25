@@ -1,10 +1,26 @@
 name: Benchmark
-# Small model on every change to the prompts and once a week. All models and all strategy
-# options when started by hand, or when this file changes on dev.
+# Small model on every change to the prompts and once a week. All strategy options when this file
+# changes on dev. Started by hand, it runs the models, questions and repeats you choose.
+# Hosted models need a secret named <PROVIDER>_API_KEY, such as GROQ_API_KEY.
 on:
   schedule:
     - cron: '0 3 * * 1'
   workflow_dispatch:
+    inputs:
+      models:
+        description: Ollama models, separated by spaces
+        default: qwen2.5-coder:1.5b qwen2.5-coder:3b qwen2.5-coder:7b llama3.1:8b
+      hosted:
+        description: Hosted models as provider/model, separated by spaces
+      suites:
+        description: Question sets
+        default: standard hard
+      repeats:
+        description: How often to run each one
+        default: '3'
+      options:
+        description: How to ask, as for benchmarks.run
+        default: --profile auto
   pull_request:
     paths: ['backend/app/llm/**', 'backend/app/data/schema_summary.py', 'backend/benchmarks/**']
   push:
@@ -20,19 +36,30 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       runs: ${{ steps.plan.outputs.runs }}
+      hosted: ${{ steps.plan.outputs.hosted }}
     steps:
       - id: plan
         env:
-          FULL: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
+          EVENT: ${{ github.event_name }}
+          INPUTS: ${{ toJSON(inputs) }}
         run: |
           python3 - >> "$GITHUB_OUTPUT" <<'EOF'
           import json, os
           SMALL, SHARDS = "qwen2.5-coder:3b", 3
-          runs = []
-          def add(label, model, options, shards=SHARDS):
+          runs, hosted = [], []
+          def add(label, model, options, shards=SHARDS, setup=""):
               for part in range(1, shards + 1):
-                  runs.append({"label": label, "model": model, "options": options, "shard": f"{part}/{shards}"})
-          if os.environ["FULL"] == "true":
+                  runs.append({"label": label, "setup": (setup or label).replace(":", "-"), "model": model, "options": options, "shard": f"{part}/{shards}"})
+          if os.environ["EVENT"] == "workflow_dispatch":
+              given = json.loads(os.environ["INPUTS"])
+              for suite in given["suites"].split():
+                  for number in range(1, int(given["repeats"]) + 1):
+                      options = f"{given['options']} --suite {suite} --first-run {number}"
+                      for model in given["models"].split():
+                          add(f"{suite} {model} run{number}", model, options, setup=suite)
+                  for model in given.get("hosted", "").split():
+                      hosted.append({"model": model, "suite": suite, "options": f"{given['options']} --suite {suite} --repeat {given['repeats']}"})
+          elif os.environ["EVENT"] == "push":
               for model in ("qwen2.5-coder:1.5b", SMALL, "qwen2.5-coder:7b", "llama3.1:8b"):
                   add(f"{model} plain", model, "--profile plain")
                   add(f"{model} auto", model, "--profile auto")
@@ -42,9 +69,11 @@ jobs:
           else:
               add(f"{SMALL} auto", SMALL, "--profile auto")
           print("runs=" + json.dumps(runs))
+          print("hosted=" + json.dumps(hosted))
           EOF
   run:
     needs: plan
+    if: needs.plan.outputs.runs != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -67,11 +96,54 @@ jobs:
           ollama run "$MODEL" hi > /dev/null
         env:
           MODEL: ${{ matrix.run.model }}
-      - run: python -m benchmarks.run --model "ollama/$MODEL" $OPTIONS --shard "$SHARD" --annotate "$LABEL" --skip-explanations --min-accuracy "$MINIMUM"
+      - run: python -m benchmarks.run --model "ollama/$MODEL" $OPTIONS --shard "$SHARD" --annotate "$LABEL" --skip-explanations --min-accuracy "$MINIMUM" --output "reports/$NAME.json"
         working-directory: backend
         env:
           MODEL: ${{ matrix.run.model }}
           OPTIONS: ${{ matrix.run.options }}
           SHARD: ${{ matrix.run.shard }}
           LABEL: ${{ matrix.run.label }}
+          # Joined by benchmarks/collect.py, which reads the setup and the part from the name.
+          NAME: ${{ matrix.run.setup }}--${{ strategy.job-index }}
           MINIMUM: ${{ (github.event_name == 'pull_request' || github.event_name == 'schedule') && '0.4' || '0' }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-${{ strategy.job-index }}
+          path: backend/reports
+  hosted:
+    needs: plan
+    if: needs.plan.outputs.hosted != '[]' && needs.plan.outputs.hosted != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 2 # Free plans allow few requests a minute.
+      matrix:
+        run: ${{ fromJson(needs.plan.outputs.hosted) }}
+    name: hosted ${{ matrix.run.model }} (${{ matrix.run.suite }})
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: uv pip install --system -e './backend[dev]'
+      - run: python -m benchmarks.run --model "$MODEL" $OPTIONS --delay 6 --annotate "$MODEL" --skip-explanations --output "reports/$SUITE hosted--$NUMBER.json"
+        working-directory: backend
+        env:
+          MODEL: ${{ matrix.run.model }}
+          OPTIONS: ${{ matrix.run.options }}
+          SUITE: ${{ matrix.run.suite }}
+          NUMBER: ${{ strategy.job-index }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hosted-${{ strategy.job-index }}
+          path: backend/reports

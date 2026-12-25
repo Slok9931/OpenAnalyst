@@ -8,6 +8,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.api.v1.providers import AuthenticatedUser, DatabaseSession
+from app.api.v1.tables import load_tables
 from app.data.conversations import get_owned_conversation
 from app.data.feedback import make_example, question_of
 from app.data.query_runner import read_column_types
@@ -17,7 +18,7 @@ from app.exports.notebook import build_cells, to_notebook, to_script
 from app.exports.report import conversation_sections, to_html
 from app.exports.steps import steps_from_messages
 from app.llm.text_to_sql import TABLE_NAME
-from app.models import Conversation, Feedback, Message
+from app.models import Conversation, Dataset, Feedback, Message
 from app.schemas.conversation import (
     ConversationDetail,
     ConversationItem,
@@ -108,9 +109,18 @@ def rate_answer(
         if dataset is None or not Path(dataset.storage_path).exists():
             raise HTTPException(status.HTTP_409_CONFLICT, detail="The dataset no longer exists")
         columns = read_column_types(Path(dataset.storage_path))
+    saved = (message.result_metadata or {}).get("tables") or {}
+    if saved and body.use_as_example:
+        raise HTTPException(422, detail="A query over several datasets cannot be an example yet")
+    others = load_tables(db, user, {n: UUID(i) for n, i in saved.items()}) if correction else {}
     if correction:
         try:
-            correction = sql = validate_sql(correction, columns, table_name=TABLE_NAME)
+            correction = sql = validate_sql(
+                correction,
+                columns,
+                table_name=TABLE_NAME,
+                others={name: table.columns for name, table in others.items()},
+            )
         except SQLValidationError as exc:
             raise HTTPException(422, detail=f"The corrected query does not work: {exc}") from None
 
@@ -160,7 +170,13 @@ def export_conversation(
         return HTMLResponse(report, headers=attachment(conversation.title, format))
     name = conversation.dataset.name if conversation.dataset else "dataset"
     data_file = f"{safe_stem(name)}.parquet"
-    cells = build_cells(conversation.title, data_file, steps)
+    others = {}
+    for step in steps:
+        for table, dataset_id in step.tables.items():
+            dataset = db.get(Dataset, UUID(dataset_id))
+            owned = dataset is not None and dataset.owner_id == user.id
+            others[table] = f"{safe_stem(dataset.name if dataset and owned else table)}.parquet"
+    cells = build_cells(conversation.title, data_file, steps, others)
     content, media_type = (
         (to_notebook(cells), "application/x-ipynb+json")
         if format == "ipynb"

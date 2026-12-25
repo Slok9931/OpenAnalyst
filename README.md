@@ -2,7 +2,7 @@
 
 **An open-source, bring-your-own-key AI Data Analyst. Upload a dataset, ask questions in plain English, and get verified answers, charts, and reproducible code, using any LLM provider you choose, including fully local models.**
 
-> **Status:** 🚧 In development. See [PLAN.md](./PLAN.md) for the roadmap.
+> **Status:** Beta. It works from upload to dashboard, and contributions are welcome: start with a [good first issue](https://github.com/Slok9931/OpenAnalyst/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and the [contribution guide](./CONTRIBUTING.md). [PLAN.md](./PLAN.md) shows what is next.
 >
 > **Name:** *OpenAnalyst* signals "open" (open source, open to any model provider).
 
@@ -18,6 +18,19 @@ Most "chat with your data" tools lock you into one model, hide how answers were 
 2. **Trust through transparency.** Every answer shows the SQL/code that produced it. Numbers are computed by code, never by the LLM.
 3. **Works well with small models.** Structured outputs, schema-aware prompting, validation, and a self-repair loop so that cheap and local models give reliable results.
 
+### How good are the answers?
+
+Small models that run on a laptop, measured on questions with known answers. Each score is the mean of three runs.
+
+| Model | Tidy data | Messy data | Joins | Asks when a question is vague |
+|---|---|---|---|---|
+| `qwen2.5-coder:1.5b` | 74% | 23% | 45% | 22 of 22 |
+| `qwen2.5-coder:3b` | 80% | 44% | 45% | 22 of 22 |
+| `qwen2.5-coder:7b` | 81% | 53% | 79% | 22 of 22 |
+| `llama3.1:8b` | 76% | 44% | 55% | 22 of 22 |
+
+Before the app looked for vague questions itself, three of these four models asked about none of them. Where the answers fail and how it is measured: [benchmarks](./docs/benchmarks.md).
+
 ---
 
 ## 🚀 Features
@@ -32,6 +45,8 @@ Most "chat with your data" tools lock you into one model, hide how answers were 
 - 💡 One-click insights, statistical tests and forecasts, computed from your data without a model
 - 🧹 Suggested data fixes that you approve and can undo
 - 📌 Dashboards: pin charts, drag to arrange, share a read-only link that expires
+- 🧬 Combine up to four datasets in one question, with checked join columns
+- ❓ Vague questions ("who is best?") are answered with choices instead of a guess
 - 🔗 Import from PostgreSQL, MySQL and Google Sheets
 - 📐 Metrics: define "revenue = SUM(price × quantity)" once and use it in every question
 
@@ -59,14 +74,14 @@ Most "chat with your data" tools lock you into one model, hide how answers were 
 
 ```
 ┌──────────────────────┐        HTTPS / SSE        ┌──────────────────────────────┐
-│  React + TypeScript  │ ◄───────────────────────► │        FastAPI backend       │
+│   Next.js + React    │ ◄───────────────────────► │        FastAPI backend       │
 │  ECharts, TanStack Q │                           │                              │
 │  Zustand, Tailwind   │                           │  Auth · Datasets · Chat API  │
 └──────────────────────┘                           │            │                 │
                                                    │   ┌────────▼────────┐        │
                                                    │   │  Agent pipeline │        │
-                                                   │   │ router → plan → │        │
-                                                   │   │ SQL/spec → fix  │        │
+                                                   │   │ vague? → route →│        │
+                                                   │   │ SQL → check/fix │        │
                                                    │   └───┬─────────┬───┘        │
                                                    │       │         │            │
                                                    │  ┌────▼───┐ ┌───▼─────────┐  │
@@ -80,10 +95,10 @@ Most "chat with your data" tools lock you into one model, hide how answers were 
                        OpenAI        Anthropic          Gemini     Ollama / local
                                        ...any provider...
 
-                Postgres (users, chats, metadata)  ·  Object storage (uploaded files)
+                Postgres (users, chats, metadata)  ·  Disk (uploads as Parquet)
 ```
 
-**Request flow:** user question → router (what kind of task?) → planner → SQL/spec generator → validator (`sqlglot` schema check) → sandbox execution → repair loop on failure → chart config + plain-English explanation → streamed to the UI.
+**Request flow:** user question → vague? (then ask what is meant) → router (what kind of task?) → SQL generator → validator (`sqlglot` schema check) → read-only DuckDB → repair loop on failure → chart config + plain-English explanation → streamed to the UI.
 
 ---
 
@@ -91,15 +106,15 @@ Most "chat with your data" tools lock you into one model, hide how answers were 
 
 | Layer | Choice |
 |---|---|
-| Frontend | React, TypeScript, Vite, Tailwind CSS, **Apache ECharts** (`echarts-for-react`), TanStack Query, Zustand |
+| Frontend | **Next.js** (App Router), React, TypeScript, Tailwind CSS, shadcn/ui, **Apache ECharts**, TanStack Query, Zustand |
 | Backend | Python 3.11+, **FastAPI**, Pydantic v2, SQLAlchemy + Alembic |
-| Data engine | **DuckDB**, pandas / Polars |
+| Data engine | **DuckDB** |
 | LLM layer | **LiteLLM** (provider abstraction), structured outputs |
 | Validation | `sqlglot`, Pydantic schemas |
 | Database | PostgreSQL (SQLite for local dev) |
-| Sandbox | Docker (+ gVisor) / E2B / Pyodide (pick one, see PLAN.md) |
+| Sandbox | A Docker container without network access (off by default, see [ADR 0002](./docs/decisions/0002-sandbox.md)) |
 | Testing | pytest, Vitest, Playwright |
-| DevOps | Docker Compose, GitHub Actions |
+| DevOps | Docker Compose, Caddy, GitHub Actions |
 
 ---
 
@@ -110,30 +125,35 @@ openanalyst/
 ├── backend/
 │   ├── app/
 │   │   ├── main.py              # FastAPI entrypoint
-│   │   ├── api/                 # Routers: auth, datasets, chat, providers, export
-│   │   ├── core/                # Config, security, logging, key redaction
-│   │   ├── llm/                 # LiteLLM wrapper, provider registry, cost tracking
-│   │   ├── agents/              # Router, planner, SQL generator, repair loop
-│   │   ├── data/                # DuckDB loader, profiler, schema summaries
-│   │   ├── sandbox/             # Isolated code execution
-│   │   ├── charts/              # Result → ECharts option builder
+│   │   ├── api/v1/              # Routes: auth, datasets, ask, dashboards, providers, exports, ...
+│   │   ├── core/                # Settings, security, sessions, logging, key redaction
+│   │   ├── llm/                 # Providers, prompts, SQL writing and repair, vague questions
+│   │   ├── data/                # DuckDB, profiles, SQL checks, joins, insights, forecasts, charts
+│   │   ├── connectors/          # PostgreSQL, MySQL and Google Sheets imports
+│   │   ├── exports/             # Notebook, script, HTML and PDF
+│   │   ├── sandbox/             # Starts the container that runs Python
+│   │   ├── billing/             # The optional Pro plan
 │   │   ├── models/              # SQLAlchemy models
 │   │   └── schemas/             # Pydantic request/response models
-│   ├── tests/
-│   ├── benchmarks/              # Question → expected-answer evaluation suite
-│   └── pyproject.toml
+│   ├── benchmarks/              # Questions with known answers, and the reports
+│   ├── demo/                    # Demo account and a stand-in model
+│   ├── migrations/              # Alembic
+│   ├── sandbox/                 # The image that runs Python
+│   └── tests/
 ├── frontend/
+│   ├── app/                     # Next.js routes and layouts
 │   ├── src/
-│   │   ├── components/          # AskPanel, DataTable, ChartPanel, KeyManager, ...
-│   │   ├── pages/
-│   │   ├── hooks/
-│   │   ├── store/
-│   │   └── api/                 # Typed API client
-│   └── package.json
+│   │   ├── views/               # One file for each page
+│   │   ├── components/          # Answers, charts, tables, forms
+│   │   ├── store/               # Zustand stores
+│   │   └── api/                 # Typed API client, generated from the backend
+│   ├── components/, kit/        # Design system and app shell
+│   └── e2e/                     # Browser tests
+├── deploy/                      # Caddy, backups, updates, Oracle Cloud
+├── docs/                        # The documentation site
 ├── sample_data/                 # Demo datasets (usable without an API key)
 ├── docker-compose.yml
-├── PLAN.md
-└── README.md
+└── PLAN.md
 ```
 
 ---
@@ -143,7 +163,7 @@ openanalyst/
 ### Prerequisites
 - Python 3.11+
 - Node.js 22.12+
-- Docker (recommended, required for the sandbox)
+- Docker (optional: for Python analysis, or to run everything in containers)
 - An API key from any supported provider, **or** [Ollama](https://ollama.com) for local models
 
 ### 1. Clone
@@ -164,7 +184,7 @@ uvicorn app.main:app --reload --port 8000
 ```
 API docs: http://localhost:8000/docs
 
-Authentication endpoints are available under `/api/v1/auth`: `POST /register`, `POST /login`, `POST /refresh`, `POST /logout`, and the protected `GET /me`. Send the access token as `Authorization: Bearer <access_token>` to protected API routes. Apply migrations with `alembic upgrade head` before using these endpoints.
+Authentication endpoints are available under `/api/v1/auth`: `POST /register`, `POST /login`, `POST /refresh`, `POST /logout`, and the protected `GET /me`. Signing in returns a short-lived access token and sets the session as an HTTP-only cookie, which only `/refresh` and `/logout` read. Send the access token as `Authorization: Bearer <access_token>` to protected API routes. Apply migrations with `alembic upgrade head` before using these endpoints.
 
 ### 3. Frontend
 ```bash
@@ -336,19 +356,27 @@ python -m benchmarks.run --model ollama/llama3.1:8b --output benchmarks/results/
 python -m benchmarks.run --model openai/<model> --limit 5
 ```
 
-The report shows accuracy (overall and per difficulty), SQL repair retries, median latency, tokens and estimated cost. `--dataset`, `--difficulty` and `--limit` select questions, `--delay` spaces them out for rate-limited keys, and `--api-base` sets a custom server URL. `--profile plain` turns off the per-model tuning, `--set OPTION=VALUE` changes one option, and `--fallback` adds a backup model. Ambiguous questions pass only if the model asks for clarification. The Python analysis path is off during benchmarks, and hosted models are billed for every run.
+The report shows accuracy (overall and per difficulty), SQL repair retries, median latency, tokens and estimated cost. `--suite hard` uses messy data and `--suite tables` joins, `--repeat 3` runs everything three times and shows the mean and the range. `--dataset`, `--difficulty` and `--limit` select questions, `--delay` spaces them out for rate-limited keys, and `--api-base` sets a custom server URL. `--profile plain` turns off the per-model tuning, `--set OPTION=VALUE` changes one option, and `--fallback` adds a backup model. Ambiguous questions pass only if the model asks for clarification. The Python analysis path is off during benchmarks, and hosted models are billed for every run.
 
 ---
 
 ## 🗺️ Roadmap
 
-- [ ] MVP: upload, profile, chat → SQL, ECharts, BYOK
-- [x] Notebook/script export, saved sessions
-- [ ] Sandboxed execution and repair loop
-- [x] Small-model optimization and benchmark suite
-- [x] Dashboards and shareable links
-- [x] Database connectors (Postgres, MySQL) and Google Sheets
-- [x] Semantic layer (metric definitions)
+**Done**
+
+- [x] Upload, profile, chat → SQL, charts, bring your own key
+- [x] Checked SQL with a repair loop, and Python in a locked container
+- [x] Insights, forecasts, statistical tests and data cleaning
+- [x] Exports, dashboards and shareable links
+- [x] Database connectors (PostgreSQL, MySQL) and Google Sheets
+- [x] Metric definitions, and hiding personal data
+- [x] Profiles for small models, and a benchmark with repeated runs
+- [x] Questions that join several datasets, and choices when a question is vague
+
+**Next**
+
+- [ ] Benchmark scores for hosted models
+- [ ] `v1.0.0` and a public server
 - [ ] Multi-user workspaces
 
 Full details in [PLAN.md](./PLAN.md).

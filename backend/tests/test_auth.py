@@ -1,5 +1,7 @@
 from fastapi.testclient import TestClient
 
+from app.core.session_cookie import COOKIE_NAME
+
 
 def register(client: TestClient, email: str = "analyst@example.com") -> dict[str, str]:
     response = client.post(
@@ -10,11 +12,11 @@ def register(client: TestClient, email: str = "analyst@example.com") -> dict[str
     return response.json()
 
 
-def test_register_returns_token_pair(client: TestClient) -> None:
+def test_register_returns_an_access_token(client: TestClient) -> None:
     tokens = register(client)
 
     assert tokens["access_token"]
-    assert tokens["refresh_token"]
+    assert "refresh_token" not in tokens
     assert tokens["token_type"] == "bearer"
     assert tokens["expires_in"] > 0
 
@@ -63,33 +65,6 @@ def test_login_accepts_valid_credentials_and_rejects_invalid_credentials(
     assert invalid.json()["error"]["message"] == "Invalid email or password"
 
 
-def test_refresh_rotates_token_and_rejects_previous_token(client: TestClient) -> None:
-    tokens = register(client)
-    refreshed = client.post("/api/v1/auth/refresh", json={"refresh_token": tokens["refresh_token"]})
-    replay = client.post("/api/v1/auth/refresh", json={"refresh_token": tokens["refresh_token"]})
-
-    assert refreshed.status_code == 200
-    assert refreshed.json()["refresh_token"] != tokens["refresh_token"]
-    assert replay.status_code == 401
-
-
-def test_refresh_rejects_access_token(client: TestClient) -> None:
-    tokens = register(client)
-
-    response = client.post("/api/v1/auth/refresh", json={"refresh_token": tokens["access_token"]})
-
-    assert response.status_code == 401
-
-
-def test_logout_revokes_refresh_token(client: TestClient) -> None:
-    tokens = register(client)
-    logout = client.post("/api/v1/auth/logout", json={"refresh_token": tokens["refresh_token"]})
-    refresh = client.post("/api/v1/auth/refresh", json={"refresh_token": tokens["refresh_token"]})
-
-    assert logout.status_code == 204
-    assert refresh.status_code == 401
-
-
 def test_me_requires_access_token(client: TestClient) -> None:
     missing = client.get("/api/v1/auth/me")
     invalid = client.get("/api/v1/auth/me", headers={"Authorization": "Bearer invalid"})
@@ -114,14 +89,10 @@ def test_me_returns_authenticated_user(client: TestClient) -> None:
 
 
 def test_me_rejects_refresh_token(client: TestClient) -> None:
-    tokens = register(client)
+    register(client)
 
-    response = client.get(
-        "/api/v1/auth/me",
-        headers={"Authorization": f"Bearer {tokens['refresh_token']}"},
-    )
-
-    assert response.status_code == 401
+    headers = {"Authorization": f"Bearer {client.cookies[COOKIE_NAME]}"}
+    assert client.get("/api/v1/auth/me", headers=headers).status_code == 401
 
 
 def test_me_declares_bearer_authentication_in_openapi(client: TestClient) -> None:
