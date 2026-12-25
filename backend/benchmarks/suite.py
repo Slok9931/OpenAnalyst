@@ -11,6 +11,11 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 BENCHMARKS_DIR = Path(__file__).resolve().parent
 DATASETS_DIR = BENCHMARKS_DIR / "datasets"
 QUESTIONS_PATH = BENCHMARKS_DIR / "questions.json"
+SUITES = {
+    "standard": QUESTIONS_PATH,
+    # Messy tables, kept apart so that the standard scores stay comparable over time.
+    "hard": BENCHMARKS_DIR / "questions_hard.json",
+}
 FLOAT_TOLERANCE = 1e-6
 MAX_EXTRA_COLUMNS = 2
 _MIDNIGHT = re.compile(r"^(\d{4}-\d{2}-\d{2})[T ]00:00:00(?:\+00:00)?$")

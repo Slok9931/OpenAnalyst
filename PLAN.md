@@ -35,6 +35,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 | 9 | Hardening & testing | Security, perf, E2E tests | 1–2 wks |
 | 10 | Deploy & launch | Docker, CI/CD, docs, release | 1 wk |
 | 11 | Pro plan & payments | Optional Free and Pro plans, sold through Razorpay | 1 wk |
+| 12 | Answer quality & reach | Vague questions, messy data, several tables, safer sessions | 2 wks |
 
 ---
 
@@ -311,6 +312,28 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 ### Done when
 - [x] A test-mode payment turns an account from Free to Pro
 - [ ] A real payment works, and a refund removes Pro
+
+---
+
+## Phase 12: Answer Quality & Reach (Weeks 22–23)
+
+**Goal:** close the gaps the benchmark and the security review name, and show each gain with numbers.
+
+### Do first
+- [ ] Benchmark hosted models, cheap or free-tier ones, and repeat every run
+  - [x] Repeat runs, report the mean and the range, and run hosted models from GitHub with a key stored as a secret
+  - [ ] Run them and publish the scores (needs a key)
+- [ ] Vague questions: notice them and ask what is meant before writing SQL, with a before-and-after score
+- [ ] Harder data: messy, unfamiliar datasets in the benchmark, with the failures sorted by cause
+
+### Do next
+- [ ] Questions over several tables
+- [ ] Move the session out of local storage into an HTTP-only cookie
+- [ ] README: the real frontend stack, an accurate roadmap, and the benchmark table near the top
+
+### Done when
+- [ ] Every number in the README comes from repeated runs
+- [ ] A question that joins two uploaded files gets a correct answer
 
 ---
 

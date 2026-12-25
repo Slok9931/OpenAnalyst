@@ -37,6 +37,7 @@ from app.llm.text_to_sql import TABLE_NAME, SQLGenerationError
 from app.llm.tiers import Tier, answer_in_tiers
 from app.llm.types import CompletionRequest, CompletionResponse
 from app.llm.usage import estimate_cost
+from benchmarks.failures import Cause, compare_queries
 from benchmarks.suite import Difficulty, Question, dataset_path, result_matches
 
 _FATAL_ERRORS = (
@@ -68,6 +69,7 @@ class QuestionResult(BaseModel):
     id: str
     difficulty: Difficulty
     status: Status
+    cause: Cause | None = None  # Why it failed. See benchmarks/failures.py.
     sql: str | None = None
     error: str | None = None
     retries: int = 0
@@ -82,6 +84,7 @@ class ModelReport(BaseModel):
     model: str
     strategy: Strategy = DEFAULT_STRATEGY
     fallback: str | None = None
+    run: int = 1  # Which repeat this is.
     results: list[QuestionResult]
 
     def _count(self, status: Status) -> int:
@@ -115,6 +118,15 @@ class ModelReport(BaseModel):
     def cost_usd(self) -> float | None:
         return _total([result.cost_usd for result in self.results])
 
+    def score(self, *, vague: bool) -> tuple[int, int]:
+        """(passed, total) of the vague questions, or of the ones with a correct answer."""
+        chosen = [r for r in self.results if (r.difficulty is Difficulty.AMBIGUOUS) is vague]
+        return sum(r.status is Status.CORRECT for r in chosen), len(chosen)
+
+    def causes(self) -> dict[str, int]:
+        found = Counter(r.cause.value for r in self.results if r.cause is not None)
+        return dict(found.most_common())
+
     def by_difficulty(self) -> dict[Difficulty, tuple[int, int]]:
         total = Counter(result.difficulty for result in self.results)
         passed = Counter(r.difficulty for r in self.results if r.status is Status.CORRECT)
@@ -135,6 +147,7 @@ class ModelReport(BaseModel):
                 level.value: {"correct": passed, "total": total}
                 for level, (passed, total) in self.by_difficulty().items()
             },
+            "causes": self.causes(),
         }
 
 
@@ -178,6 +191,8 @@ class _Answer:
     sql: str | None = None
     error: str | None = None
     tier: int = 0
+    asked: bool = False
+    refused: bool = False
 
 
 @dataclass(frozen=True)
@@ -212,6 +227,7 @@ async def _answer(
         allow_clarify=True,
     )
     if route.kind == "clarify":
+        answer.asked = True
         answer.status = Status.CORRECT if question.expects_clarification else Status.WRONG
         return
 
@@ -235,6 +251,7 @@ async def _answer(
         elif step == "escalating":
             answer.tier += 1
     if outcome.sql is None or outcome.result is None:
+        answer.refused = True
         return
     answer.sql = outcome.sql
     if question.rows is not None and result_matches(
@@ -251,6 +268,22 @@ async def _answer(
         sql=outcome.sql,
         result=outcome.result,
     )
+
+
+def _cause(question: Question, answer: _Answer) -> Cause | None:
+    if answer.status is Status.CORRECT:
+        return None
+    if answer.status is Status.ERROR:
+        return Cause.PROVIDER_ERROR
+    if question.expects_clarification:
+        return Cause.DID_NOT_ASK
+    if answer.asked:
+        return Cause.ASKED_NEEDLESSLY
+    if answer.refused:
+        return Cause.REFUSED
+    if answer.sql is None or question.sql is None:
+        return Cause.QUERY_FAILED
+    return compare_queries(question.sql, answer.sql)
 
 
 async def run_question(
@@ -289,6 +322,7 @@ async def run_question(
         id=question.id,
         difficulty=question.difficulty,
         status=answer.status,
+        cause=_cause(question, answer),
         sql=answer.sql or (attempts[-1].sql if attempts else None),
         error=answer.error,
         retries=max(sum(not attempt.sample for attempt in attempts) - 1, 0),
@@ -309,6 +343,7 @@ async def run_model(
     fallback: Contender | None = None,
     explain: bool = True,
     delay_seconds: float = 0.0,
+    run: int = 1,
     on_result: Callable[[QuestionResult], None] | None = None,
 ) -> ModelReport:
     contenders = [Contender(target, strategy), *([fallback] if fallback else [])]
@@ -329,5 +364,6 @@ async def run_model(
         model=target.model,
         strategy=strategy,
         fallback=f"{fallback.target.spec.id}/{fallback.target.model}" if fallback else None,
+        run=run,
         results=results,
     )

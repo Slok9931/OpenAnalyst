@@ -9,10 +9,13 @@ from app.llm.errors import LLMAuthenticationError, LLMTimeoutError
 from app.llm.strategy import Strategy
 from app.llm.types import CompletionRequest, CompletionResponse, Usage
 from benchmarks import run
+from benchmarks.collect import collect
+from benchmarks.failures import Cause, compare_queries
 from benchmarks.runner import BenchmarkAborted, Contender, ModelReport, Status, run_model
-from benchmarks.suite import Question, load_suite, result_matches
+from benchmarks.suite import SUITES, Question, load_suite, result_matches
 
 SUITE = load_suite()
+HARD = load_suite(SUITES["hard"])
 COUNT = next(q for q in SUITE.questions if q.id == "orders-01")
 TARGET = run.resolve_model("ollama/test-model", api_base=None, env={})
 
@@ -44,7 +47,7 @@ class FakeClient:
 
 def perfect(kind: str, prompt: str) -> str:
     asked = prompt.rsplit("Question: ", 1)[1]
-    question = next(q for q in SUITE.questions if q.question == asked)
+    question = next(q for q in (*SUITE.questions, *HARD.questions) if q.question == asked)
     if question.expects_clarification:
         return "CLARIFY: What do you mean?" if kind == "route" else "CANNOT_ANSWER: unclear"
     return "SQL" if kind == "route" else f"```sql\n{question.sql}\n```"
@@ -66,6 +69,14 @@ def test_a_model_that_writes_the_reference_sql_scores_full_marks() -> None:
     assert report.retries == 0
     assert report.cost_usd == 0.0
     assert report.total_tokens > 0
+
+
+def test_the_hard_suite_can_be_answered_in_full() -> None:
+    report = run_suite(FakeClient(perfect), HARD.questions)
+
+    assert [(r.id, r.error) for r in report.results if r.status is not Status.CORRECT] == []
+    assert report.score(vague=False) == (26, 26)
+    assert report.score(vague=True) == (12, 12)
 
 
 def test_a_different_query_with_a_different_result_is_wrong() -> None:
@@ -244,3 +255,86 @@ def test_a_notice_fits_the_limit_when_every_question_is_missed() -> None:
 
     assert len(notice) <= run.MAX_NOTICE_CHARS
     assert json.loads(notice)["questions"] == len(SUITE.questions)
+
+
+REFERENCE = "SELECT region, SUM(amount) FROM dataset WHERE status = 'paid' GROUP BY region"
+
+
+@pytest.mark.parametrize(
+    ("sql", "cause"),
+    [
+        ("SELECT region, SUM(amount) FROM dataset GROUP BY region", Cause.FILTER),
+        (
+            "SELECT region, SUM(amount) FROM dataset WHERE status = 'open' GROUP BY region",
+            Cause.FILTER,
+        ),
+        ("SELECT SUM(amount) FROM dataset WHERE status = 'paid'", Cause.GROUPING),
+        (
+            "SELECT city AS region, SUM(amount) FROM dataset WHERE status = 'paid' GROUP BY 1",
+            Cause.GROUPING,
+        ),
+        (
+            "SELECT region, SUM(price) FROM dataset WHERE status = 'paid' GROUP BY region",
+            Cause.COLUMN,
+        ),
+        (
+            "SELECT region, AVG(amount) FROM dataset WHERE status = 'paid' GROUP BY 1",
+            Cause.CALCULATION,
+        ),
+        (
+            "SELECT region, SUM(amount) FROM dataset WHERE status = 'paid' AND amount > 5 GROUP BY 1",
+            Cause.FILTER,
+        ),
+        (REFERENCE, Cause.OTHER),
+        ("not sql at all (", Cause.OTHER),
+    ],
+)
+def test_the_first_difference_from_the_reference_names_the_cause(sql: str, cause: Cause) -> None:
+    assert compare_queries(REFERENCE, sql) is cause
+
+
+def test_a_missing_limit_is_found_but_the_apps_own_limit_is_not() -> None:
+    top = "SELECT id FROM dataset ORDER BY price DESC LIMIT 3"
+
+    assert compare_queries(top, top.replace("3", "1000")) is Cause.ORDER
+    assert compare_queries("SELECT id FROM dataset", "SELECT id FROM dataset LIMIT 1000") is (
+        Cause.OTHER
+    )
+
+
+def test_causes_tell_a_needless_question_from_a_missing_one() -> None:
+    vague = next(q for q in SUITE.questions if q.expects_clarification)
+    asks = FakeClient(lambda kind, _: "CLARIFY: Which one?")
+    never = FakeClient(lambda kind, _: "SQL" if kind == "route" else COUNT.sql)
+    refuses = FakeClient(lambda kind, _: "SQL" if kind == "route" else "CANNOT_ANSWER: no")
+
+    assert run_one(asks).results[0].cause is Cause.ASKED_NEEDLESSLY
+    assert run_suite(never, [vague]).results[0].cause is Cause.DID_NOT_ASK
+    assert run_one(refuses).causes() == {"refused": 1}
+
+
+def test_repeats_and_parts_are_joined_into_one_line(
+    tmp_path: Path, capsys: pytest.CaptureFixture
+) -> None:
+    questions = [q for q in SUITE.questions if q.dataset == "orders"]
+    for part in (1, 2):
+        chosen = questions[part - 1 :: 2]
+        output = tmp_path / f"standard auto--{part}.json"
+        asyncio.run(
+            run.run_benchmark(
+                FakeClient(perfect),
+                NoCatalog(),
+                [Contender(TARGET)],
+                chosen,
+                delay_seconds=0,
+                output=output,
+                repeat=2,
+            )
+        )
+
+    setups = collect(tmp_path)
+
+    assert list(setups) == ["standard auto"]
+    assert [(r.run, len(r.results)) for r in setups["standard auto"]] == [(1, 12), (2, 12)]
+    line = run.format_runs(setups["standard auto"]).splitlines()[-1]
+    assert "| 2 | 10.0/10 (100%), 10 to 10 | 2.0/2 (100%), 2 to 2 | - |" in line

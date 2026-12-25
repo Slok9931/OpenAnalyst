@@ -1,4 +1,5 @@
 import json
+import random
 from collections import Counter
 from functools import cache
 from pathlib import Path
@@ -9,11 +10,25 @@ from pydantic import ValidationError
 from app.data.duckdb_store import convert_to_parquet
 from app.data.query_runner import read_column_types, run_query
 from app.data.sql_validator import validate_sql
+from benchmarks import make_hard_data
 from benchmarks.fingerprint import RESULTS_PATH, prompt_fingerprint
-from benchmarks.suite import Difficulty, Question, dataset_path, load_suite, rows_match
+from benchmarks.suite import (
+    SUITES,
+    Difficulty,
+    Question,
+    dataset_path,
+    load_suite,
+    rows_match,
+)
 
 SUITE = load_suite()
-ANSWERABLE = [question for question in SUITE.questions if not question.expects_clarification]
+HARD = load_suite(SUITES["hard"])
+ANSWERABLE = [
+    question
+    for suite in (SUITE, HARD)
+    for question in suite.questions
+    if not question.expects_clarification
+]
 
 
 @pytest.fixture(scope="module")
@@ -34,6 +49,24 @@ def test_suite_has_the_planned_size_and_coverage() -> None:
     counts = Counter(question.difficulty for question in SUITE.questions)
     assert set(counts) == set(Difficulty)
     assert min(counts.values()) >= 5
+
+
+def test_the_hard_suite_uses_other_datasets_and_covers_every_kind() -> None:
+    assert not {q.dataset for q in HARD.questions} & {q.dataset for q in SUITE.questions}
+    counts = Counter(question.difficulty for question in HARD.questions)
+    assert set(counts) == set(Difficulty)
+    assert counts[Difficulty.AMBIGUOUS] >= 10
+
+
+def test_the_hard_datasets_are_the_ones_the_script_writes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(make_hard_data, "DATASETS_DIR", tmp_path)
+    makers = ("clinic_visits", "fleet_trips", "plant_output", "donations")
+    for number, name in enumerate(makers):
+        getattr(make_hard_data, name)(random.Random(make_hard_data.SEED + number))
+
+        assert (tmp_path / f"{name}.csv").read_bytes() == dataset_path(name).read_bytes()
 
 
 def test_question_texts_are_unique_per_dataset() -> None:
