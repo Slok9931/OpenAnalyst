@@ -106,7 +106,7 @@ jobs:
           # Joined by benchmarks/collect.py, which reads the setup and the part from the name.
           NAME: ${{ matrix.run.setup }}--${{ strategy.job-index }}
           MINIMUM: ${{ (github.event_name == 'pull_request' || github.event_name == 'schedule') && '0.4' || '0' }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: reports-${{ strategy.job-index }}
@@ -142,7 +142,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           MISTRAL_API_KEY: ${{ secrets.MISTRAL_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: hosted-${{ strategy.job-index }}
