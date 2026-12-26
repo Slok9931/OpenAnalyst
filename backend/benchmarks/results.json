@@ -412,7 +412,7 @@
     "https://github.com/Slok9931/OpenAnalyst/actions/runs/51844092911",
     "https://github.com/Slok9931/OpenAnalyst/actions/runs/51886168443"
    ],
-   "note": "The first Qwen run was rate limited on four questions and is left out",
+   "note": "Two more Qwen runs were rate limited on four and three questions, scored 20 of 26 each, and are left out: actions/runs/51734240584 and actions/runs/51931670673",
    "results": [
     {
      "setup": "hard",
