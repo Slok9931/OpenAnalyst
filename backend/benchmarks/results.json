@@ -1,231 +1,1352 @@
 {
- "prompt_fingerprint": "dcb28b3358e445b3",
- "date": "2026-12-23",
- "source": "https://github.com/Slok9931/OpenAnalyst/actions/runs/51339729000",
- "results": [
+ "prompt_fingerprint": "044cb568e811c498",
+ "date": "2026-12-26",
+ "current": [
   {
-   "model": "llama3.1:8b",
-   "setup": "auto",
-   "answerable": [36, 48],
-   "ambiguous": [0, 10],
-   "retries": 7,
-   "total_tokens": 66088,
-   "by_difficulty": {
-    "simple_filter": [10, 10],
-    "aggregation": [6, 10],
-    "join": [5, 10],
-    "time_series": [7, 8],
-    "window_function": [8, 10],
-    "ambiguous": [0, 10]
-   }
+   "what": "what the app does now",
+   "source": "https://github.com/Slok9931/OpenAnalyst/actions/runs/51730751860",
+   "results": [
+    {
+     "setup": "hard",
+     "model": "ollama/llama3.1:8b",
+     "correct": [
+      11,
+      12,
+      11
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "wrong_filter": 18,
+      "wrong_calculation": 11,
+      "messy_values": 9,
+      "query_failed": 6
+     },
+     "retries": [
+      6,
+      4,
+      5
+     ],
+     "total_tokens": [
+      38252,
+      36291,
+      37068
+     ]
+    },
+    {
+     "setup": "hard",
+     "model": "ollama/qwen2.5-coder:1.5b",
+     "correct": [
+      6,
+      6,
+      6
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "query_failed": 27,
+      "wrong_filter": 17,
+      "messy_values": 12,
+      "wrong_calculation": 3,
+      "wrong_column": 1
+     },
+     "retries": [
+      24,
+      20,
+      22
+     ],
+     "total_tokens": [
+      71330,
+      66407,
+      69591
+     ]
+    },
+    {
+     "setup": "hard",
+     "model": "ollama/qwen2.5-coder:3b",
+     "correct": [
+      11,
+      12,
+      11
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "wrong_filter": 24,
+      "messy_values": 15,
+      "wrong_calculation": 3,
+      "wrong_grouping": 2
+     },
+     "retries": [
+      6,
+      4,
+      5
+     ],
+     "total_tokens": [
+      50151,
+      47954,
+      49228
+     ]
+    },
+    {
+     "setup": "hard",
+     "model": "ollama/qwen2.5-coder:7b",
+     "correct": [
+      14,
+      14,
+      13
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "wrong_calculation": 10,
+      "wrong_filter": 9,
+      "messy_values": 6,
+      "query_failed": 6,
+      "other": 6
+     },
+     "retries": [
+      6,
+      6,
+      6
+     ],
+     "total_tokens": [
+      39571,
+      39571,
+      39563
+     ]
+    },
+    {
+     "setup": "standard",
+     "model": "ollama/llama3.1:8b",
+     "correct": [
+      36,
+      36,
+      37
+     ],
+     "questions": 48,
+     "vague_asked": [
+      10,
+      10,
+      10
+     ],
+     "vague_questions": 10,
+     "causes": {
+      "wrong_filter": 15,
+      "wrong_calculation": 7,
+      "other": 7,
+      "query_failed": 3,
+      "wrong_grouping": 3
+     },
+     "retries": [
+      7,
+      9,
+      9
+     ],
+     "total_tokens": [
+      57624,
+      59445,
+      59476
+     ]
+    },
+    {
+     "setup": "standard",
+     "model": "ollama/qwen2.5-coder:1.5b",
+     "correct": [
+      36,
+      34,
+      36
+     ],
+     "questions": 48,
+     "vague_asked": [
+      10,
+      10,
+      10
+     ],
+     "vague_questions": 10,
+     "causes": {
+      "wrong_filter": 17,
+      "wrong_calculation": 8,
+      "query_failed": 5,
+      "wrong_grouping": 4,
+      "asked_needlessly": 3,
+      "other": 1
+     },
+     "retries": [
+      9,
+      5,
+      5
+     ],
+     "total_tokens": [
+      102485,
+      95937,
+      95962
+     ]
+    },
+    {
+     "setup": "standard",
+     "model": "ollama/qwen2.5-coder:3b",
+     "correct": [
+      40,
+      36,
+      39
+     ],
+     "questions": 48,
+     "vague_asked": [
+      10,
+      10,
+      10
+     ],
+     "vague_questions": 10,
+     "causes": {
+      "wrong_grouping": 8,
+      "wrong_filter": 6,
+      "wrong_calculation": 6,
+      "other": 6,
+      "query_failed": 3
+     },
+     "retries": [
+      3,
+      8,
+      3
+     ],
+     "total_tokens": [
+      97160,
+      103036,
+      96864
+     ]
+    },
+    {
+     "setup": "standard",
+     "model": "ollama/qwen2.5-coder:7b",
+     "correct": [
+      39,
+      39,
+      38
+     ],
+     "questions": 48,
+     "vague_asked": [
+      10,
+      10,
+      10
+     ],
+     "vague_questions": 10,
+     "causes": {
+      "wrong_filter": 8,
+      "wrong_grouping": 7,
+      "query_failed": 6,
+      "other": 6,
+      "wrong_calculation": 1
+     },
+     "retries": [
+      10,
+      10,
+      9
+     ],
+     "total_tokens": [
+      62357,
+      62350,
+      61320
+     ]
+    }
+   ]
   },
   {
-   "model": "llama3.1:8b",
-   "setup": "plain",
-   "answerable": [27, 48],
-   "ambiguous": [1, 10],
-   "retries": 14,
-   "total_tokens": 61009,
-   "by_difficulty": {
-    "simple_filter": [10, 10],
-    "aggregation": [6, 10],
-    "join": [5, 10],
-    "time_series": [1, 8],
-    "window_function": [5, 10],
-    "ambiguous": [1, 10]
-   }
+   "what": "questions that need a join",
+   "source": "https://github.com/Slok9931/OpenAnalyst/actions/runs/51732205180",
+   "results": [
+    {
+     "setup": "tables",
+     "model": "ollama/llama3.1:8b",
+     "correct": [
+      8,
+      8,
+      7
+     ],
+     "questions": 14,
+     "vague_asked": [
+      0,
+      0,
+      0
+     ],
+     "vague_questions": 0,
+     "causes": {
+      "query_failed": 6,
+      "wrong_grouping": 6,
+      "wrong_filter": 4,
+      "wrong_column": 2,
+      "wrong_calculation": 1
+     },
+     "retries": [
+      10,
+      8,
+      8
+     ],
+     "total_tokens": [
+      35044,
+      32066,
+      31689
+     ]
+    },
+    {
+     "setup": "tables",
+     "model": "ollama/qwen2.5-coder:1.5b",
+     "correct": [
+      7,
+      6,
+      6
+     ],
+     "questions": 14,
+     "vague_asked": [
+      0,
+      0,
+      0
+     ],
+     "vague_questions": 0,
+     "causes": {
+      "query_failed": 19,
+      "other": 3,
+      "refused": 1
+     },
+     "retries": [
+      11,
+      14,
+      14
+     ],
+     "total_tokens": [
+      41019,
+      44347,
+      44251
+     ]
+    },
+    {
+     "setup": "tables",
+     "model": "ollama/qwen2.5-coder:3b",
+     "correct": [
+      6,
+      7,
+      6
+     ],
+     "questions": 14,
+     "vague_asked": [
+      0,
+      0,
+      0
+     ],
+     "vague_questions": 0,
+     "causes": {
+      "query_failed": 14,
+      "wrong_filter": 6,
+      "wrong_grouping": 3
+     },
+     "retries": [
+      12,
+      8,
+      10
+     ],
+     "total_tokens": [
+      41124,
+      36448,
+      38617
+     ]
+    },
+    {
+     "setup": "tables",
+     "model": "ollama/qwen2.5-coder:7b",
+     "correct": [
+      11,
+      11,
+      11
+     ],
+     "questions": 14,
+     "vague_asked": [
+      0,
+      0,
+      0
+     ],
+     "vague_questions": 0,
+     "causes": {
+      "query_failed": 5,
+      "other": 3,
+      "wrong_grouping": 1
+     },
+     "retries": [
+      4,
+      4,
+      2
+     ],
+     "total_tokens": [
+      27220,
+      27215,
+      24286
+     ]
+    }
+   ]
   },
   {
-   "model": "qwen2.5-coder:1.5b",
-   "setup": "auto",
-   "answerable": [33, 48],
-   "ambiguous": [0, 10],
-   "retries": 14,
-   "total_tokens": 76711,
-   "by_difficulty": {
-    "simple_filter": [10, 10],
-    "aggregation": [10, 10],
-    "join": [4, 10],
-    "time_series": [7, 8],
-    "window_function": [2, 10],
-    "ambiguous": [0, 10]
-   }
-  },
-  {
-   "model": "qwen2.5-coder:1.5b",
-   "setup": "auto+mode=spec",
-   "answerable": [2, 48],
-   "ambiguous": [0, 10],
-   "retries": 23,
-   "total_tokens": 91783,
-   "by_difficulty": {
-    "simple_filter": [2, 10],
-    "aggregation": [0, 10],
-    "join": [0, 10],
-    "time_series": [0, 8],
-    "window_function": [0, 10],
-    "ambiguous": [0, 10]
-   }
-  },
-  {
-   "model": "qwen2.5-coder:1.5b",
-   "setup": "plain",
-   "answerable": [16, 48],
-   "ambiguous": [2, 10],
-   "retries": 22,
-   "total_tokens": 67718,
-   "by_difficulty": {
-    "simple_filter": [9, 10],
-    "aggregation": [4, 10],
-    "join": [1, 10],
-    "time_series": [1, 8],
-    "window_function": [1, 10],
-    "ambiguous": [2, 10]
-   }
-  },
-  {
-   "model": "qwen2.5-coder:3b",
-   "setup": "auto",
-   "answerable": [37, 48],
-   "ambiguous": [0, 10],
-   "retries": 8,
-   "total_tokens": 71249,
-   "by_difficulty": {
-    "simple_filter": [10, 10],
-    "aggregation": [9, 10],
-    "join": [3, 10],
-    "time_series": [6, 8],
-    "window_function": [9, 10],
-    "ambiguous": [0, 10]
-   }
-  },
-  {
-   "model": "qwen2.5-coder:3b",
-   "setup": "auto+list_columns=true",
-   "answerable": [35, 48],
-   "ambiguous": [0, 10],
-   "retries": 10,
-   "total_tokens": 75604,
-   "by_difficulty": {
-    "simple_filter": [10, 10],
-    "aggregation": [9, 10],
-    "join": [4, 10],
-    "time_series": [5, 8],
-    "window_function": [7, 10],
-    "ambiguous": [0, 10]
-   }
-  },
-  {
-   "model": "qwen2.5-coder:3b",
-   "setup": "auto+mode=spec",
-   "answerable": [10, 48],
-   "ambiguous": [0, 10],
-   "retries": 31,
-   "total_tokens": 113884,
-   "by_difficulty": {
-    "simple_filter": [2, 10],
-    "aggregation": [0, 10],
-    "join": [3, 10],
-    "time_series": [1, 8],
-    "window_function": [4, 10],
-    "ambiguous": [0, 10]
-   }
-  },
-  {
-   "model": "qwen2.5-coder:3b",
-   "setup": "auto+output=json_schema",
-   "answerable": [23, 48],
-   "ambiguous": [0, 10],
-   "retries": 9,
-   "total_tokens": 70476,
-   "by_difficulty": {
-    "simple_filter": [8, 10],
-    "aggregation": [10, 10],
-    "join": [1, 10],
-    "time_series": [2, 8],
-    "window_function": [2, 10],
-    "ambiguous": [0, 10]
-   }
-  },
-  {
-   "model": "qwen2.5-coder:3b",
-   "setup": "auto+plan=true",
-   "answerable": [32, 48],
-   "ambiguous": [0, 10],
-   "retries": 8,
-   "total_tokens": 83036,
-   "by_difficulty": {
-    "simple_filter": [10, 10],
-    "aggregation": [10, 10],
-    "join": [3, 10],
-    "time_series": [5, 8],
-    "window_function": [4, 10],
-    "ambiguous": [0, 10]
-   }
-  },
-  {
-   "model": "qwen2.5-coder:3b",
-   "setup": "auto+samples=3",
-   "answerable": [41, 48],
-   "ambiguous": [0, 10],
-   "retries": 2,
-   "total_tokens": 103869,
-   "by_difficulty": {
-    "simple_filter": [10, 10],
-    "aggregation": [10, 10],
-    "join": [5, 10],
-    "time_series": [7, 8],
-    "window_function": [9, 10],
-    "ambiguous": [0, 10]
-   }
-  },
-  {
-   "model": "qwen2.5-coder:3b",
-   "setup": "plain",
-   "answerable": [23, 48],
-   "ambiguous": [2, 10],
-   "retries": 31,
-   "total_tokens": 79215,
-   "by_difficulty": {
-    "simple_filter": [9, 10],
-    "aggregation": [8, 10],
-    "join": [2, 10],
-    "time_series": [1, 8],
-    "window_function": [3, 10],
-    "ambiguous": [2, 10]
-   }
-  },
-  {
-   "model": "qwen2.5-coder:7b",
-   "setup": "auto",
-   "answerable": [38, 48],
-   "ambiguous": [3, 10],
-   "retries": 10,
-   "total_tokens": 69505,
-   "by_difficulty": {
-    "simple_filter": [10, 10],
-    "aggregation": [8, 10],
-    "join": [6, 10],
-    "time_series": [7, 8],
-    "window_function": [7, 10],
-    "ambiguous": [3, 10]
-   }
-  },
-  {
-   "model": "qwen2.5-coder:7b",
-   "setup": "plain",
-   "answerable": [36, 48],
-   "ambiguous": [0, 10],
-   "retries": 10,
-   "total_tokens": 59554,
-   "by_difficulty": {
-    "simple_filter": [10, 10],
-    "aggregation": [10, 10],
-    "join": [6, 10],
-    "time_series": [5, 8],
-    "window_function": [5, 10],
-    "ambiguous": [0, 10]
-   }
+   "what": "hosted models on Groq",
+   "source": [
+    "https://github.com/Slok9931/OpenAnalyst/actions/runs/51734240584",
+    "https://github.com/Slok9931/OpenAnalyst/actions/runs/51735862955",
+    "https://github.com/Slok9931/OpenAnalyst/actions/runs/51756915368",
+    "https://github.com/Slok9931/OpenAnalyst/actions/runs/51844092911",
+    "https://github.com/Slok9931/OpenAnalyst/actions/runs/51886168443"
+   ],
+   "note": "The first Qwen run was rate limited on four questions and is left out",
+   "results": [
+    {
+     "setup": "hard",
+     "model": "groq/openai/gpt-oss-120b",
+     "correct": [
+      21,
+      21,
+      21
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "messy_values": 9,
+      "wrong_filter": 6
+     },
+     "retries": [
+      0,
+      0,
+      0
+     ],
+     "total_tokens": [
+      43507,
+      42544,
+      43388
+     ]
+    },
+    {
+     "setup": "hard",
+     "model": "groq/openai/gpt-oss-20b",
+     "correct": [
+      20,
+      20,
+      20
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "messy_values": 9,
+      "wrong_filter": 6,
+      "wrong_calculation": 3
+     },
+     "retries": [
+      0,
+      0,
+      0
+     ],
+     "total_tokens": [
+      44020,
+      44993,
+      44881
+     ]
+    },
+    {
+     "setup": "hard",
+     "model": "groq/qwen/qwen3.8-27b",
+     "correct": [
+      22,
+      22
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "messy_values": 5,
+      "wrong_calculation": 2,
+      "provider_error": 1
+     },
+     "retries": [
+      0,
+      0
+     ],
+     "total_tokens": [
+      34426,
+      33549
+     ]
+    }
+   ]
   }
- ]
+ ],
+ "before_vague_check": {
+  "what": "the same, before the app noticed vague questions",
+  "source": "https://github.com/Slok9931/OpenAnalyst/actions/runs/51730401392",
+  "results": [
+   {
+    "setup": "hard",
+    "model": "ollama/llama3.1:8b",
+    "correct": [
+     10,
+     12,
+     12
+    ],
+    "questions": 26,
+    "vague_asked": [
+     0,
+     0,
+     0
+    ],
+    "vague_questions": 12,
+    "causes": {
+     "did_not_ask": 36,
+     "wrong_filter": 19,
+     "messy_values": 11,
+     "wrong_calculation": 10,
+     "query_failed": 4
+    },
+    "retries": [
+     8,
+     8,
+     7
+    ],
+    "total_tokens": [
+     52689,
+     52333,
+     51672
+    ]
+   },
+   {
+    "setup": "hard",
+    "model": "ollama/qwen2.5-coder:1.5b",
+    "correct": [
+     6,
+     6,
+     6
+    ],
+    "questions": 26,
+    "vague_asked": [
+     0,
+     0,
+     0
+    ],
+    "vague_questions": 12,
+    "causes": {
+     "did_not_ask": 36,
+     "query_failed": 23,
+     "wrong_filter": 20,
+     "messy_values": 12,
+     "wrong_calculation": 3,
+     "wrong_column": 2
+    },
+    "retries": [
+     28,
+     25,
+     25
+    ],
+    "total_tokens": [
+     87897,
+     84722,
+     84773
+    ]
+   },
+   {
+    "setup": "hard",
+    "model": "ollama/qwen2.5-coder:3b",
+    "correct": [
+     11,
+     11,
+     11
+    ],
+    "questions": 26,
+    "vague_asked": [
+     0,
+     0,
+     0
+    ],
+    "vague_questions": 12,
+    "causes": {
+     "did_not_ask": 36,
+     "wrong_filter": 22,
+     "messy_values": 15,
+     "query_failed": 3,
+     "wrong_calculation": 3,
+     "wrong_grouping": 2
+    },
+    "retries": [
+     12,
+     11,
+     9
+    ],
+    "total_tokens": [
+     71410,
+     69043,
+     65681
+    ]
+   },
+   {
+    "setup": "hard",
+    "model": "ollama/qwen2.5-coder:7b",
+    "correct": [
+     13,
+     13,
+     13
+    ],
+    "questions": 26,
+    "vague_asked": [
+     3,
+     4,
+     4
+    ],
+    "vague_questions": 12,
+    "causes": {
+     "did_not_ask": 25,
+     "wrong_calculation": 12,
+     "wrong_filter": 9,
+     "messy_values": 6,
+     "query_failed": 6,
+     "other": 6
+    },
+    "retries": [
+     6,
+     6,
+     6
+    ],
+    "total_tokens": [
+     50738,
+     50137,
+     50135
+    ]
+   },
+   {
+    "setup": "standard",
+    "model": "ollama/llama3.1:8b",
+    "correct": [
+     36,
+     37,
+     37
+    ],
+    "questions": 48,
+    "vague_asked": [
+     0,
+     0,
+     0
+    ],
+    "vague_questions": 10,
+    "causes": {
+     "did_not_ask": 30,
+     "wrong_filter": 15,
+     "wrong_calculation": 7,
+     "other": 6,
+     "query_failed": 3,
+     "wrong_grouping": 3
+    },
+    "retries": [
+     7,
+     9,
+     9
+    ],
+    "total_tokens": [
+     66082,
+     67910,
+     67943
+    ]
+   },
+   {
+    "setup": "standard",
+    "model": "ollama/qwen2.5-coder:1.5b",
+    "correct": [
+     34,
+     35,
+     35
+    ],
+    "questions": 48,
+    "vague_asked": [
+     0,
+     0,
+     0
+    ],
+    "vague_questions": 10,
+    "causes": {
+     "did_not_ask": 30,
+     "wrong_filter": 19,
+     "wrong_grouping": 7,
+     "wrong_calculation": 7,
+     "query_failed": 4,
+     "asked_needlessly": 3
+    },
+    "retries": [
+     8,
+     7,
+     12
+    ],
+    "total_tokens": [
+     108389,
+     107858,
+     111151
+    ]
+   },
+   {
+    "setup": "standard",
+    "model": "ollama/qwen2.5-coder:3b",
+    "correct": [
+     41,
+     39,
+     39
+    ],
+    "questions": 48,
+    "vague_asked": [
+     0,
+     0,
+     0
+    ],
+    "vague_questions": 10,
+    "causes": {
+     "did_not_ask": 30,
+     "wrong_grouping": 8,
+     "wrong_calculation": 6,
+     "wrong_filter": 5,
+     "other": 4,
+     "query_failed": 2
+    },
+    "retries": [
+     2,
+     5,
+     4
+    ],
+    "total_tokens": [
+     104275,
+     109165,
+     107329
+    ]
+   },
+   {
+    "setup": "standard",
+    "model": "ollama/qwen2.5-coder:7b",
+    "correct": [
+     37,
+     38,
+     37
+    ],
+    "questions": 48,
+    "vague_asked": [
+     3,
+     3,
+     3
+    ],
+    "vague_questions": 10,
+    "causes": {
+     "did_not_ask": 21,
+     "wrong_filter": 9,
+     "wrong_grouping": 9,
+     "other": 8,
+     "query_failed": 6
+    },
+    "retries": [
+     10,
+     10,
+     10
+    ],
+    "total_tokens": [
+     69523,
+     69505,
+     69523
+    ]
+   }
+  ]
+ },
+ "earlier": {
+  "note": "Single runs, with older prompts",
+  "prompt_fingerprint": "dcb28b3358e445b3",
+  "date": "2026-12-23",
+  "source": "https://github.com/Slok9931/OpenAnalyst/actions/runs/51339729000",
+  "results": [
+   {
+    "model": "llama3.1:8b",
+    "setup": "auto",
+    "answerable": [
+     36,
+     48
+    ],
+    "ambiguous": [
+     0,
+     10
+    ],
+    "retries": 7,
+    "total_tokens": 66088,
+    "by_difficulty": {
+     "simple_filter": [
+      10,
+      10
+     ],
+     "aggregation": [
+      6,
+      10
+     ],
+     "join": [
+      5,
+      10
+     ],
+     "time_series": [
+      7,
+      8
+     ],
+     "window_function": [
+      8,
+      10
+     ],
+     "ambiguous": [
+      0,
+      10
+     ]
+    }
+   },
+   {
+    "model": "llama3.1:8b",
+    "setup": "plain",
+    "answerable": [
+     27,
+     48
+    ],
+    "ambiguous": [
+     1,
+     10
+    ],
+    "retries": 14,
+    "total_tokens": 61009,
+    "by_difficulty": {
+     "simple_filter": [
+      10,
+      10
+     ],
+     "aggregation": [
+      6,
+      10
+     ],
+     "join": [
+      5,
+      10
+     ],
+     "time_series": [
+      1,
+      8
+     ],
+     "window_function": [
+      5,
+      10
+     ],
+     "ambiguous": [
+      1,
+      10
+     ]
+    }
+   },
+   {
+    "model": "qwen2.5-coder:1.5b",
+    "setup": "auto",
+    "answerable": [
+     33,
+     48
+    ],
+    "ambiguous": [
+     0,
+     10
+    ],
+    "retries": 14,
+    "total_tokens": 76711,
+    "by_difficulty": {
+     "simple_filter": [
+      10,
+      10
+     ],
+     "aggregation": [
+      10,
+      10
+     ],
+     "join": [
+      4,
+      10
+     ],
+     "time_series": [
+      7,
+      8
+     ],
+     "window_function": [
+      2,
+      10
+     ],
+     "ambiguous": [
+      0,
+      10
+     ]
+    }
+   },
+   {
+    "model": "qwen2.5-coder:1.5b",
+    "setup": "auto+mode=spec",
+    "answerable": [
+     2,
+     48
+    ],
+    "ambiguous": [
+     0,
+     10
+    ],
+    "retries": 23,
+    "total_tokens": 91783,
+    "by_difficulty": {
+     "simple_filter": [
+      2,
+      10
+     ],
+     "aggregation": [
+      0,
+      10
+     ],
+     "join": [
+      0,
+      10
+     ],
+     "time_series": [
+      0,
+      8
+     ],
+     "window_function": [
+      0,
+      10
+     ],
+     "ambiguous": [
+      0,
+      10
+     ]
+    }
+   },
+   {
+    "model": "qwen2.5-coder:1.5b",
+    "setup": "plain",
+    "answerable": [
+     16,
+     48
+    ],
+    "ambiguous": [
+     2,
+     10
+    ],
+    "retries": 22,
+    "total_tokens": 67718,
+    "by_difficulty": {
+     "simple_filter": [
+      9,
+      10
+     ],
+     "aggregation": [
+      4,
+      10
+     ],
+     "join": [
+      1,
+      10
+     ],
+     "time_series": [
+      1,
+      8
+     ],
+     "window_function": [
+      1,
+      10
+     ],
+     "ambiguous": [
+      2,
+      10
+     ]
+    }
+   },
+   {
+    "model": "qwen2.5-coder:3b",
+    "setup": "auto",
+    "answerable": [
+     37,
+     48
+    ],
+    "ambiguous": [
+     0,
+     10
+    ],
+    "retries": 8,
+    "total_tokens": 71249,
+    "by_difficulty": {
+     "simple_filter": [
+      10,
+      10
+     ],
+     "aggregation": [
+      9,
+      10
+     ],
+     "join": [
+      3,
+      10
+     ],
+     "time_series": [
+      6,
+      8
+     ],
+     "window_function": [
+      9,
+      10
+     ],
+     "ambiguous": [
+      0,
+      10
+     ]
+    }
+   },
+   {
+    "model": "qwen2.5-coder:3b",
+    "setup": "auto+list_columns=true",
+    "answerable": [
+     35,
+     48
+    ],
+    "ambiguous": [
+     0,
+     10
+    ],
+    "retries": 10,
+    "total_tokens": 75604,
+    "by_difficulty": {
+     "simple_filter": [
+      10,
+      10
+     ],
+     "aggregation": [
+      9,
+      10
+     ],
+     "join": [
+      4,
+      10
+     ],
+     "time_series": [
+      5,
+      8
+     ],
+     "window_function": [
+      7,
+      10
+     ],
+     "ambiguous": [
+      0,
+      10
+     ]
+    }
+   },
+   {
+    "model": "qwen2.5-coder:3b",
+    "setup": "auto+mode=spec",
+    "answerable": [
+     10,
+     48
+    ],
+    "ambiguous": [
+     0,
+     10
+    ],
+    "retries": 31,
+    "total_tokens": 113884,
+    "by_difficulty": {
+     "simple_filter": [
+      2,
+      10
+     ],
+     "aggregation": [
+      0,
+      10
+     ],
+     "join": [
+      3,
+      10
+     ],
+     "time_series": [
+      1,
+      8
+     ],
+     "window_function": [
+      4,
+      10
+     ],
+     "ambiguous": [
+      0,
+      10
+     ]
+    }
+   },
+   {
+    "model": "qwen2.5-coder:3b",
+    "setup": "auto+output=json_schema",
+    "answerable": [
+     23,
+     48
+    ],
+    "ambiguous": [
+     0,
+     10
+    ],
+    "retries": 9,
+    "total_tokens": 70476,
+    "by_difficulty": {
+     "simple_filter": [
+      8,
+      10
+     ],
+     "aggregation": [
+      10,
+      10
+     ],
+     "join": [
+      1,
+      10
+     ],
+     "time_series": [
+      2,
+      8
+     ],
+     "window_function": [
+      2,
+      10
+     ],
+     "ambiguous": [
+      0,
+      10
+     ]
+    }
+   },
+   {
+    "model": "qwen2.5-coder:3b",
+    "setup": "auto+plan=true",
+    "answerable": [
+     32,
+     48
+    ],
+    "ambiguous": [
+     0,
+     10
+    ],
+    "retries": 8,
+    "total_tokens": 83036,
+    "by_difficulty": {
+     "simple_filter": [
+      10,
+      10
+     ],
+     "aggregation": [
+      10,
+      10
+     ],
+     "join": [
+      3,
+      10
+     ],
+     "time_series": [
+      5,
+      8
+     ],
+     "window_function": [
+      4,
+      10
+     ],
+     "ambiguous": [
+      0,
+      10
+     ]
+    }
+   },
+   {
+    "model": "qwen2.5-coder:3b",
+    "setup": "auto+samples=3",
+    "answerable": [
+     41,
+     48
+    ],
+    "ambiguous": [
+     0,
+     10
+    ],
+    "retries": 2,
+    "total_tokens": 103869,
+    "by_difficulty": {
+     "simple_filter": [
+      10,
+      10
+     ],
+     "aggregation": [
+      10,
+      10
+     ],
+     "join": [
+      5,
+      10
+     ],
+     "time_series": [
+      7,
+      8
+     ],
+     "window_function": [
+      9,
+      10
+     ],
+     "ambiguous": [
+      0,
+      10
+     ]
+    }
+   },
+   {
+    "model": "qwen2.5-coder:3b",
+    "setup": "plain",
+    "answerable": [
+     23,
+     48
+    ],
+    "ambiguous": [
+     2,
+     10
+    ],
+    "retries": 31,
+    "total_tokens": 79215,
+    "by_difficulty": {
+     "simple_filter": [
+      9,
+      10
+     ],
+     "aggregation": [
+      8,
+      10
+     ],
+     "join": [
+      2,
+      10
+     ],
+     "time_series": [
+      1,
+      8
+     ],
+     "window_function": [
+      3,
+      10
+     ],
+     "ambiguous": [
+      2,
+      10
+     ]
+    }
+   },
+   {
+    "model": "qwen2.5-coder:7b",
+    "setup": "auto",
+    "answerable": [
+     38,
+     48
+    ],
+    "ambiguous": [
+     3,
+     10
+    ],
+    "retries": 10,
+    "total_tokens": 69505,
+    "by_difficulty": {
+     "simple_filter": [
+      10,
+      10
+     ],
+     "aggregation": [
+      8,
+      10
+     ],
+     "join": [
+      6,
+      10
+     ],
+     "time_series": [
+      7,
+      8
+     ],
+     "window_function": [
+      7,
+      10
+     ],
+     "ambiguous": [
+      3,
+      10
+     ]
+    }
+   },
+   {
+    "model": "qwen2.5-coder:7b",
+    "setup": "plain",
+    "answerable": [
+     36,
+     48
+    ],
+    "ambiguous": [
+     0,
+     10
+    ],
+    "retries": 10,
+    "total_tokens": 59554,
+    "by_difficulty": {
+     "simple_filter": [
+      10,
+      10
+     ],
+     "aggregation": [
+      10,
+      10
+     ],
+     "join": [
+      6,
+      10
+     ],
+     "time_series": [
+      5,
+      8
+     ],
+     "window_function": [
+      5,
+      10
+     ],
+     "ambiguous": [
+      0,
+      10
+     ]
+    }
+   }
+  ]
+ }
 }

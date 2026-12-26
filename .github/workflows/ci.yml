@@ -26,9 +26,9 @@ jobs:
       TEST_POSTGRES_URL: postgresql://postgres:throwaway@127.0.0.1:5433/postgres
       TEST_MYSQL_URL: mysql://root:throwaway@127.0.0.1:3307/test
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
       - run: uv pip install --system -e './backend[dev]'
@@ -39,9 +39,9 @@ jobs:
   sandbox:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
       - run: uv pip install --system -e './backend[dev]'
@@ -54,8 +54,8 @@ jobs:
   frontend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - run: npm install
@@ -67,12 +67,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - run: uv pip install --system -e './backend[dev]'
@@ -81,7 +81,7 @@ jobs:
       - run: npm run e2e
         working-directory: frontend
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: frontend/playwright-report
@@ -89,8 +89,10 @@ jobs:
   # The same processor type as Oracle's free servers.
   deploy:
     runs-on: ubuntu-24.04-arm
+    env:
+      HTTPS_PORT: 8443 # Something on these runners often holds 443. The checks use port 80.
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: shellcheck deploy/*.sh deploy/oracle/setup.sh
       - run: ./deploy/init-env.sh && docker compose up -d --build --wait --wait-timeout 300
       - run: ./deploy/smoke.sh
@@ -100,9 +102,9 @@ jobs:
   security:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 } # Secrets stay in the history after they are deleted.
-      - uses: astral-sh/setup-uv@v5
+      - uses: astral-sh/setup-uv@v7
       - name: Known vulnerabilities in the Python packages that users run
         run: |
           uv pip compile backend/pyproject.toml --quiet --python-version 3.12 -o requirements.txt

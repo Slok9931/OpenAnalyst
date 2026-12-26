@@ -117,8 +117,8 @@ export function AnswerCard({ turn, conversationId, datasetId, onRun, onAsk }: Pr
       )}
       {!turn.stage && (
         <div className="flex flex-wrap items-center gap-2">
-          {result && turn.sql && <PinButton key={turn.sql} item={{ dataset_id: datasetId, title: turn.question, sql: turn.sql, note: turn.answer }} />}
-          {conversationId && turn.messageId && <FeedbackBar key={turn.messageId} conversationId={conversationId} messageId={turn.messageId} sql={turn.sql} initial={turn.feedback} />}
+          {result && turn.sql && <PinButton key={turn.sql} item={{ dataset_id: datasetId, title: turn.question, sql: turn.sql, tables: turn.tables, note: turn.answer }} />}
+          {conversationId && turn.messageId && <FeedbackBar key={turn.messageId} conversationId={conversationId} messageId={turn.messageId} sql={turn.sql} joined={Object.keys(turn.tables ?? {}).length > 0} initial={turn.feedback} />}
           {usage && (
             <p className="text-muted-foreground ms-auto text-xs tabular-nums">
               {usage.total_tokens.toLocaleString()} tokens{usage.cost_usd === null ? ', cost unknown' : `, $${usage.cost_usd.toFixed(4)}`}
@@ -128,7 +128,7 @@ export function AnswerCard({ turn, conversationId, datasetId, onRun, onAsk }: Pr
       )}
       {!turn.stage && onAsk && turn.followUps && turn.followUps.length > 0 && (
         <div>
-          <h3 className="text-muted-foreground mb-1 text-sm font-medium">Ask next</h3>
+          <h3 className="text-muted-foreground mb-1 text-sm font-medium">{turn.sql ? 'Ask next' : 'Pick one'}</h3>
           <ul className={`${PANEL} divide-y overflow-hidden`}>
             {turn.followUps.map((question) => (
               <li key={question}>

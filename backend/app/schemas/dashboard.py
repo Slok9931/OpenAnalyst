@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 from app.data.query_runner import QueryResult
 from app.data.sql_validator import MAX_SQL_CHARS
+from app.data.tables import Tables
 from app.data.visualization import ChartKind, Visualization
 
 MAX_ITEMS = 30
@@ -43,6 +44,7 @@ class DashboardItemCreate(BaseModel):
     title: Title
     sql: str = Field(min_length=1, max_length=MAX_SQL_CHARS)
     note: str | None = Field(default=None, max_length=5000)
+    tables: Tables | None = None
 
 
 class DashboardItemResponse(BaseModel):

@@ -37,6 +37,22 @@ def _is_not_null(condition: exp.Expr) -> str | None:
     return None
 
 
+def _dropped_by_joins(tree: exp.Expr) -> Iterator[str]:
+    """Inner joins between two files leave out the rows that match nothing."""
+    ctes = {cte.alias.lower() for cte in tree.find_all(exp.CTE)}
+    for select in tree.find_all(exp.Select):
+        source = select.args.get("from_") or select.args.get("from")
+        first = source.this if source is not None else None
+        for join in select.args.get("joins") or []:
+            tables = [first, join.this]
+            if join.side or join.kind.upper() == "CROSS":
+                continue
+            if all(isinstance(t, exp.Table) and t.name.lower() not in ctes for t in tables):
+                names = [table.name for table in tables]
+                if names[0] != names[1]:
+                    yield f'Only rows that "{names[0]}" and "{names[1]}" have in common count.'
+
+
 def _share(count: int, total: int) -> str:
     percent = count / total * 100 if total else 0.0
     return f"{count:,} of {total:,} rows ({percent:.1f}%)" if percent >= 0.1 else f"{count:,} rows"
@@ -72,12 +88,21 @@ def describe_assumptions(
         text = condition.sql(dialect="duckdb")
         add("dates" if used & dates else "filter", f"Only rows where {text}")
 
+    for text in _dropped_by_joins(tree):
+        add("rows", text)
     if not dated:
         for key in sorted(dates):
             low, high = columns[key].get("min"), columns[key].get("max")
             if low and high:
                 name = columns[key]["name"]
                 add("dates", f'All dates are included: "{name}" runs from {low} to {high}.')
+
+    def rows_of(name: str) -> int:
+        """The rows of the table that has this column, which need not be the main one."""
+        column = columns[name.lower()]
+        if "non_null_count" not in column:
+            return total
+        return int(column["non_null_count"]) + int(column.get("null_count") or 0)
 
     def missing(node: exp.Expr) -> Iterator[tuple[str, int]]:
         for column in node.find_all(exp.Column):
@@ -93,7 +118,10 @@ def describe_assumptions(
             required.add(name.lower())
     for aggregate in tree.find_all(exp.AggFunc):
         for name, count in missing(aggregate):
-            add("missing", f'"{name}" is missing in {_share(count, total)}, which are ignored.')
+            add(
+                "missing",
+                f'"{name}" is missing in {_share(count, rows_of(name))}, which are ignored.',
+            )
     for group in tree.find_all(exp.Group):
         for item in group.expressions:
             # GROUP BY 1 means the first selected column.
@@ -105,7 +133,8 @@ def describe_assumptions(
                 item = select.expressions[position]
             for name, count in missing(item):
                 add(
-                    "missing", f'"{name}" is missing in {_share(count, total)}, shown as one group.'
+                    "missing",
+                    f'"{name}" is missing in {_share(count, rows_of(name))}, shown as one group.',
                 )
 
     for cast in tree.find_all(exp.TryCast):

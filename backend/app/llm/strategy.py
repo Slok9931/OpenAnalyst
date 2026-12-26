@@ -32,6 +32,8 @@ class Strategy(BaseModel):
     examples: int = Field(default=0, ge=0, le=5)
     # Queries the user approved, which also become examples. See app/data/feedback.py.
     own_examples: tuple[Example, ...] = ()
+    # Whether the question may need a join. The prompts for one table stay as they were measured.
+    several_tables: bool = False
 
     def apply_to(self, config: LLMConfig) -> LLMConfig:
         """The settings that hold for every call: routing, writing and explaining."""

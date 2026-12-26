@@ -17,8 +17,31 @@ MODELS = ("demo-analyst", "demo-quick")
 _COLUMN = re.compile(r"^- (.+?) \((\w+)[^,]*, (\w+)\)", re.MULTILINE)
 
 
+_TABLE = re.compile(r"^Table: (\w+) \(", re.MULTILINE)
+_LINK = re.compile(r'^- dataset\."(.+?)" = (\w+)\."(.+?)" \(', re.MULTILINE)
+
+
 def _words(text: str) -> set[str]:
     return set(re.findall(r"[a-z0-9]+", text.lower().replace("_", " ")))
+
+
+def _join(prompt: str, asked: set[str]) -> str | None:
+    """A total by a column of another table, if the question names one that can be joined."""
+    parts = _TABLE.split(prompt)[1:]
+    tables = {name: _COLUMN.findall(text) for name, text in zip(parts[::2], parts[1::2])}
+    totals = [c[0] for c in tables.get("dataset", []) if c[2] in {"numeric", "currency"}]
+    totals = [name for name in totals if _words(name) <= asked]
+    for key, other, other_key in _LINK.findall(prompt):
+        for name, _, kind in tables.get(other, []):
+            if kind == "category" and _words(name) <= asked:
+                value = (
+                    f'ROUND(SUM(a."{totals[0]}"), 2) AS total' if totals else 'COUNT(*) AS "rows"'
+                )
+                return (
+                    f'SELECT b."{name}", {value} FROM dataset AS a JOIN {other} AS b '
+                    f'ON a."{key}" = b."{other_key}" GROUP BY b."{name}" ORDER BY 2 DESC LIMIT 20'
+                )
+    return None
 
 
 def write_sql(prompt: str, model: str) -> str:
@@ -29,8 +52,10 @@ def write_sql(prompt: str, model: str) -> str:
         # The quick one forgets to filter, so that comparing the two shows a difference.
         return re.sub(r" WHERE status = '\w+'", "", sql) if model == MODELS[1] else sql
 
-    columns = _COLUMN.findall(prompt)
     asked = _words(question)
+    if joined := _join(prompt, asked):
+        return joined
+    columns = _COLUMN.findall(prompt.split("\n\nTable: ")[0])
     named = [column for column in columns if _words(column[0]) <= asked]
 
     def pick(*kinds: str, fallback: bool = True) -> str | None:

@@ -5,7 +5,7 @@ the question was answered.
 """
 
 import json
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any, Literal
 
 from pydantic import BaseModel
@@ -124,11 +124,22 @@ def _plot_code(step: Step, name: str) -> str | None:
     return f"{name}.plot.scatter(x={x!r}, y={y!r})"
 
 
-def build_cells(title: str, data_file: str, steps: Sequence[Step]) -> list[Cell]:
+def _view(name: str, file: str) -> str:
+    return f"connection.read_parquet({file!r}).create_view({name!r})  # Download this one as well."
+
+
+def build_cells(
+    title: str, data_file: str, steps: Sequence[Step], others: Mapping[str, str] | None = None
+) -> list[Cell]:
+    """`others` holds the file of every further table that the queries read."""
     title = " ".join(title.split())
+    setup = _SETUP.format(path=data_file)
+    first_view = 'connection.read_parquet(DATA_PATH).create_view("dataset")'
+    more = [_view(name, file) for name, file in (others or {}).items()]
+    setup = setup.replace(first_view, "\n".join([first_view, *more]))
     cells = [
         Cell(kind="markdown", source=f"# {title}\n\nExported from OpenAnalyst."),
-        Cell(kind="code", source=_SETUP.format(path=data_file)),
+        Cell(kind="code", source=setup),
     ]
     if any(step.code for step in steps):
         cells.append(Cell(kind="code", source=_PYTHON_SETUP))

@@ -70,3 +70,46 @@ test('a new user signs up, uploads a file, adds a key, asks and exports', async 
     await visitor.context().close();
   });
 });
+
+test('an answer joins two datasets, and still does when it is rerun, reopened and pinned', async ({ page }) => {
+  await signUp(page);
+  await upload(page, 'cities.csv', 'region,country\nNorth,Norway\nSouth,Spain\nWest,Spain');
+  await upload(page, 'orders.csv', ORDERS);
+  await addModel(page);
+  await openDataset(page, 'orders');
+
+  await page.getByRole('button', { name: 'Combine with other datasets' }).click();
+  await page.getByRole('menuitemcheckbox', { name: 'cities' }).click();
+  await page.keyboard.press('Escape');
+  await ask(page, 'What is the total amount for each country?');
+
+  const conversation = page.getByRole('region', { name: 'Conversation' });
+  const chart = conversation.getByRole('img', { name: /^Chart for/ });
+  await expect(chart).toHaveAccessibleDescription('Bar chart. Norway: 300, Spain: 200.');
+
+  await page.reload();
+  await expect(chart).toHaveAccessibleDescription('Bar chart. Norway: 300, Spain: 200.');
+  await expect(page.getByRole('button', { name: 'Combine with other datasets' })).toContainText('cities');
+  await page.getByRole('button', { name: 'SQL', exact: true }).click();
+  await page.getByRole('button', { name: 'Run' }).click();
+  await expect(chart).toHaveAccessibleDescription('Bar chart. Norway: 300, Spain: 200.');
+
+  await page.getByRole('button', { name: 'Pin' }).click();
+  await page.getByRole('menuitem', { name: 'New dashboard' }).click();
+  await page.getByRole('link', { name: 'My dashboard' }).click();
+  await expect(page.getByRole('img', { name: /^Chart:/ })).toHaveAccessibleDescription('Bar chart. Norway: 300, Spain: 200.');
+});
+
+test('a vague question is answered with choices, and a choice gets an answer', async ({ page }) => {
+  await signUp(page);
+  await upload(page, 'orders.csv', ORDERS);
+  await addModel(page);
+  await openDataset(page, 'orders');
+
+  await ask(page, 'Which region is best?');
+  await expect(page.getByText('What should "best" mean here?')).toBeVisible();
+  await page.getByRole('button', { name: 'Highest total amount' }).click();
+
+  const conversation = page.getByRole('region', { name: 'Conversation' });
+  await expect(conversation.getByRole('img', { name: /^Chart for/ })).toHaveAccessibleDescription('Bar chart. North: 300, South: 120, West: 80.');
+});

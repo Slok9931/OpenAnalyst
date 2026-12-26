@@ -13,11 +13,13 @@ interface Props {
   conversationId: string;
   messageId: string;
   sql?: string | null;
+  /** Whether the query reads several datasets. Such a query cannot be an example yet. */
+  joined?: boolean;
   initial?: Feedback | null;
 }
 
 /** Rate an answer. Sharing it as an example is a separate, unticked choice. */
-export function FeedbackBar({ conversationId, messageId, sql, initial = null }: Props) {
+export function FeedbackBar({ conversationId, messageId, sql, joined, initial = null }: Props) {
   const id = useId();
   const [saved, setSaved] = useState<Feedback | null>(initial);
   const [open, setOpen] = useState<'up' | 'down' | null>(null);
@@ -62,7 +64,7 @@ export function FeedbackBar({ conversationId, messageId, sql, initial = null }: 
         <Button variant="ghost" size="icon-sm" aria-label="Bad answer" aria-pressed={saved?.rating === 'down'} disabled={busy} className="aria-pressed:text-destructive" onClick={() => rate('down')}><ThumbsDown /></Button>
         {saved?.use_as_example && !open && <span className="text-muted-foreground ms-1 text-xs">Used as an example for your similar questions. Press the thumb again to remove it.</span>}
       </div>
-      {open && sql && (
+      {open && sql && !(joined && open === 'up') && (
         <form onSubmit={submit} className="bg-muted/50 order-last w-full space-y-3 rounded-lg border p-3">
           {open === 'down' && (
             <div className="space-y-1.5">
@@ -70,10 +72,10 @@ export function FeedbackBar({ conversationId, messageId, sql, initial = null }: 
               <textarea id={`${id}-sql`} rows={4} value={correction} onChange={(event) => setCorrection(event.target.value)} className="bg-card focus-visible:ring-ring/50 w-full resize-y rounded-lg border p-3 font-mono text-sm outline-none focus-visible:ring-3" />
             </div>
           )}
-          <label className="flex items-start gap-2 text-sm">
+          {!joined && <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" className="accent-primary mt-0.5 size-4" checked={consent} disabled={open === 'down' && !edited} onChange={(event) => setConsent(event.target.checked)} />
             <span>Use this query as an example when I ask similar questions. It is sent to my model provider with them, and never used for other people.</span>
-          </label>
+          </label>}
           <div className="flex gap-2">
             <Button type="submit" size="sm" disabled={busy}>Save</Button>
             <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(null)}>Close</Button>

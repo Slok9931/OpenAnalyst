@@ -10,11 +10,11 @@ result leaves the machine.
 
 ## Which model
 
-| Model | Download | Memory | Right answers in [our benchmark](benchmarks.md) |
-|---|---|---|---|
-| `qwen2.5-coder:1.5b` | 1.0 GB | 4 GB | 69% |
-| `qwen2.5-coder:3b` | 1.9 GB | 8 GB | 77% |
-| `qwen2.5-coder:7b` | 4.7 GB | 16 GB | 79% |
+| Model | Download | Memory | Right answers in [our benchmark](benchmarks.md) | On messy files |
+|---|---|---|---|---|
+| `qwen2.5-coder:1.5b` | 1.0 GB | 4 GB | 74% | 23% |
+| `qwen2.5-coder:3b` | 1.9 GB | 8 GB | 80% | 44% |
+| `qwen2.5-coder:7b` | 4.7 GB | 16 GB | 81% | 53% |
 
 - Memory is what the machine should have in total, as a rough guide. A model that does not fit is swapped to disk, which is very slow and makes a laptop hot.
 - The first question after a pause is slow, because Ollama loads the model again. `ollama stop <model>` frees the memory at once.
