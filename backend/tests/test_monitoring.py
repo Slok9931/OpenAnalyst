@@ -14,7 +14,7 @@ from sqlalchemy.exc import OperationalError
 
 from app.api.v1 import health
 from app.core.database import get_db
-from app.core.error_tracking import start_error_tracking
+from app.core.error_tracking import _COLLECT_NOTHING, start_error_tracking
 from app.core.errors import install_error_handlers
 from app.core.logging_config import JsonRedactingFormatter, configure_logging
 from app.core.request_log import RequestLogMiddleware
@@ -117,6 +117,8 @@ def test_reported_errors_hold_no_data_of_people() -> None:
 
     try:
         assert start_error_tracking(dsn, "production", transport=transport)
+        collected = sentry_sdk.get_client().options["data_collection"]
+        logging.getLogger("app.test").warning("a warning about Asha")
         client = TestClient(broken, raise_server_exceptions=False)
         response = client.post(
             "/fail/report?email=asha@example.com",
@@ -132,3 +134,6 @@ def test_reported_errors_hold_no_data_of_people() -> None:
     assert "RuntimeError" in sent and response.headers["X-Request-ID"] in sent
     for private in (KEY, "Asha", "asha@", "abc.def", "session=1", "9000090000"):
         assert private not in sent
+    assert '"vars"' not in sent and '"context_line"' not in sent
+    # A kind of data that a later version adds has to be turned off by name.
+    assert collected == _COLLECT_NOTHING
