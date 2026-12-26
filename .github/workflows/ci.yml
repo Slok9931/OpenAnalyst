@@ -89,6 +89,8 @@ jobs:
   # The same processor type as Oracle's free servers.
   deploy:
     runs-on: ubuntu-24.04-arm
+    env:
+      HTTPS_PORT: 8443 # Something on these runners often holds 443. The checks use port 80.
     steps:
       - uses: actions/checkout@v4
       - run: shellcheck deploy/*.sh deploy/oracle/setup.sh
