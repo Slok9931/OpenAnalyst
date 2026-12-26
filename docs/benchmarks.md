@@ -34,7 +34,7 @@ On the messy data only, because Groq's free plan allows 100 requests a day for e
 The best local model reaches 53% here. The gaps between the three are one question each, which is too little to rank them.
 
 - **What they miss:** the same few questions every time. 23 of the 41 failures are values that were not cleaned, such as department names with stray spaces, and 12 are filters.
-- **Rate limits:** one Qwen question counts as wrong because Groq refused the request. An earlier Qwen run lost four questions that way and is left out.
+- **Rate limits:** Groq refused one request in the second Qwen run, which counts as wrong. Two more Qwen runs lost four and [three](https://github.com/Slok9931/OpenAnalyst/actions/runs/51931670673) questions that way (each scored 20 of 26) and are left out. Every question that Qwen did answer had the same result in all four runs.
 - **Runs:** [1](https://github.com/Slok9931/OpenAnalyst/actions/runs/51734240584), [2](https://github.com/Slok9931/OpenAnalyst/actions/runs/51735862955), [3](https://github.com/Slok9931/OpenAnalyst/actions/runs/51756915368), [4](https://github.com/Slok9931/OpenAnalyst/actions/runs/51844092911), [5](https://github.com/Slok9931/OpenAnalyst/actions/runs/51886168443)
 
 ## Why answers fail
