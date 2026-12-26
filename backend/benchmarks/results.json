@@ -1,6 +1,6 @@
 {
  "prompt_fingerprint": "044cb568e811c498",
- "date": "2026-12-25",
+ "date": "2026-12-26",
  "current": [
   {
    "what": "what the app does now",
@@ -399,6 +399,107 @@
       27220,
       27215,
       24286
+     ]
+    }
+   ]
+  },
+  {
+   "what": "hosted models on Groq",
+   "source": [
+    "https://github.com/Slok9931/OpenAnalyst/actions/runs/51734240584",
+    "https://github.com/Slok9931/OpenAnalyst/actions/runs/51735862955",
+    "https://github.com/Slok9931/OpenAnalyst/actions/runs/51756915368",
+    "https://github.com/Slok9931/OpenAnalyst/actions/runs/51844092911",
+    "https://github.com/Slok9931/OpenAnalyst/actions/runs/51886168443"
+   ],
+   "note": "The first Qwen run was rate limited on four questions and is left out",
+   "results": [
+    {
+     "setup": "hard",
+     "model": "groq/openai/gpt-oss-120b",
+     "correct": [
+      21,
+      21,
+      21
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "messy_values": 9,
+      "wrong_filter": 6
+     },
+     "retries": [
+      0,
+      0,
+      0
+     ],
+     "total_tokens": [
+      43507,
+      42544,
+      43388
+     ]
+    },
+    {
+     "setup": "hard",
+     "model": "groq/openai/gpt-oss-20b",
+     "correct": [
+      20,
+      20,
+      20
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "messy_values": 9,
+      "wrong_filter": 6,
+      "wrong_calculation": 3
+     },
+     "retries": [
+      0,
+      0,
+      0
+     ],
+     "total_tokens": [
+      44020,
+      44993,
+      44881
+     ]
+    },
+    {
+     "setup": "hard",
+     "model": "groq/qwen/qwen3.8-27b",
+     "correct": [
+      22,
+      22
+     ],
+     "questions": 26,
+     "vague_asked": [
+      12,
+      12
+     ],
+     "vague_questions": 12,
+     "causes": {
+      "messy_values": 5,
+      "wrong_calculation": 2,
+      "provider_error": 1
+     },
+     "retries": [
+      0,
+      0
+     ],
+     "total_tokens": [
+      34426,
+      33549
      ]
     }
    ]

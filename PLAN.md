@@ -320,9 +320,9 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 **Goal:** close the gaps the benchmark and the security review name, and show each gain with numbers.
 
 ### Do first
-- [ ] Benchmark hosted models, cheap or free-tier ones, and repeat every run
+- [x] Benchmark hosted models, cheap or free-tier ones, and repeat every run
   - [x] Repeat runs, report the mean and the range, and run hosted models from GitHub with a key stored as a secret
-  - [ ] Run them and publish the scores (needs a key)
+  - [x] Run them and publish the scores
 - [x] Vague questions: notice them and ask what is meant before writing SQL, with a before-and-after score
 - [x] Harder data: messy, unfamiliar datasets in the benchmark, with the failures sorted by cause
 
