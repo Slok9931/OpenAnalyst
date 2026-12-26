@@ -82,7 +82,7 @@ jobs:
         run: ${{ fromJson(needs.plan.outputs.runs) }}
     name: ${{ matrix.run.label }} (${{ matrix.run.shard }})
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v5
       - uses: actions/setup-python@v5
         with:
@@ -123,7 +123,7 @@ jobs:
         run: ${{ fromJson(needs.plan.outputs.hosted) }}
     name: hosted ${{ matrix.run.model }} (${{ matrix.run.suite }})
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v5
       - uses: actions/setup-python@v5
         with:

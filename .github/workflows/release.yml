@@ -23,7 +23,7 @@ jobs:
     runs-on: ${{ matrix.runner }}
     permissions: { contents: read, packages: write }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build and push for one processor
         env:
           APP: ${{ matrix.app }}
@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions: { contents: write, packages: write }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Join both processors under one name
         env:
           TOKEN: ${{ github.token }}

@@ -26,7 +26,7 @@ jobs:
       TEST_POSTGRES_URL: postgresql://postgres:throwaway@127.0.0.1:5433/postgres
       TEST_MYSQL_URL: mysql://root:throwaway@127.0.0.1:3307/test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v5
       - uses: actions/setup-python@v5
         with:
@@ -39,7 +39,7 @@ jobs:
   sandbox:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v5
       - uses: actions/setup-python@v5
         with:
@@ -54,7 +54,7 @@ jobs:
   frontend:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -67,7 +67,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v5
       - uses: actions/setup-python@v5
         with:
@@ -92,7 +92,7 @@ jobs:
     env:
       HTTPS_PORT: 8443 # Something on these runners often holds 443. The checks use port 80.
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: shellcheck deploy/*.sh deploy/oracle/setup.sh
       - run: ./deploy/init-env.sh && docker compose up -d --build --wait --wait-timeout 300
       - run: ./deploy/smoke.sh
@@ -102,7 +102,7 @@ jobs:
   security:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with: { fetch-depth: 0 } # Secrets stay in the history after they are deleted.
       - uses: astral-sh/setup-uv@v5
       - name: Known vulnerabilities in the Python packages that users run
