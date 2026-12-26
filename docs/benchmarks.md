@@ -2,7 +2,7 @@
 
 How well language models answer questions about a dataset, where they fail, and which prompt options help them.
 
-Measured on 2026-12-25. The local models ran with Ollama on GitHub-hosted runners (CPU only). Every setup ran **three times**; the tables show the mean and the lowest and highest run. [Raw numbers](https://github.com/Slok9931/OpenAnalyst/blob/main/backend/benchmarks/results.json), runs: [now](https://github.com/Slok9931/OpenAnalyst/actions/runs/51730751860), [before the vague check](https://github.com/Slok9931/OpenAnalyst/actions/runs/51730401392), [joins](https://github.com/Slok9931/OpenAnalyst/actions/runs/51732205180).
+Measured on 2026-12-25 and 26. The local models ran with Ollama on GitHub-hosted runners (CPU only). Every setup ran **three times**, unless a table says otherwise; the tables show the mean and the lowest and highest run. [Raw numbers](https://github.com/Slok9931/OpenAnalyst/blob/main/backend/benchmarks/results.json), runs: [now](https://github.com/Slok9931/OpenAnalyst/actions/runs/51730751860), [before the vague check](https://github.com/Slok9931/OpenAnalyst/actions/runs/51730401392), [joins](https://github.com/Slok9931/OpenAnalyst/actions/runs/51732205180).
 
 ## Scores
 
@@ -21,7 +21,25 @@ A question passes if the **executed result** matches the known rows, whatever th
 
 Good scores on tidy data say little about real files: the same models lose 28 to 51 points on the messy ones.
 
+## Hosted models
+
+On the messy data only, because Groq's free plan allows 100 requests a day for each model and one run takes about 55.
+
+| Model on Groq | Runs | Messy data (26) | Vague questions (12) | List price of one run |
+|---|---|---|---|---|
+| `qwen3.8-27b` | 2 | 85% (22 to 22) | 12/12 | $0.03 |
+| `gpt-oss-120b` | 3 | 81% (21 to 21) | 12/12 | $0.02 |
+| `gpt-oss-20b` | 3 | 77% (20 to 20) | 12/12 | $0.01 |
+
+The best local model reaches 53% here. The gaps between the three are one question each, which is too little to rank them.
+
+- **What they miss:** the same few questions every time. 23 of the 41 failures are values that were not cleaned, such as department names with stray spaces, and 12 are filters.
+- **Rate limits:** one Qwen question counts as wrong because Groq refused the request. An earlier Qwen run lost four questions that way and is left out.
+- **Runs:** [1](https://github.com/Slok9931/OpenAnalyst/actions/runs/51734240584), [2](https://github.com/Slok9931/OpenAnalyst/actions/runs/51735862955), [3](https://github.com/Slok9931/OpenAnalyst/actions/runs/51756915368), [4](https://github.com/Slok9931/OpenAnalyst/actions/runs/51844092911), [5](https://github.com/Slok9931/OpenAnalyst/actions/runs/51886168443)
+
 ## Why answers fail
+
+These are the local models.
 
 The first difference between the model's query and the reference query, counted over all three runs. It is a lead for a person, not a proof.
 
@@ -71,6 +89,7 @@ Options that lowered the score stay available for experiments and are off by def
 ## Known limits
 
 - **The messy tables are made up.** They copy problems of real exports, but no list of problems is complete.
+- **Hosted models were only measured on messy data**, and from one provider.
 - **Small differences are noise.** Runs of the same setup differ by up to 4 questions.
 - **Not measured on their own:** the improved schema context, which is in every row above, and the backup model.
 - **Latency is not listed**, because shared runners vary too much.
@@ -87,6 +106,8 @@ python -m benchmarks.run --model ollama/qwen2.5-coder:3b --suite hard         # 
 python -m benchmarks.run --model ollama/qwen2.5-coder:3b --repeat 3           # mean and range
 python -m benchmarks.run --model ollama/qwen2.5-coder:3b --fallback openai/<model>
 ```
+
+To run hosted models from GitHub, store the key as a secret such as `GROQ_API_KEY` and start the **Benchmark** workflow with, for example, `groq/openai/gpt-oss-20b` under `hosted`.
 
 A 7B model needs about 16 GB of RAM to run comfortably next to other apps. On a smaller machine, use the Benchmark workflow in GitHub Actions.
 

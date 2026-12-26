@@ -20,7 +20,7 @@ Most "chat with your data" tools lock you into one model, hide how answers were 
 
 ### How good are the answers?
 
-Small models that run on a laptop, measured on questions with known answers. Each score is the mean of three runs.
+Measured on questions with known answers. Each score is the mean of three runs (two for `qwen3.8-27b`). The first four models run on your own computer.
 
 | Model | Tidy data | Messy data | Joins | Asks when a question is vague |
 |---|---|---|---|---|
@@ -28,8 +28,11 @@ Small models that run on a laptop, measured on questions with known answers. Eac
 | `qwen2.5-coder:3b` | 80% | 44% | 45% | 22 of 22 |
 | `qwen2.5-coder:7b` | 81% | 53% | 79% | 22 of 22 |
 | `llama3.1:8b` | 76% | 44% | 55% | 22 of 22 |
+| `gpt-oss-20b` (hosted) | – | 77% | – | 12 of 12 |
+| `gpt-oss-120b` (hosted) | – | 81% | – | 12 of 12 |
+| `qwen3.8-27b` (hosted) | – | 85% | – | 12 of 12 |
 
-Before the app looked for vague questions itself, three of these four models asked about none of them. Where the answers fail and how it is measured: [benchmarks](./docs/benchmarks.md).
+Before the app looked for vague questions itself, three of the four local models asked about none of them. Where the answers fail and how it is measured: [benchmarks](./docs/benchmarks.md).
 
 ---
 
@@ -370,12 +373,11 @@ The report shows accuracy (overall and per difficulty), SQL repair retries, medi
 - [x] Exports, dashboards and shareable links
 - [x] Database connectors (PostgreSQL, MySQL) and Google Sheets
 - [x] Metric definitions, and hiding personal data
-- [x] Profiles for small models, and a benchmark with repeated runs
+- [x] Profiles for small models, and a benchmark of local and hosted models with repeated runs
 - [x] Questions that join several datasets, and choices when a question is vague
 
 **Next**
 
-- [ ] Benchmark scores for hosted models
 - [ ] `v1.0.0` and a public server
 - [ ] Multi-user workspaces
 
