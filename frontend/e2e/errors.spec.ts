@@ -16,6 +16,19 @@ test('a page says when the server cannot be reached, and recovers', async ({ pag
   await expect(page.getByLabel('Name of the new dashboard')).toBeVisible();
 });
 
+test('a page that crashes says so and is reported', async ({ page }) => {
+  await signUp(page);
+  // An answer the page cannot draw.
+  await page.route('**/api/v1/dashboards', (route) => route.fulfill({ json: { items: [{ id: 'x' }] } }));
+  const report = page.waitForRequest('**/api/v1/client-errors');
+  await page.goto('/dashboards');
+  await expect(page.getByRole('heading', { name: 'This page stopped working' })).toBeVisible();
+  expect((await report).postDataJSON().path).toBe('/dashboards');
+  await page.unroute('**/api/v1/dashboards');
+  await page.getByRole('link', { name: 'Back to home' }).click();
+  await expect(page.getByRole('heading', { name: 'What do you want to know?' })).toBeVisible();
+});
+
 test('empty and broken files get a reason', async ({ page }) => {
   await signUp(page);
   await upload(page, 'headings.csv', 'region,amount\n');

@@ -29,9 +29,16 @@ def count_owned(db: Session, user: User, model: type[Dataset] | type[Dashboard])
     return db.scalar(select(func.count()).select_from(model).where(model.owner_id == user.id)) or 0
 
 
+def not_in_demo(user: CurrentUser) -> None:
+    """Demo visitors are strangers, so they put nothing of their own on the server."""
+    if user.expires_at is not None:
+        raise HTTPException(403, detail="This is not available in the demo.")
+
+
 def room_for_dataset(
     limits: PlanLimits, user: CurrentUser, db: Database, settings: AppSettings
 ) -> None:
+    not_in_demo(user)
     most = limits.max_datasets
     if most is not None and count_owned(db, user, Dataset) >= most:
         raise UpgradeRequired(f"The Free plan holds {most} datasets.")
@@ -55,7 +62,8 @@ def room_for_dashboard(limits: PlanLimits, user: CurrentUser, db: Database) -> N
         raise UpgradeRequired(f"The Free plan holds {most} dashboards.")
 
 
-def can_share(limits: PlanLimits) -> None:
+def can_share(limits: PlanLimits, user: CurrentUser) -> None:
+    not_in_demo(user)
     if not limits.sharing:
         raise UpgradeRequired("Share links are part of Pro.")
 
@@ -65,7 +73,8 @@ def can_compare(limits: PlanLimits) -> None:
         raise UpgradeRequired("Comparing models is part of Pro.")
 
 
-def can_import_database(limits: PlanLimits) -> None:
+def can_import_database(limits: PlanLimits, user: CurrentUser) -> None:
+    not_in_demo(user)
     if not limits.database_import:
         raise UpgradeRequired("Database import is part of Pro.")
 

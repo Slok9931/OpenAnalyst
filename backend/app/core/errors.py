@@ -17,6 +17,13 @@ def error_payload(
     return {"error": {"code": code, "message": message, "details": details}}
 
 
+def unexpected_error(exc: Exception) -> JSONResponse:
+    logger.error("Unhandled application error", exc_info=(type(exc), exc, exc.__traceback__))
+    return JSONResponse(
+        status_code=500, content=error_payload("internal_error", "An internal error occurred")
+    )
+
+
 def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(StarletteHTTPException)
     async def handle_http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
@@ -45,11 +52,4 @@ def install_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(Exception)
     async def handle_unexpected_error(request: Request, exc: Exception) -> JSONResponse:
         del request
-        logger.error(
-            "Unhandled application error",
-            exc_info=(type(exc), exc, exc.__traceback__),
-        )
-        return JSONResponse(
-            status_code=500,
-            content=error_payload("internal_error", "An internal error occurred"),
-        )
+        return unexpected_error(exc)

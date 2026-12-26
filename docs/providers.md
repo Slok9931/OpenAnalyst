@@ -29,19 +29,23 @@ POST /api/v1/providers/test
 
 or use a saved configuration with `{"config_id": "..."}`. The answer is always HTTP 200 with `ok` and, on failure, an `error` object.
 
-## Run everything locally
+## Get a key
 
-With Ollama no question, sample or result leaves your machine. **Settings → Local models** walks you through it: it checks that Ollama answers, suggests a model for the memory of the machine, gives you the download command, then tests and saves the model.
+| Provider | Where |
+|---|---|
+| OpenAI | <https://platform.openai.com/api-keys> |
+| Anthropic | <https://console.anthropic.com/settings/keys> |
+| Google Gemini | <https://aistudio.google.com/apikey> |
+| Mistral | <https://console.mistral.ai/api-keys> |
+| Groq | <https://console.groq.com/keys> |
+| OpenRouter | <https://openrouter.ai/settings/keys> |
 
-| Model | Download | Memory | Right answers in [our benchmark](benchmarks.md) |
-|---|---|---|---|
-| `qwen2.5-coder:1.5b` | 1.0 GB | 4 GB | 69% |
-| `qwen2.5-coder:3b` | 1.9 GB | 8 GB | 77% |
-| `qwen2.5-coder:7b` | 4.7 GB | 16 GB | 79% |
+Then open **Settings → Model providers**, paste it, choose a model and press **Test connection**. Most
+providers let you set a spending limit for a key. Do that first. A paid chat subscription, such as
+ChatGPT Plus or Claude Pro, does not include a key.
 
-- Memory is what the machine should have in total, as a rough guide. A model that does not fit is swapped to disk, which is very slow and makes a laptop hot.
-- The first question after a pause is slow, because Ollama loads the model again. `ollama stop <model>` frees the memory at once.
-- If the backend runs in Docker, `localhost` is the container. Use `http://host.docker.internal:11434` and start Ollama with `OLLAMA_HOST=0.0.0.0`, on a network you trust: Ollama has no password.
+For LM Studio, vLLM or llama.cpp choose **OpenAI-compatible endpoint** and enter its address, ending in
+`/v1`. No key and no costs: [use a local model](local-models.md).
 
 ## Error codes
 

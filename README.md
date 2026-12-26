@@ -2,9 +2,11 @@
 
 **An open-source, bring-your-own-key AI Data Analyst. Upload a dataset, ask questions in plain English, and get verified answers, charts, and reproducible code, using any LLM provider you choose, including fully local models.**
 
-> **Status:** 🚧 In development. See [PLAN.md](./PLAN.md) for the roadmap.
+> **Status:** Beta. It works from upload to dashboard, and contributions are welcome: start with a [good first issue](https://github.com/Slok9931/OpenAnalyst/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) and the [contribution guide](./CONTRIBUTING.md). [PLAN.md](./PLAN.md) shows what is next.
 >
 > **Name:** *OpenAnalyst* signals "open" (open source, open to any model provider).
+
+![The demo: asking which region brings in the most revenue, the answer with its chart, and a dashboard](docs/images/demo.gif)
 
 ---
 
@@ -15,6 +17,22 @@ Most "chat with your data" tools lock you into one model, hide how answers were 
 1. **Any model, your key.** OpenAI, Anthropic, Google Gemini, Mistral, Groq, OpenRouter, or local models through Ollama / any OpenAI-compatible endpoint.
 2. **Trust through transparency.** Every answer shows the SQL/code that produced it. Numbers are computed by code, never by the LLM.
 3. **Works well with small models.** Structured outputs, schema-aware prompting, validation, and a self-repair loop so that cheap and local models give reliable results.
+
+### How good are the answers?
+
+Measured on questions with known answers. Each score is the mean of three runs (two for `qwen3.8-27b`). The first four models run on your own computer.
+
+| Model | Tidy data | Messy data | Joins | Asks when a question is vague |
+|---|---|---|---|---|
+| `qwen2.5-coder:1.5b` | 74% | 23% | 45% | 22 of 22 |
+| `qwen2.5-coder:3b` | 80% | 44% | 45% | 22 of 22 |
+| `qwen2.5-coder:7b` | 81% | 53% | 79% | 22 of 22 |
+| `llama3.1:8b` | 76% | 44% | 55% | 22 of 22 |
+| `gpt-oss-20b` (hosted) | – | 77% | – | 12 of 12 |
+| `gpt-oss-120b` (hosted) | – | 81% | – | 12 of 12 |
+| `qwen3.8-27b` (hosted) | – | 85% | – | 12 of 12 |
+
+Before the app looked for vague questions itself, three of the four local models asked about none of them. Where the answers fail and how it is measured: [benchmarks](./docs/benchmarks.md).
 
 ---
 
@@ -30,6 +48,8 @@ Most "chat with your data" tools lock you into one model, hide how answers were 
 - 💡 One-click insights, statistical tests and forecasts, computed from your data without a model
 - 🧹 Suggested data fixes that you approve and can undo
 - 📌 Dashboards: pin charts, drag to arrange, share a read-only link that expires
+- 🧬 Combine up to four datasets in one question, with checked join columns
+- ❓ Vague questions ("who is best?") are answered with choices instead of a guess
 - 🔗 Import from PostgreSQL, MySQL and Google Sheets
 - 📐 Metrics: define "revenue = SUM(price × quantity)" once and use it in every question
 
@@ -57,14 +77,14 @@ Most "chat with your data" tools lock you into one model, hide how answers were 
 
 ```
 ┌──────────────────────┐        HTTPS / SSE        ┌──────────────────────────────┐
-│  React + TypeScript  │ ◄───────────────────────► │        FastAPI backend       │
+│   Next.js + React    │ ◄───────────────────────► │        FastAPI backend       │
 │  ECharts, TanStack Q │                           │                              │
 │  Zustand, Tailwind   │                           │  Auth · Datasets · Chat API  │
 └──────────────────────┘                           │            │                 │
                                                    │   ┌────────▼────────┐        │
                                                    │   │  Agent pipeline │        │
-                                                   │   │ router → plan → │        │
-                                                   │   │ SQL/spec → fix  │        │
+                                                   │   │ vague? → route →│        │
+                                                   │   │ SQL → check/fix │        │
                                                    │   └───┬─────────┬───┘        │
                                                    │       │         │            │
                                                    │  ┌────▼───┐ ┌───▼─────────┐  │
@@ -78,10 +98,10 @@ Most "chat with your data" tools lock you into one model, hide how answers were 
                        OpenAI        Anthropic          Gemini     Ollama / local
                                        ...any provider...
 
-                Postgres (users, chats, metadata)  ·  Object storage (uploaded files)
+                Postgres (users, chats, metadata)  ·  Disk (uploads as Parquet)
 ```
 
-**Request flow:** user question → router (what kind of task?) → planner → SQL/spec generator → validator (`sqlglot` schema check) → sandbox execution → repair loop on failure → chart config + plain-English explanation → streamed to the UI.
+**Request flow:** user question → vague? (then ask what is meant) → router (what kind of task?) → SQL generator → validator (`sqlglot` schema check) → read-only DuckDB → repair loop on failure → chart config + plain-English explanation → streamed to the UI.
 
 ---
 
@@ -89,15 +109,15 @@ Most "chat with your data" tools lock you into one model, hide how answers were 
 
 | Layer | Choice |
 |---|---|
-| Frontend | React, TypeScript, Vite, Tailwind CSS, **Apache ECharts** (`echarts-for-react`), TanStack Query, Zustand |
+| Frontend | **Next.js** (App Router), React, TypeScript, Tailwind CSS, shadcn/ui, **Apache ECharts**, TanStack Query, Zustand |
 | Backend | Python 3.11+, **FastAPI**, Pydantic v2, SQLAlchemy + Alembic |
-| Data engine | **DuckDB**, pandas / Polars |
+| Data engine | **DuckDB** |
 | LLM layer | **LiteLLM** (provider abstraction), structured outputs |
 | Validation | `sqlglot`, Pydantic schemas |
 | Database | PostgreSQL (SQLite for local dev) |
-| Sandbox | Docker (+ gVisor) / E2B / Pyodide (pick one, see PLAN.md) |
+| Sandbox | A Docker container without network access (off by default, see [ADR 0002](./docs/decisions/0002-sandbox.md)) |
 | Testing | pytest, Vitest, Playwright |
-| DevOps | Docker Compose, GitHub Actions |
+| DevOps | Docker Compose, Caddy, GitHub Actions |
 
 ---
 
@@ -108,30 +128,35 @@ openanalyst/
 ├── backend/
 │   ├── app/
 │   │   ├── main.py              # FastAPI entrypoint
-│   │   ├── api/                 # Routers: auth, datasets, chat, providers, export
-│   │   ├── core/                # Config, security, logging, key redaction
-│   │   ├── llm/                 # LiteLLM wrapper, provider registry, cost tracking
-│   │   ├── agents/              # Router, planner, SQL generator, repair loop
-│   │   ├── data/                # DuckDB loader, profiler, schema summaries
-│   │   ├── sandbox/             # Isolated code execution
-│   │   ├── charts/              # Result → ECharts option builder
+│   │   ├── api/v1/              # Routes: auth, datasets, ask, dashboards, providers, exports, ...
+│   │   ├── core/                # Settings, security, sessions, logging, key redaction
+│   │   ├── llm/                 # Providers, prompts, SQL writing and repair, vague questions
+│   │   ├── data/                # DuckDB, profiles, SQL checks, joins, insights, forecasts, charts
+│   │   ├── connectors/          # PostgreSQL, MySQL and Google Sheets imports
+│   │   ├── exports/             # Notebook, script, HTML and PDF
+│   │   ├── sandbox/             # Starts the container that runs Python
+│   │   ├── billing/             # The optional Pro plan
 │   │   ├── models/              # SQLAlchemy models
 │   │   └── schemas/             # Pydantic request/response models
-│   ├── tests/
-│   ├── benchmarks/              # Question → expected-answer evaluation suite
-│   └── pyproject.toml
+│   ├── benchmarks/              # Questions with known answers, and the reports
+│   ├── demo/                    # Demo account and a stand-in model
+│   ├── migrations/              # Alembic
+│   ├── sandbox/                 # The image that runs Python
+│   └── tests/
 ├── frontend/
+│   ├── app/                     # Next.js routes and layouts
 │   ├── src/
-│   │   ├── components/          # AskPanel, DataTable, ChartPanel, KeyManager, ...
-│   │   ├── pages/
-│   │   ├── hooks/
-│   │   ├── store/
-│   │   └── api/                 # Typed API client
-│   └── package.json
+│   │   ├── views/               # One file for each page
+│   │   ├── components/          # Answers, charts, tables, forms
+│   │   ├── store/               # Zustand stores
+│   │   └── api/                 # Typed API client, generated from the backend
+│   ├── components/, kit/        # Design system and app shell
+│   └── e2e/                     # Browser tests
+├── deploy/                      # Caddy, backups, updates, Oracle Cloud
+├── docs/                        # The documentation site
 ├── sample_data/                 # Demo datasets (usable without an API key)
 ├── docker-compose.yml
-├── PLAN.md
-└── README.md
+└── PLAN.md
 ```
 
 ---
@@ -141,7 +166,7 @@ openanalyst/
 ### Prerequisites
 - Python 3.11+
 - Node.js 22.12+
-- Docker (recommended, required for the sandbox)
+- Docker (optional: for Python analysis, or to run everything in containers)
 - An API key from any supported provider, **or** [Ollama](https://ollama.com) for local models
 
 ### 1. Clone
@@ -162,7 +187,7 @@ uvicorn app.main:app --reload --port 8000
 ```
 API docs: http://localhost:8000/docs
 
-Authentication endpoints are available under `/api/v1/auth`: `POST /register`, `POST /login`, `POST /refresh`, `POST /logout`, and the protected `GET /me`. Send the access token as `Authorization: Bearer <access_token>` to protected API routes. Apply migrations with `alembic upgrade head` before using these endpoints.
+Authentication endpoints are available under `/api/v1/auth`: `POST /register`, `POST /login`, `POST /refresh`, `POST /logout`, and the protected `GET /me`. Signing in returns a short-lived access token and sets the session as an HTTP-only cookie, which only `/refresh` and `/logout` read. Send the access token as `Authorization: Bearer <access_token>` to protected API routes. Apply migrations with `alembic upgrade head` before using these endpoints.
 
 ### 3. Frontend
 ```bash
@@ -190,6 +215,8 @@ NEXT_PUBLIC_DEMO_LOGIN=1 npm run dev    # adds "Open the demo account" to the si
 
 The stand-in picks SQL by simple rules and is not a language model. Without `NEXT_PUBLIC_DEMO_LOGIN`, sign in with the password `demo-password` and add your own model in Settings.
 
+To give visitors of a public server something similar, see [Let people try it](docs/demo.md).
+
 ### 4. Or run everything with Docker
 ```bash
 ./deploy/init-env.sh            # once: creates .env with new secrets
@@ -209,9 +236,9 @@ docker compose -f docker-compose.yml -f docker-compose.tunnel.yml logs tunnel | 
 Then create your account and set `REGISTRATION_ENABLED=false` in `.env`, so strangers cannot sign up. Run the first command again to apply it.
 
 ### 5. First run
-1. Open the app and pick a **sample dataset** (no key needed to browse the profile).
-2. Go to **Settings → Providers**, add your API key (or an Ollama URL), and click **Test connection**.
-3. Ask: *"Which category has the highest average rating?"*
+1. Create an account, open **Datasets** and upload a file, such as `sample_data/store_orders.csv`. Its profile and insights need no key.
+2. Go to **Settings → Model providers**, add your API key (or an Ollama URL), and click **Test connection**.
+3. Ask: *"Which region brings in the most revenue?"*
 
 ---
 
@@ -237,6 +264,7 @@ Backend configuration is loaded by Pydantic Settings from environment variables 
 | `SECRET_KEY` | JWT signing secret | *(generate a long random string)* |
 | `ENVIRONMENT` | `production` refuses to start with the default or a short `SECRET_KEY` | `development` |
 | `REGISTRATION_ENABLED` | Whether new accounts can be created | `true` |
+| `DEMO_MODE` | Adds **Try the demo** to the sign-in page: made-up data and no key. See [Let people try it](./docs/demo.md) | `false` |
 | `CUSTOM_MODEL_ADDRESSES_ENABLED` | Lets users enter a model address, for Ollama and OpenAI-compatible servers. Set to `false` on a shared server, because the server calls the addresses users enter | `true` |
 | `KEY_STORAGE_MODE` | `browser` (keys sent per request) or `server` (encrypted at rest) | `browser` |
 | `ENCRYPTION_KEY` | Required if `KEY_STORAGE_MODE=server` | *(32-byte base64 key)* |
@@ -256,6 +284,7 @@ Backend configuration is loaded by Pydantic Settings from environment variables 
 | `RATE_LIMIT_REQUESTS` | Requests allowed per client within the rate-limit window | `120` |
 | `RATE_LIMIT_WINDOW_SECONDS` | Rate-limit window length in seconds | `60` |
 | `CONVERSATION_RETENTION_DAYS` | Days to keep conversations nobody opened again. `0` means forever. See [What is kept](./docs/data.md) | `0` |
+| `SENTRY_DSN` | Sends unexpected errors to Sentry or a compatible server. See [Monitoring](./docs/monitoring.md) | *(empty)* |
 | `USAGE_RETENTION_DAYS` | Days to keep the log of model calls. `0` means forever | `400` |
 | `UPLOADS_PER_HOUR` | Uploads and imports for each user. `0` means no limit, also below | `60` |
 | `QUERIES_PER_HOUR` | Questions, queries and analyses for each user | `600` |
@@ -270,10 +299,12 @@ Rate limits and quotas are counted in the memory of the API process, so run one 
 
 ## 📚 Guides
 
+- [Quickstart](./docs/quickstart.md) and [questions and answers](./docs/faq.md)
 - [Dashboards, sharing, imports, metrics and privacy](./docs/features.md)
-- [Providers and running everything locally](./docs/providers.md)
+- [Providers](./docs/providers.md) and [local models](./docs/local-models.md)
 - [Selling Pro with Razorpay](./docs/payments.md)
 - [What is kept, for how long, and backups](./docs/data.md)
+- [Monitoring](./docs/monitoring.md) and [releasing](./docs/releasing.md)
 - [Security](./docs/security.md) and [performance](./docs/performance.md)
 
 ---
@@ -328,19 +359,26 @@ python -m benchmarks.run --model ollama/llama3.1:8b --output benchmarks/results/
 python -m benchmarks.run --model openai/<model> --limit 5
 ```
 
-The report shows accuracy (overall and per difficulty), SQL repair retries, median latency, tokens and estimated cost. `--dataset`, `--difficulty` and `--limit` select questions, `--delay` spaces them out for rate-limited keys, and `--api-base` sets a custom server URL. `--profile plain` turns off the per-model tuning, `--set OPTION=VALUE` changes one option, and `--fallback` adds a backup model. Ambiguous questions pass only if the model asks for clarification. The Python analysis path is off during benchmarks, and hosted models are billed for every run.
+The report shows accuracy (overall and per difficulty), SQL repair retries, median latency, tokens and estimated cost. `--suite hard` uses messy data and `--suite tables` joins, `--repeat 3` runs everything three times and shows the mean and the range. `--dataset`, `--difficulty` and `--limit` select questions, `--delay` spaces them out for rate-limited keys, and `--api-base` sets a custom server URL. `--profile plain` turns off the per-model tuning, `--set OPTION=VALUE` changes one option, and `--fallback` adds a backup model. Ambiguous questions pass only if the model asks for clarification. The Python analysis path is off during benchmarks, and hosted models are billed for every run.
 
 ---
 
 ## 🗺️ Roadmap
 
-- [ ] MVP: upload, profile, chat → SQL, ECharts, BYOK
-- [x] Notebook/script export, saved sessions
-- [ ] Sandboxed execution and repair loop
-- [x] Small-model optimization and benchmark suite
-- [x] Dashboards and shareable links
-- [x] Database connectors (Postgres, MySQL) and Google Sheets
-- [x] Semantic layer (metric definitions)
+**Done**
+
+- [x] Upload, profile, chat → SQL, charts, bring your own key
+- [x] Checked SQL with a repair loop, and Python in a locked container
+- [x] Insights, forecasts, statistical tests and data cleaning
+- [x] Exports, dashboards and shareable links
+- [x] Database connectors (PostgreSQL, MySQL) and Google Sheets
+- [x] Metric definitions, and hiding personal data
+- [x] Profiles for small models, and a benchmark of local and hosted models with repeated runs
+- [x] Questions that join several datasets, and choices when a question is vague
+
+**Next**
+
+- [ ] `v1.0.0` and a public server
 - [ ] Multi-user workspaces
 
 Full details in [PLAN.md](./PLAN.md).
@@ -349,19 +387,9 @@ Full details in [PLAN.md](./PLAN.md).
 
 ## 🤝 Contributing
 
-Contributions are welcome.
+Contributions are welcome. [CONTRIBUTING.md](./CONTRIBUTING.md) explains the setup, the checks and what a pull request needs.
 
-1. Fork the repo and create a branch: `git checkout -b feature/my-feature`
-2. Install the backend development tools and Git hooks:
-   ```bash
-   cd backend
-   pip install -e ".[dev]"
-   cd ..
-   pre-commit install
-   ```
-3. Run the hooks against all tracked files before opening a PR: `pre-commit run --all-files`
-4. Run the relevant backend and frontend checks before pushing
-5. Open a pull request describing the change and how you tested it
+Something broken, an idea, a question, or just an opinion? [Open an issue](https://github.com/Slok9931/OpenAnalyst/issues/new/choose) and pick a form. Security problems go in [a private report](./SECURITY.md).
 
 ---
 

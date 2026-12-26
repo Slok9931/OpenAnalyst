@@ -21,4 +21,5 @@ storage/
 frontend/openapi.json
 backups/
 test-results/
+site/
 playwright-report/

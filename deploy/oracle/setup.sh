@@ -29,7 +29,10 @@ if [ -d "$folder/.git" ]; then
   if [ -n "$(cd "$folder" && docker compose ps -q db 2> /dev/null)" ]; then
     "$folder/deploy/backup.sh"
   fi
-  git -C "$folder" pull --ff-only
+  # deploy/update.sh leaves the server on a released version. This follows the main branch instead.
+  git -C "$folder" fetch -q --depth 1 origin main
+  git -C "$folder" checkout -q -B main FETCH_HEAD
+  if [ -f "$folder/.env" ]; then sed -i '/^VERSION=/d; /^IMAGES=/d' "$folder/.env"; fi
 else
   git clone --depth 1 "$repository" "$folder"
 fi

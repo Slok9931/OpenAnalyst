@@ -11,6 +11,13 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 BENCHMARKS_DIR = Path(__file__).resolve().parent
 DATASETS_DIR = BENCHMARKS_DIR / "datasets"
 QUESTIONS_PATH = BENCHMARKS_DIR / "questions.json"
+SUITES = {
+    "standard": QUESTIONS_PATH,
+    # Messy tables, kept apart so that the standard scores stay comparable over time.
+    "hard": BENCHMARKS_DIR / "questions_hard.json",
+    # Questions that need a join between files.
+    "tables": BENCHMARKS_DIR / "questions_tables.json",
+}
 FLOAT_TOLERANCE = 1e-6
 MAX_EXTRA_COLUMNS = 2
 _MIDNIGHT = re.compile(r"^(\d{4}-\d{2}-\d{2})[T ]00:00:00(?:\+00:00)?$")
@@ -30,6 +37,7 @@ class Question(BaseModel):
 
     id: str
     dataset: str
+    also: list[str] = []  # Further datasets, which the query reads under their own names.
     difficulty: Difficulty
     question: str = Field(min_length=1)
     sql: str | None = None
@@ -61,7 +69,8 @@ class Suite(BaseModel):
         ids = [question.id for question in self.questions]
         if len(ids) != len(set(ids)):
             raise ValueError("Question ids must be unique")
-        missing = {q.dataset for q in self.questions if not dataset_path(q.dataset).is_file()}
+        used = {name for q in self.questions for name in (q.dataset, *q.also)}
+        missing = {name for name in used if not dataset_path(name).is_file()}
         if missing:
             raise ValueError(f"Unknown datasets: {', '.join(sorted(missing))}")
         return self

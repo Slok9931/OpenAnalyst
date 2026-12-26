@@ -142,7 +142,12 @@ def marketing() -> list[dict[str, Any]]:
 
 
 def write_datasets(folder: Path) -> list[Path]:
-    paths = [BENCHMARKS / f"{name}.csv" for name in DATASETS[:2]]
+    return [*(BENCHMARKS / f"{name}.csv" for name in DATASETS[:2]), *write_generated(folder)]
+
+
+def write_generated(folder: Path) -> list[Path]:
+    """The tables that need nothing but this file, so a server can make them too."""
+    paths = []
     for name, rows in zip(DATASETS[2:], (marketing(), customers(), orders()), strict=True):
         path = folder / f"{name}.csv"
         with path.open("w", newline="", encoding="utf-8") as file:

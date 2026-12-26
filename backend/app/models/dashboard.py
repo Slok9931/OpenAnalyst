@@ -51,6 +51,8 @@ class DashboardItem(Base):
     title: Mapped[str] = mapped_column(String(300))
     note: Mapped[str | None] = mapped_column(Text)
     sql: Mapped[str] = mapped_column(Text)
+    # The other datasets the query reads: the name in the query, and the id.
+    tables: Mapped[dict[str, str] | None] = mapped_column(JSON)
     result: Mapped[dict[str, Any]] = mapped_column(JSON)
     chart: Mapped[dict[str, Any]] = mapped_column(JSON)
     error: Mapped[str | None] = mapped_column(String(500))

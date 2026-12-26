@@ -5,18 +5,6 @@ import { FakeXhr } from '../test/fakeXhr';
 import { api } from './client';
 import { uploadDataset } from './upload';
 
-// The auth store looks for localStorage when it is imported, and Node has none.
-const storage = vi.hoisted(() => {
-  const items = new Map<string, string>();
-  const storage = {
-    getItem: (key: string) => items.get(key) ?? null,
-    setItem: (key: string, value: string) => items.set(key, value),
-    removeItem: (key: string) => items.delete(key),
-  };
-  vi.stubGlobal('localStorage', storage);
-  return storage;
-});
-
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), {
     status,
@@ -26,7 +14,7 @@ const json = (status: number, body: unknown) =>
 const unauthorized = () =>
   json(401, { error: { code: 'unauthorized', message: 'Not authenticated' } });
 
-const newTokens = () => json(200, { access_token: 'new', refresh_token: 'new-refresh' });
+const newTokens = () => json(200, { access_token: 'new' });
 
 const fetchMock = vi.fn<(input: Request | string, init?: RequestInit) => Promise<Response>>();
 
@@ -44,7 +32,7 @@ const refreshCalls = () => fetchMock.mock.calls.filter(([input]) => typeof input
 
 beforeEach(() => {
   vi.stubGlobal('fetch', fetchMock);
-  useAuthStore.setState({ tokens: { accessToken: 'old', refreshToken: 'old-refresh' } });
+  useAuthStore.setState({ tokens: { accessToken: 'old' } });
 });
 
 afterEach(() => {
@@ -60,20 +48,29 @@ describe('api client', () => {
 
     expect(results.map((result) => result.response.status)).toEqual([200, 200]);
     expect(refreshCalls()).toHaveLength(1);
-    expect(useAuthStore.getState().tokens?.refreshToken).toBe('new-refresh');
+    expect(useAuthStore.getState().tokens?.accessToken).toBe('new');
   });
 
-  it('uses tokens that another tab already refreshed', async () => {
+  it('gets an access token first after a reload', async () => {
     expiredSession(newTokens);
-    const stored = { tokens: { accessToken: 'new', refreshToken: 'new-refresh' } };
-    fetchMock.mockImplementationOnce(async () => {
-      storage.setItem('openanalyst.auth', JSON.stringify({ state: stored, version: 0 }));
-      return unauthorized();
+    useAuthStore.setState({ tokens: { accessToken: '' } });
+
+    await Promise.all([api.GET('/api/v1/auth/me'), api.GET('/api/v1/auth/me')]);
+
+    expect(refreshCalls()).toHaveLength(1);
+    expect(refreshCalls()[0][1]).toEqual({ method: 'POST', credentials: 'include' });
+    // No request was sent without a token.
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
+  it('stays signed out when that happens during a renewal', async () => {
+    expiredSession(() => {
+      useAuthStore.getState().clearTokens();
+      return newTokens();
     });
 
-    await api.GET('/api/v1/auth/me');
-
-    expect(refreshCalls()).toHaveLength(0);
+    await expect(api.GET('/api/v1/auth/me')).rejects.toMatchObject({ status: 401 });
+    expect(useAuthStore.getState().tokens).toBeNull();
   });
 
   it('signs out when the refresh token is rejected', async () => {
@@ -87,7 +84,7 @@ describe('api client', () => {
     expiredSession(() => json(500, { error: { code: 'internal_error', message: 'Oops' } }));
 
     await expect(api.GET('/api/v1/auth/me')).rejects.toMatchObject({ status: 500 });
-    expect(useAuthStore.getState().tokens?.refreshToken).toBe('old-refresh');
+    expect(useAuthStore.getState().tokens?.accessToken).toBe('old');
   });
 
   it('does not refresh after a failed login', async () => {

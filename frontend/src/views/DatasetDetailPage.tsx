@@ -55,7 +55,7 @@ function Workspace({ dataset }: { dataset: Schemas['DatasetDetailResponse'] }) {
   const { params, set } = useUrlState();
   const [deleting, setDeleting] = useState(false);
   // The screen minus the header and page padding (and the breadcrumb row in the top-bar layout).
-  const height = useCustomizer((state) => state.layout) === 'top' ? 'h-[calc(100svh-8.75rem)]' : 'h-[calc(100svh-5.5rem)] md:h-[calc(100svh-7.5rem)]';
+  const height = useCustomizer((state) => state.layout) === 'top' ? 'h-[calc(100svh-8.75rem-var(--notice,0px))]' : 'h-[calc(100svh-5.5rem-var(--notice,0px))] md:h-[calc(100svh-7.5rem-var(--notice,0px))]';
 
   const asked = params.get('tab') ?? 'ask';
   const page = asked in PANELS || asked === 'data' ? asked : 'ask';
