@@ -1,6 +1,8 @@
 "use client"
 import { useQuery } from "@tanstack/react-query"
-import { FileSpreadsheetIcon, LayoutDashboardIcon, MessagesSquareIcon, SparklesIcon } from "lucide-react"
+import { FileSpreadsheetIcon, InfoIcon, LayoutDashboardIcon, MessagesSquareIcon, SparklesIcon } from "lucide-react"
+import Link from "next/link"
+import { useEffect, useRef } from "react"
 
 import { Logo } from "@/components/brand"
 import { NAV, SECONDARY_NAV } from "@/config/nav"
@@ -16,6 +18,27 @@ import { useDatasets } from "@/src/hooks/useDatasets"
 
 const LINKS = [...NAV.flatMap((group) => group.items), ...SECONDARY_NAV]
 const RECENT = 5
+
+function DemoNotice({ until }: { until: string }) {
+  const box = useRef<HTMLElement>(null)
+  // The chat fills the window, so it has to know how much of it this takes.
+  useEffect(() => {
+    const root = document.documentElement.style
+    const watch = new ResizeObserver(([entry]) => root.setProperty("--notice", `calc(${entry.borderBoxSize[0].blockSize}px + 1.5rem)`))
+    watch.observe(box.current!)
+    return () => { watch.disconnect(); root.removeProperty("--notice") }
+  }, [])
+  const end = new Date(until).toLocaleString(undefined, { weekday: "long", hour: "numeric", minute: "2-digit" })
+  return (
+    <aside ref={box} aria-label="About this demo" className="mx-auto flex w-full max-w-6xl items-start gap-3 rounded-lg border bg-accent px-4 py-2 text-sm text-accent-foreground">
+      <InfoIcon className="mt-0.5 size-4 shrink-0" />
+      <p>
+        <strong>Demo with made-up data.</strong> Simple rules answer here, not a language model.{" "}
+        <Link href="/settings?tab=providers" className="font-medium underline underline-offset-2">Add your own key</Link> for real answers. Ends {end}.
+      </p>
+    </aside>
+  )
+}
 
 export function Shell({ children }: { children: React.ReactNode }) {
   const me = useQuery({ queryKey: ["me"], queryFn: async () => (await api.GET("/api/v1/auth/me")).data! })
@@ -44,7 +67,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return (
     <ShortcutsProvider links={LINKS} extra={[{ keys: ["⌘", "K"], label: "Search and actions" }]}>
       <CommandMenuProvider links={LINKS} actions={[]} search={search} description="Find a dataset, dashboard or conversation, or jump to a page.">
-        <AppShell config={config} badges={{}} home="Home">{children}</AppShell>
+        <AppShell config={config} badges={{}} home="Home">{me.data?.expires_at && <DemoNotice until={me.data.expires_at} />}{children}</AppShell>
       </CommandMenuProvider>
     </ShortcutsProvider>
   )

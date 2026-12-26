@@ -48,6 +48,7 @@ export default defineConfig({
         CORS_ORIGINS: `http://localhost:${WEB}`,
         RATE_LIMIT_REQUESTS: '10000',
         REGISTRATION_ENABLED: 'true',
+        DEMO_MODE: 'true',
         RAZORPAY_KEY_ID: '',
         RAZORPAY_KEY_SECRET: '',
       },

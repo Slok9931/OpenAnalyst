@@ -10,7 +10,7 @@ from uuid import uuid4
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response, status
 from sqlalchemy import select
 
-from app.api.v1.limits import CurrentUser, Database, count_owned
+from app.api.v1.limits import CurrentUser, Database, count_owned, not_in_demo
 from app.billing.payments import check, open_payments, record
 from app.billing.plans import free_limits, is_pro, pro_limits
 from app.billing.razorpay import PaymentServiceError, Razorpay, signature_matches
@@ -83,7 +83,12 @@ def get_billing(db: Database, user: CurrentUser, settings: AppSettings) -> Billi
     )
 
 
-@router.post("/orders", response_model=OrderResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/orders",
+    response_model=OrderResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(not_in_demo)],
+)
 def create_order(
     body: OrderCreate,
     db: Database,

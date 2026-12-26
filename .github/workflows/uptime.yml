@@ -1,0 +1,34 @@
+name: Uptime
+# Runs once the repository has the variable SITE_URL. Opens an issue when the site is down, which
+# GitHub mails to you, and closes it when the site is back.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+permissions:
+  issues: write
+concurrency:
+  group: uptime
+jobs:
+  check:
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          title="The site is down"
+          open=$(gh issue list --state open --author app/github-actions --search "in:title \"$title\"" --json number --jq '.[0].number // empty')
+          problem=""
+          for path in /api/v1/health/ready /login; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 --retry 3 --retry-delay 15 --retry-all-errors --fail "$SITE_URL$path") || problem+="- \`$path\` answered $code"$'\n'
+          done
+          if [ -n "$problem" ]; then
+            echo "$problem"
+            [ -n "$open" ] || gh issue create --title "$title" --body "$problem"$'\n'"000 means no answer at all. See docs/monitoring.md."
+            exit 1
+          fi
+          [ -z "$open" ] || gh issue close "$open" --comment "The site answers again."

@@ -1,0 +1,10 @@
+name: Question or feedback
+description: Ask how something works, or say what you liked and what got in your way
+labels: [question]
+body:
+  - type: textarea
+    id: text
+    attributes:
+      label: Your question or feedback
+      description: Short is fine. Please leave out keys and private data.
+    validations: { required: true }

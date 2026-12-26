@@ -245,6 +245,17 @@ def test_all_sample_datasets_upload_and_profile_quickly(client: TestClient) -> N
     assert elapsed < 5.0
 
 
+def test_the_sample_for_new_users_has_insights(client: TestClient) -> None:
+    sample = Path(__file__).resolve().parents[2] / "sample_data" / "store_orders.csv"
+    token = register_user(client, "new-user@example.com")
+    uploaded = upload_file(client, token, sample.name, sample.read_bytes(), "text/csv")
+    insights = client.get(
+        f"/api/v1/datasets/{uploaded['id']}/insights", headers={"Authorization": f"Bearer {token}"}
+    )
+    assert insights.status_code == 200
+    assert len(insights.json()["insights"]) >= 3
+
+
 def test_large_100mb_plus_csv_uploads_profiles_and_previews_without_crashing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -1,12 +1,13 @@
 """Analyses that are computed without a model."""
 
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from app.api.v1.ask import ServerBusy, run_limited
+from app.api.v1.ask import ServerBusy, check_and_run
 from app.api.v1.datasets import AuthenticatedUser, DatabaseSession, owned_dataset_file
 from app.api.v1.limits import counts_as_query
 from app.data.dataset_checks import build_profile_with_checks
@@ -14,11 +15,10 @@ from app.data.file_cache import FileCache
 from app.data.forecast import forecast_series
 from app.data.insights import find_insights
 from app.data.query_runner import QueryExecutionError, QueryResult, read_column_types
-from app.data.sql_validator import validate_sql
 from app.data.stat_tests import AnalysisError, find_column, run_test
+from app.data.tables import OtherTable
 from app.data.timeseries import RunQuery, SeriesError, load_series
 from app.data.visualization import column_kind
-from app.llm.text_to_sql import TABLE_NAME
 from app.models import Dataset
 from app.schemas.analysis import (
     ForecastRequest,
@@ -34,13 +34,13 @@ router = APIRouter(prefix="/datasets", tags=["analysis"])
 _insights: FileCache[list[Insight]] = FileCache()
 
 
-def query_runner(path: Path) -> RunQuery:
+def query_runner(path: Path, others: Mapping[str, OtherTable] | None = None) -> RunQuery:
     """Run our own SQL under the same rules as a model's, so users can also run it again."""
     columns = read_column_types(path)
 
     def run(sql: str) -> QueryResult:
         try:
-            return run_limited(validate_sql(sql, columns, table_name=TABLE_NAME), path)
+            return check_and_run(sql, columns, path, others or {})[1]
         except ServerBusy:
             raise HTTPException(503, detail="The server is busy. Try again shortly.") from None
 

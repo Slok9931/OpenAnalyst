@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query';
 
-import { useAuthStore } from './store/authStore';
+import { SESSION_MARK, useAuthStore } from './store/authStore';
 import { useProviderStore } from './store/providerStore';
 import { useUploadStore } from './store/uploadStore';
 
@@ -15,7 +15,13 @@ export function watchSession(queryClient: QueryClient): void {
   });
   // Follow sign in and sign out done in other tabs.
   window.addEventListener('storage', (event) => {
-    if (event.key === 'openanalyst.auth') void useAuthStore.persist.rehydrate();
+    if (event.key === SESSION_MARK) {
+      const { tokens, clearTokens } = useAuthStore.getState();
+      if (!event.newValue) clearTokens();
+      // Perhaps another user, whose session this tab now shares: start again without old data.
+      else if (tokens) window.location.reload();
+      else useAuthStore.setState({ tokens: { accessToken: '' } });
+    }
     if (event.key === 'openanalyst.providers') void useProviderStore.persist.rehydrate();
   });
 }

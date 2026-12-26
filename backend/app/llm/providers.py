@@ -18,6 +18,7 @@ ProviderId = Literal[
     "openrouter",
     "ollama",
     "openai_compatible",
+    "demo",
 ]
 
 DEFAULT_TIMEOUT_SECONDS = 60.0
@@ -94,15 +95,28 @@ _SPECS: tuple[ProviderSpec, ...] = (
 
 PROVIDERS: Mapping[str, ProviderSpec] = MappingProxyType({spec.id: spec for spec in _SPECS})
 
+# Only on a server in demo mode. Its answers come from app/llm/demo_client.py.
+DEMO = ProviderSpec(
+    id="demo",
+    display_name="Demo (no key needed)",
+    litellm_prefix="demo",
+    requires_api_key=False,
+    runs_locally=True,
+)
+
 
 def list_providers() -> list[ProviderSpec]:
     """The providers this server allows."""
     own_address = get_settings().custom_model_addresses_enabled
-    return [spec for spec in _SPECS if own_address or not spec.supports_api_base]
+    specs = [spec for spec in _SPECS if own_address or not spec.supports_api_base]
+    return [*specs, DEMO] if get_settings().demo_mode else specs
 
 
 def get_provider(provider_id: str) -> ProviderSpec:
-    spec = PROVIDERS.get(provider_id.strip().lower())
+    name = provider_id.strip().lower()
+    if name == DEMO.id and get_settings().demo_mode:
+        return DEMO
+    spec = PROVIDERS.get(name)
     if spec is None:
         supported = ", ".join(PROVIDERS)
         raise LLMConfigurationError(f"Unknown provider. Supported providers: {supported}")

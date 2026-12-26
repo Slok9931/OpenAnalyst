@@ -8,10 +8,13 @@ from app.core.security import decode_token
 
 PUBLIC_API_PATHS = {
     "/api/v1/health",
+    "/api/v1/health/ready",
+    "/api/v1/auth/options",
     "/api/v1/auth/register",
     "/api/v1/auth/login",
     "/api/v1/auth/refresh",
     "/api/v1/auth/logout",
+    "/api/v1/demo",
     "/api/v1/billing/webhook",  # Checks its own signature.
     "/api/v1/shared",  # Checks its own token.
 }

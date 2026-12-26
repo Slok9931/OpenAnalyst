@@ -322,8 +322,7 @@ def _profile_column(
     elif family == "temporal":
         low, high = _fetch_one(
             connection,
-            f"SELECT CAST(MIN({column}) AS VARCHAR), CAST(MAX({column}) AS VARCHAR) "
-            "FROM profiled",
+            f"SELECT CAST(MIN({column}) AS VARCHAR), CAST(MAX({column}) AS VARCHAR) FROM profiled",
         )
         profile.min = _extreme(low)
         profile.max = _extreme(high)
@@ -352,8 +351,7 @@ def _profile_column(
         ]
 
     sample_rows = connection.execute(
-        f"SELECT {value_expr} FROM profiled WHERE {column} IS NOT NULL "
-        f"LIMIT {SEMANTIC_SAMPLE_SIZE}"
+        f"SELECT {value_expr} FROM profiled WHERE {column} IS NOT NULL LIMIT {SEMANTIC_SAMPLE_SIZE}"
     ).fetchall()
     samples = [row[0] for row in sample_rows]
     distinct_samples: list[JsonScalar] = []

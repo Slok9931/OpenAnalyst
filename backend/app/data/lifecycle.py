@@ -101,7 +101,16 @@ def delete_account(db: Session, user_id: UUID) -> None:
         file.unlink(missing_ok=True)
 
 
+def delete_expired_accounts(db: Session) -> int:
+    """Those of demo visitors, once their day is over."""
+    ids = list(db.scalars(select(User.id).where(User.expires_at < datetime.now(UTC))))
+    for user_id in ids:
+        delete_account(db, user_id)
+    return len(ids)
+
+
 class CleanupReport(BaseModel):
+    demo_accounts: int = 0
     sessions: int = 0
     share_links: int = 0
     usage_records: int = 0
@@ -129,7 +138,7 @@ def clean_up(
 ) -> CleanupReport:
     """Remove what is past its time. 0 days means forever."""
     now = datetime.now(UTC)
-    report = CleanupReport()
+    report = CleanupReport(demo_accounts=delete_expired_accounts(db))
     quiet = {"synchronize_session": False}
 
     def remove(model: type, which: ColumnElement[bool]) -> int:

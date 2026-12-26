@@ -1,0 +1,29 @@
+name: Docs
+on:
+  pull_request:
+    paths: ['docs/**', 'mkdocs.yml', '.github/workflows/docs.yml']
+  push:
+    branches: [main]
+    paths: ['docs/**', 'mkdocs.yml', '.github/workflows/docs.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uvx --from mkdocs --with-requirements docs/requirements.txt mkdocs build --strict
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+  # Once the repository has the variable PUBLISH_DOCS. See docs/releasing.md.
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && vars.PUBLISH_DOCS == 'true'
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: "${{ steps.site.outputs.page_url }}" }
+    steps:
+      - id: site
+        uses: actions/deploy-pages@v4

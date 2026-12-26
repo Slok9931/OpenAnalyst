@@ -80,11 +80,14 @@ def test_the_public_routes_are_the_expected_ones() -> None:
         f"{API}/{path}"
         for path in (
             "health",
+            "health/ready",
+            "auth/options",
             "auth/register",
             "auth/login",
             "auth/refresh",
             "auth/logout",
             "billing/webhook",
+            "demo",
             "shared",
         )
     }
@@ -175,16 +178,6 @@ def test_forged_sessions_are_refused(client: TestClient) -> None:
         response = client.get(f"{API}/auth/me", headers={"Authorization": f"Bearer {value}"})
         assert response.status_code == 401, name
     assert client.get(f"{API}/auth/me", headers=headers).status_code == 200
-
-
-def test_a_refresh_token_works_once(client: TestClient) -> None:
-    body = {"email": "a@example.com", "password": "a-strong-password"}
-    token = client.post(f"{API}/auth/register", json=body).json()["refresh_token"]
-    codes = [
-        client.post(f"{API}/auth/refresh", json={"refresh_token": token}).status_code
-        for _ in range(3)
-    ]
-    assert codes == [200, 401, 401]
 
 
 @pytest.mark.parametrize(

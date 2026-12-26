@@ -11,6 +11,20 @@ An answer starts with the direct reply and its key figure. When the result suppo
 - Every number written in digits is checked against the result, those figures, the question and the query. If one has no source, the model tries once more. After that you see the server's own figures instead. The check does not notice a real number next to the wrong label, so look at the table for important decisions.
 - The model is told not to give reasons, because the data shows what happened and not why.
 
+### Vague questions
+
+"Which region is best?" has no single answer, so the app asks what "best" means before it writes a query, and offers measures from your data to pick from. It asks once. If you reply in your own words, or write "you decide", it goes on with that.
+
+Fixed rules find these questions, not the model, so it works the same with small models. They look for judging words, such as "best", "fair" or "should we", in a question that names no measure. Later questions in a chat are not checked, because they can refer to what came before.
+
+### Combining datasets
+
+Press **Combine** below the question and choose up to three more datasets. The open one stays the main table. The app compares columns that could link the files, checks how many of their values match, and tells the model which ones to use. The query, the chart, a pin and an export all remember the files they came from.
+
+- Below the answer you can read whether the join leaves out rows that have no match.
+- Look at the query when a value repeats in both files, such as a city in a list of customers and in a list of goals. A wrong join there counts rows twice.
+- Datasets with [hidden personal data](#hiding-personal-data) cannot be combined yet. Python analysis and model comparison use one dataset.
+
 ## Insights
 
 The **Insights** tab is calculated from the full dataset without a model. It looks for groups that differ, trends, unusual values, columns that move together and data problems. If few of these exist, it adds cards marked **Overview** that describe the main columns.
@@ -69,4 +83,4 @@ What is not hidden:
 - column names, column descriptions and metric names
 - phone numbers in unusual formats, or stored as plain digits in a column that is not selected
 
-This lowers the risk but does not make data anonymous. For data that must not leave your machine, [run a local model](providers.md#run-everything-locally).
+This lowers the risk but does not make data anonymous. For data that must not leave your machine, [run a local model](local-models.md).

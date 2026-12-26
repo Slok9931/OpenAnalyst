@@ -13,6 +13,7 @@ class Step(BaseModel):
     answer: str = ""
     failed: bool = False
     sql: str | None = None
+    tables: dict[str, str] = {}  # The other datasets of the query, by name.
     columns: list[str] = []
     rows: list[list[Any]] = []
     row_count: int = 0
@@ -38,6 +39,7 @@ def steps_from_messages(messages: Iterable[Message]) -> list[Step]:
             answer=message.content,
             failed=bool(metadata.get("error")),
             sql=message.sql_query,
+            tables=metadata.get("tables") or {},
             columns=[column["name"] for column in result.get("columns", [])],
             rows=rows,
             row_count=metadata.get("row_count", len(rows)),

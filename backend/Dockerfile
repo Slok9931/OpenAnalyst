@@ -11,6 +11,8 @@ RUN mkdir app && touch app/__init__.py \
 COPY alembic.ini ./
 COPY migrations ./migrations
 COPY app ./app
+# Made-up data and answers, used only with DEMO_MODE.
+COPY demo ./demo
 
 RUN useradd --uid 10001 --no-create-home analyst \
     && mkdir -p /data/uploads && chown -R analyst /data

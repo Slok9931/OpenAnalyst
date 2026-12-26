@@ -26,7 +26,7 @@ Open **Compute > Instances > Create instance**:
 2. **Shape:** Ampere, `VM.Standard.A1.Flex`, with 2 OCPUs and 12 GB of memory, or whatever your free limit is. Check that it says "Always Free-eligible".
 3. **Networking:** the network from step 2, its **public** subnet, and a public IPv4 address.
 4. **SSH keys:** download the private key. It is the only way into the server.
-5. **Advanced options > Management > Cloud-init script:** paste [`deploy/oracle/cloud-init.yaml`](../deploy/oracle/cloud-init.yaml).
+5. **Advanced options > Management > Cloud-init script:** paste [`deploy/oracle/cloud-init.yaml`](https://github.com/Slok9931/OpenAnalyst/blob/main/deploy/oracle/cloud-init.yaml).
 
 "Out of capacity" means the region has no free servers at the moment. Try another availability domain, or again later.
 
@@ -63,6 +63,7 @@ Create an `A` record that points to the server, set `SITE_ADDRESS=example.com` i
 | Update to the newest version (makes a backup first) | `sudo bash deploy/oracle/setup.sh` |
 | See what is running | `sudo docker compose ps` |
 | Read the log | `sudo docker compose logs -f backend` |
+| Move to a released version, and back if it fails | `sudo deploy/update.sh v1.0.0` ([more](releasing.md)) |
 | Back up now | `sudo deploy/backup.sh` |
 | Restore a backup | `sudo deploy/restore.sh 20261224-030000` |
 | Check the app from outside | `deploy/smoke.sh https://<address>` (while registration is open) |

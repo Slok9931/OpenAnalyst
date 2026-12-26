@@ -1,5 +1,6 @@
 """Store conversations and read back the turns a follow-up question needs."""
 
+from collections.abc import Mapping
 from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
@@ -56,8 +57,13 @@ def add_message(
     return message.id
 
 
-def recent_turns(db: Session, conversation_id: UUID) -> list[tuple[str, str]]:
-    """The last questions that were answered with SQL, oldest first, as (question, sql)."""
+def recent_turns(
+    db: Session, conversation_id: UUID, tables: Mapping[str, str] | None = None
+) -> list[tuple[str, str]]:
+    """The last questions that were answered with SQL, oldest first, as (question, sql).
+
+    A query over other datasets is left out once they are no longer among `tables`.
+    """
     messages = db.scalars(
         select(Message)
         .where(Message.conversation_id == conversation_id)
@@ -72,7 +78,9 @@ def recent_turns(db: Session, conversation_id: UUID) -> list[tuple[str, str]]:
         # After a clarification, the reply carries the whole question.
         question = (message.result_metadata or {}).get("full_question", question)
         failed = (message.result_metadata or {}).get("error")
-        if question is not None and message.sql_query and not failed:
+        needs = (message.result_metadata or {}).get("tables") or {}
+        available = needs.items() <= (tables or {}).items()
+        if question is not None and message.sql_query and not failed and available:
             turns.append((question, message.sql_query))
         question = None
     return turns[-MAX_HISTORY_TURNS:]

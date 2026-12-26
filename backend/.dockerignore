@@ -3,4 +3,5 @@
 !alembic.ini
 !migrations
 !app
+!demo
 **/__pycache__

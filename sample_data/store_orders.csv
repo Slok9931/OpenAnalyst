@@ -1,0 +1,2601 @@
+order_id,order_date,region,channel,category,product,quantity,unit_price,discount,status
+12397,2024-01-04,West,Store,Lighting,Floor lamp,2,140.29,0,Delivered
+10739,2024-01-05,East,Partner,Lighting,Pendant light,3,105.01,,Delivered
+11211,2024-01-05,West,Online,Textiles,Area rug,1,246.49,0,Delivered
+11895,2024-01-05,West,Store,Lighting,Desk lamp,1,61.14,0.05,Delivered
+10183,2024-01-06,East,Online,Textiles,Linen curtains,2,89.24,0,Delivered
+10111,2024-01-07,East,Online,Furniture,Lounge chair,1,293.49,0,Delivered
+10224,2024-01-07,East,Online,Lighting,Floor lamp,1,120.37,0,Delivered
+10350,2024-01-07,West,Partner,Furniture,Bookshelf,3,188.51,0,Delivered
+11982,2024-01-07,East,Store,Lighting,Desk lamp,2,59.02,,Delivered
+10670,2024-01-08,East,Online,Furniture,Oak desk,3,459.72,0,Delivered
+12272,2024-01-09,North,Online,Furniture,Bookshelf,1,178.02,0.1,Delivered
+10128,2024-01-10,West,Online,Lighting,Desk lamp,6,59.34,0,Delivered
+11200,2024-01-11,South,Store,Kitchen,Chef knife,1,92.67,0,Delivered
+11601,2024-01-12,South,Online,Kitchen,Chef knife,4,85.63,0.2,Delivered
+11052,2024-01-13,West,Partner,Textiles,Linen curtains,1,97.77,0.2,Delivered
+11682,2024-01-13,North,Online,Kitchen,Chef knife,2,85.95,0,Delivered
+12261,2024-01-13,East,Online,Kitchen,Cast iron pan,2,62.49,0,Delivered
+10850,2024-01-15,South,Online,Kitchen,Stoneware set,1,111.2,0,Delivered
+10870,2024-01-15,West,Store,Kitchen,Stoneware set,1,107.01,0.05,Delivered
+11621,2024-01-15,North,Store,Kitchen,Stoneware set,4,107.77,0.1,Returned
+12302,2024-01-15,West,Online,Kitchen,Cast iron pan,1,61.97,0,Delivered
+12440,2024-01-15,South,Store,Kitchen,Stoneware set,6,117.48,0,Delivered
+10910,2024-01-16,East,Online,Kitchen,Chef knife,2,89.23,0.05,Returned
+10292,2024-01-17,North,Store,Textiles,Linen curtains,1,98.19,0.2,Delivered
+11926,2024-01-17,West,Online,Kitchen,Chef knife,3,87.89,0.05,Delivered
+11995,2024-01-17,North,Online,Kitchen,Chef knife,1,91.47,0,Delivered
+12057,2024-01-17,North,Store,Furniture,Bookshelf,2,168.45,0.1,Delivered
+12236,2024-01-17,East,Online,Lighting,Desk lamp,2,56.79,0,Delivered
+12366,2024-01-17,South,Store,Lighting,Desk lamp,1,60.36,0,Delivered
+10943,2024-01-18,West,Store,Lighting,Pendant light,1,91.47,0,Delivered
+10193,2024-01-19,West,Online,Lighting,Pendant light,1,92.75,0.05,Returned
+11156,2024-01-19,East,Online,Furniture,Oak desk,2,416.45,0.1,Delivered
+12056,2024-01-19,North,Online,Furniture,Lounge chair,2,321.85,0,Delivered
+11619,2024-01-21,West,Online,Furniture,Bookshelf,3,165.8,0,Delivered
+11213,2024-01-22,North,Online,Lighting,Desk lamp,3,60.96,0,Delivered
+11475,2024-01-22,South,Online,Furniture,Bookshelf,1,190.35,0.1,Delivered
+10406,2024-01-23,East,Online,Textiles,Wool throw,4,77.78,0,Delivered
+10466,2024-01-23,West,Online,Kitchen,Cast iron pan,4,69.17,,Delivered
+11006,2024-01-23,South,Partner,Lighting,Floor lamp,2,132.07,0.1,Delivered
+11862,2024-01-23,West,Online,Lighting,Desk lamp,1,60.8,0.05,Delivered
+10833,2024-01-24,West,Online,Kitchen,Chef knife,2,86.59,0,Returned
+12377,2024-01-24,South,Online,Lighting,Pendant light,1,96.26,0.1,Delivered
+11207,2024-01-25,North,Online,Lighting,Desk lamp,2,64.35,0,Delivered
+11602,2024-01-25,North,Store,Textiles,Linen curtains,1,85.17,0,Delivered
+12393,2024-01-25,South,Store,Kitchen,Cast iron pan,2,67.4,0,Delivered
+11444,2024-01-26,West,Online,Kitchen,Cast iron pan,2,63.74,0.05,Delivered
+12068,2024-01-26,North,Store,Furniture,Oak desk,1,389.35,0.1,Delivered
+12206,2024-01-26,East,Store,Lighting,Floor lamp,2,137.71,,Delivered
+10889,2024-01-27,West,Online,Furniture,Lounge chair,4,345.67,0,Delivered
+11799,2024-01-27,North,Partner,Lighting,Pendant light,1,103.19,0,Delivered
+12060,2024-01-27,West,Store,Lighting,Desk lamp,1,63.24,0,Delivered
+12275,2024-01-27,East,Online,Kitchen,Chef knife,1,91.23,0,Delivered
+11877,2024-01-28,South,Online,Furniture,Lounge chair,2,334.43,0,Delivered
+12016,2024-01-28,East,Online,Furniture,Lounge chair,1,339.92,,Delivered
+10033,2024-01-30,West,Online,Textiles,Area rug,4,231.77,0.2,Delivered
+10697,2024-01-30,North,Online,Furniture,Bookshelf,1,195.11,0.2,Returned
+11629,2024-01-30,East,Online,Lighting,Desk lamp,1,54.55,0,Delivered
+10228,2024-02-01,East,Store,Lighting,Desk lamp,1,53.87,0.2,Delivered
+11275,2024-02-01,East,Online,Lighting,Desk lamp,3,54.62,0.05,Delivered
+11681,2024-02-02,West,Store,Kitchen,Cast iron pan,2,65.0,0.2,Delivered
+12394,2024-02-02,East,Online,Lighting,Pendant light,3,90.89,0.05,Delivered
+11197,2024-02-04,East,Store,Furniture,Lounge chair,1,340.81,0,Delivered
+11396,2024-02-04,West,Online,Kitchen,Stoneware set,6,102.82,0,Delivered
+12072,2024-02-04,North,Online,Furniture,Lounge chair,2,325.26,0,Delivered
+12361,2024-02-04,North,Store,Furniture,Bookshelf,1,198.53,0,Delivered
+11075,2024-02-06,South,Online,Kitchen,Cast iron pan,3,70.28,0,Delivered
+11910,2024-02-06,North,Online,Lighting,Floor lamp,1,128.44,0.1,Delivered
+10829,2024-02-07,South,Store,Furniture,Oak desk,4,452.73,0,Delivered
+12398,2024-02-07,West,Online,Kitchen,Cast iron pan,1,63.51,0,Delivered
+10197,2024-02-08,West,Online,Furniture,Oak desk,1,395.02,0,Delivered
+11657,2024-02-08,South,Online,Kitchen,Cast iron pan,1,67.59,0,Delivered
+11891,2024-02-08,North,Online,Kitchen,Chef knife,1,81.07,0.1,Delivered
+10759,2024-02-09,South,Online,Lighting,Floor lamp,1,142.53,0,Cancelled
+10490,2024-02-10,South,Online,Lighting,Floor lamp,1,133.87,0.1,Delivered
+11825,2024-02-10,West,Partner,Furniture,Bookshelf,1,181.06,0,Delivered
+11994,2024-02-10,North,Store,Lighting,Pendant light,1,89.0,0,Delivered
+10019,2024-02-11,East,Online,Furniture,Bookshelf,3,191.63,0,Cancelled
+10158,2024-02-11,East,Online,Lighting,Floor lamp,1,119.76,0,Returned
+10463,2024-02-11,North,Store,Kitchen,Cast iron pan,1,61.09,0.1,Delivered
+12299,2024-02-11,East,Store,Lighting,Pendant light,1,99.52,0,Delivered
+10538,2024-02-13,West,Online,Furniture,Lounge chair,4,333.94,0.2,Delivered
+11636,2024-02-13,East,Online,Furniture,Lounge chair,3,341.87,0,Returned
+11759,2024-02-13,North,Online,Lighting,Floor lamp,1,137.57,0,Delivered
+10787,2024-02-14,East,Online,Textiles,Area rug,1,245.78,0,Delivered
+10866,2024-02-14,East,Online,Furniture,Lounge chair,1,344.74,0,Delivered
+10880,2024-02-14,East,Store,Kitchen,Chef knife,2,91.0,0,Cancelled
+11050,2024-02-14,South,Online,Kitchen,Stoneware set,2,108.62,0,Delivered
+11331,2024-02-14,North,Store,Kitchen,Stoneware set,1,120.43,0,Delivered
+10346,2024-02-15,East,Online,Lighting,Floor lamp,2,125.26,0,Delivered
+11038,2024-02-15,North,Online,Lighting,Desk lamp,3,53.72,0.2,Delivered
+10291,2024-02-16,West,Online,Textiles,Area rug,1,245.92,,Delivered
+11148,2024-02-16,South,Partner,Textiles,Wool throw,4,66.82,0.05,Delivered
+12479,2024-02-16,East,Online,Furniture,Lounge chair,1,289.13,0,Delivered
+11394,2024-02-17,West,Store,Kitchen,Chef knife,1,92.96,0.05,Delivered
+11550,2024-02-17,East,Online,Kitchen,Chef knife,1,87.83,0,Delivered
+11297,2024-02-18,North,Store,Furniture,Oak desk,1,416.89,0.05,Delivered
+11834,2024-02-18,West,Partner,Kitchen,Stoneware set,2,105.89,0,Delivered
+11230,2024-02-20,East,Online,Lighting,Floor lamp,1,138.26,0,Delivered
+11997,2024-02-20,West,Store,Textiles,Wool throw,1,70.44,0.05,Delivered
+12148,2024-02-20,East,Online,Kitchen,Cast iron pan,2,71.13,0.2,Delivered
+12406,2024-02-20,North,Store,Textiles,Wool throw,2,77.8,0.1,Delivered
+10185,2024-02-21,West,Store,Furniture,Bookshelf,1,181.7,0,Returned
+11330,2024-02-21,South,Online,Kitchen,Chef knife,3,78.46,0.05,Delivered
+12239,2024-02-21,South,Online,Furniture,Bookshelf,2,177.81,0,Delivered
+12255,2024-02-21,South,Online,Kitchen,Cast iron pan,1,70.79,0,Delivered
+10095,2024-02-22,North,Store,Textiles,Linen curtains,1,89.84,0,Delivered
+12004,2024-02-24,East,Online,Lighting,Floor lamp,1,125.64,,Delivered
+12141,2024-02-25,West,Online,Furniture,Oak desk,2,429.79,0.1,Delivered
+12384,2024-02-25,North,Online,Lighting,Floor lamp,1,125.6,0,Delivered
+10886,2024-02-26,East,Online,Textiles,Wool throw,2,74.18,0,Delivered
+11954,2024-02-26,North,Online,Lighting,Pendant light,1,103.61,0,Delivered
+11000,2024-02-27,South,Online,Textiles,Linen curtains,4,93.15,,Delivered
+11673,2024-02-27,West,Store,Textiles,Linen curtains,2,92.28,0.05,Delivered
+10418,2024-02-28,East,Online,Textiles,Area rug,1,233.68,0.2,Returned
+12007,2024-02-29,West,Online,Kitchen,Chef knife,2,93.86,0,Delivered
+11140,2024-03-01,West,Store,Textiles,Area rug,1,233.25,0,Delivered
+11738,2024-03-01,East,Online,Furniture,Bookshelf,4,175.23,0,Delivered
+10252,2024-03-02,North,Store,Kitchen,Chef knife,6,87.78,0,Delivered
+12161,2024-03-02,North,Store,Furniture,Oak desk,2,462.19,0,Delivered
+12297,2024-03-02,West,Online,Furniture,Bookshelf,1,197.07,0,Delivered
+10614,2024-03-03,North,Online,Kitchen,Stoneware set,1,101.59,0,Delivered
+12364,2024-03-03,East,Store,Lighting,Desk lamp,1,64.28,0,Delivered
+12389,2024-03-03,East,Online,Furniture,Lounge chair,1,299.98,0.2,Delivered
+10673,2024-03-04,East,Store,Furniture,Lounge chair,2,330.45,0.1,Delivered
+12328,2024-03-04,West,Online,Textiles,Area rug,3,267.1,0.05,Delivered
+10109,2024-03-05,West,Store,Furniture,Bookshelf,4,197.85,0.05,Delivered
+10306,2024-03-05,North,Store,Kitchen,Chef knife,2,87.45,0,Delivered
+10469,2024-03-05,West,Online,Lighting,Floor lamp,1,139.07,0.1,Delivered
+10060,2024-03-06,East,Online,Lighting,Desk lamp,1,64.11,0,Delivered
+11359,2024-03-06,West,Online,Lighting,Desk lamp,2,54.12,0,Delivered
+11696,2024-03-06,East,Online,Furniture,Lounge chair,1,315.03,0.2,Delivered
+12022,2024-03-06,West,Online,Furniture,Bookshelf,3,191.21,0.2,Delivered
+12058,2024-03-06,West,Online,Lighting,Floor lamp,2,122.34,0,Delivered
+10779,2024-03-07,West,Online,Furniture,Bookshelf,1,200.3,0,Delivered
+11943,2024-03-07,East,Online,Lighting,Pendant light,2,102.13,0.05,Delivered
+11251,2024-03-08,South,Store,Kitchen,Chef knife,4,81.51,0.05,Delivered
+11640,2024-03-08,South,Online,Textiles,Linen curtains,3,90.34,0,Returned
+12567,2024-03-08,East,Partner,Kitchen,Cast iron pan,3,61.07,0,Delivered
+10435,2024-03-09,West,Online,Furniture,Oak desk,3,401.11,0,Delivered
+10448,2024-03-09,South,Online,Furniture,Bookshelf,1,187.39,,Delivered
+10145,2024-03-11,East,Store,Textiles,Linen curtains,3,83.53,0.05,Delivered
+10246,2024-03-11,West,Store,Lighting,Pendant light,1,91.0,,Delivered
+10548,2024-03-11,East,Online,Furniture,Lounge chair,1,316.85,,Cancelled
+10823,2024-03-11,West,Online,Lighting,Desk lamp,2,53.56,0,Delivered
+11679,2024-03-11,East,Online,Furniture,Oak desk,1,401.72,0,Delivered
+10468,2024-03-12,West,Online,Furniture,Lounge chair,4,331.34,0.05,Delivered
+10554,2024-03-12,North,Online,Furniture,Bookshelf,1,200.02,0,Returned
+12043,2024-03-12,East,Online,Kitchen,Cast iron pan,1,71.0,0.1,Delivered
+12325,2024-03-12,South,Online,Furniture,Oak desk,2,420.4,0,Delivered
+12383,2024-03-12,South,Online,Furniture,Lounge chair,1,301.93,0,Delivered
+10454,2024-03-13,South,Online,Furniture,Oak desk,1,439.27,0,Delivered
+12013,2024-03-13,East,Online,Lighting,Pendant light,1,96.27,0.05,Delivered
+10075,2024-03-14,North,Partner,Kitchen,Stoneware set,1,102.34,0,Delivered
+10644,2024-03-14,South,Store,Furniture,Oak desk,1,431.55,0,Delivered
+10732,2024-03-14,North,Online,Lighting,Desk lamp,2,55.71,0.1,Delivered
+11077,2024-03-14,East,Online,Lighting,Floor lamp,1,128.29,0.05,Delivered
+11778,2024-03-14,South,Online,Furniture,Oak desk,3,393.38,0,Cancelled
+12471,2024-03-14,South,Online,Furniture,Bookshelf,3,179.96,0,Delivered
+12560,2024-03-14,North,Store,Lighting,Desk lamp,1,58.98,0,Delivered
+10526,2024-03-15,South,Store,Furniture,Oak desk,1,394.18,0,Delivered
+11232,2024-03-15,East,Online,Furniture,Oak desk,1,419.42,0,Delivered
+12455,2024-03-16,South,Online,Furniture,Lounge chair,1,329.43,0,Delivered
+10025,2024-03-18,East,Partner,Kitchen,Cast iron pan,1,70.63,0,Delivered
+10681,2024-03-18,East,Online,Furniture,Lounge chair,4,343.02,0.05,Delivered
+11141,2024-03-18,West,Online,Kitchen,Chef knife,1,94.73,0,Delivered
+12338,2024-03-18,North,Online,Kitchen,Stoneware set,4,120.67,0.1,Delivered
+12549,2024-03-18,East,Store,Furniture,Bookshelf,1,194.98,0.2,Returned
+12282,2024-03-19,West,Partner,Textiles,Area rug,1,259.22,0,Cancelled
+12363,2024-03-19,West,Store,Furniture,Oak desk,3,436.84,0,Delivered
+10646,2024-03-21,East,Store,Furniture,Bookshelf,1,201.04,0,Delivered
+12279,2024-03-21,West,Online,Textiles,Area rug,6,223.6,0.05,Delivered
+12491,2024-03-21,West,Online,Lighting,Desk lamp,3,64.2,0.1,Delivered
+11271,2024-03-22,North,Store,Furniture,Bookshelf,2,173.01,0,Delivered
+12181,2024-03-22,West,Online,Lighting,Desk lamp,2,59.14,0.2,Delivered
+12362,2024-03-22,West,Partner,Furniture,Bookshelf,1,171.28,0,Delivered
+12044,2024-03-23,North,Online,Furniture,Oak desk,2,430.53,0.05,Delivered
+12064,2024-03-23,West,Store,Furniture,Bookshelf,1,193.76,0.05,Delivered
+10645,2024-03-24,North,Online,Textiles,Linen curtains,2,87.32,0,Delivered
+10163,2024-03-25,West,Online,Textiles,Area rug,1,225.7,0.05,Delivered
+10414,2024-03-25,North,Online,Furniture,Bookshelf,1,170.72,0,Delivered
+11492,2024-03-25,East,Store,Kitchen,Cast iron pan,1,62.35,0,Returned
+12558,2024-03-25,North,Online,Kitchen,Chef knife,2,90.72,0.05,Delivered
+12374,2024-03-26,East,Store,Kitchen,Stoneware set,3,116.77,0.2,Returned
+11241,2024-03-27,North,Online,Textiles,Wool throw,2,80.34,0,Delivered
+11754,2024-03-27,North,Online,Lighting,Desk lamp,4,56.02,0,Delivered
+11070,2024-03-28,West,Store,Lighting,Floor lamp,1,142.57,0,Delivered
+12065,2024-03-28,South,Online,Lighting,Desk lamp,6,61.07,0,Delivered
+11073,2024-03-29,East,Online,Furniture,Bookshelf,2,190.74,0,Delivered
+11154,2024-03-29,East,Online,Furniture,Bookshelf,1,174.1,0,Delivered
+12231,2024-03-29,South,Online,Furniture,Bookshelf,2,197.85,0,Delivered
+10192,2024-03-30,North,Online,Textiles,Linen curtains,2,92.02,0,Delivered
+10567,2024-03-30,West,Store,Furniture,Oak desk,1,448.1,0,Delivered
+10873,2024-03-30,East,Online,Kitchen,Stoneware set,2,107.84,0.1,Delivered
+11501,2024-03-30,West,Online,Furniture,Bookshelf,1,196.89,0.05,Returned
+11934,2024-03-30,West,Store,Furniture,Lounge chair,2,295.12,0.1,Delivered
+12025,2024-03-30,East,Online,Kitchen,Cast iron pan,2,63.9,0,Delivered
+10486,2024-03-31,North,Store,Kitchen,Chef knife,1,90.18,0.1,Delivered
+10815,2024-03-31,East,Store,Kitchen,Cast iron pan,3,64.97,0.2,Delivered
+11392,2024-03-31,East,Online,Furniture,Lounge chair,1,338.32,0.1,Delivered
+11730,2024-03-31,West,Partner,Kitchen,Cast iron pan,6,62.09,0,Delivered
+11776,2024-03-31,South,Online,Furniture,Bookshelf,2,174.21,0,Delivered
+12034,2024-03-31,North,Store,Kitchen,Cast iron pan,2,71.48,0,Delivered
+12048,2024-03-31,South,Store,Furniture,Lounge chair,2,330.88,0,Delivered
+10816,2024-04-01,South,Partner,Furniture,Lounge chair,6,286.49,0.2,Delivered
+12128,2024-04-01,West,Online,Kitchen,Stoneware set,3,108.43,0,Delivered
+10493,2024-04-02,North,Online,Textiles,Wool throw,1,70.04,0.05,Delivered
+10372,2024-04-03,East,Online,Textiles,Linen curtains,2,85.53,0.1,Delivered
+11354,2024-04-03,East,Online,Textiles,Linen curtains,1,96.52,0.1,Returned
+11968,2024-04-03,West,Online,Furniture,Lounge chair,1,297.2,0,Delivered
+11984,2024-04-04,West,Online,Kitchen,Cast iron pan,1,65.39,0,Delivered
+10084,2024-04-05,East,Store,Kitchen,Stoneware set,1,113.18,0,Delivered
+10766,2024-04-05,West,Online,Lighting,Desk lamp,3,61.46,0,Delivered
+11096,2024-04-05,North,Partner,Textiles,Area rug,4,238.35,0,Delivered
+11098,2024-04-05,East,Store,Lighting,Floor lamp,3,144.78,0,Delivered
+10820,2024-04-06,North,Online,Lighting,Pendant light,1,102.65,0,Delivered
+11768,2024-04-06,West,Online,Kitchen,Cast iron pan,3,63.71,0,Delivered
+12133,2024-04-06,North,Partner,Textiles,Linen curtains,2,96.16,0.05,Delivered
+11557,2024-04-07,South,Store,Furniture,Lounge chair,1,299.01,0,Delivered
+10005,2024-04-08,West,Online,Lighting,Floor lamp,6,122.67,0,Delivered
+10085,2024-04-08,North,Online,Kitchen,Chef knife,1,93.35,0,Delivered
+10177,2024-04-08,East,Online,Furniture,Lounge chair,1,346.61,0.2,Delivered
+10792,2024-04-08,West,Online,Furniture,Bookshelf,2,174.8,0,Delivered
+12186,2024-04-08,West,Online,Lighting,Floor lamp,1,136.63,0,Delivered
+12483,2024-04-08,South,Store,Kitchen,Chef knife,2,80.32,0,Delivered
+12256,2024-04-09,South,Online,Lighting,Desk lamp,3,60.42,0.1,Delivered
+12511,2024-04-09,North,Online,Furniture,Bookshelf,2,200.6,0,Delivered
+11293,2024-04-10,West,Online,Kitchen,Cast iron pan,4,62.62,0,Delivered
+12553,2024-04-10,South,Store,Furniture,Oak desk,2,436.17,0.05,Delivered
+10704,2024-04-11,North,Partner,Kitchen,Stoneware set,1,121.37,0,Returned
+10053,2024-04-12,West,Partner,Furniture,Oak desk,1,408.97,0,Returned
+10393,2024-04-12,East,Online,Furniture,Bookshelf,1,188.08,0.2,Delivered
+11978,2024-04-12,East,Online,Furniture,Oak desk,2,464.75,0,Delivered
+12147,2024-04-12,West,Store,Furniture,Oak desk,2,403.46,0,Delivered
+12335,2024-04-12,North,Online,Kitchen,Cast iron pan,2,64.26,0,Delivered
+10014,2024-04-13,West,Store,Textiles,Wool throw,1,69.87,0,Delivered
+10510,2024-04-13,North,Store,Kitchen,Stoneware set,4,102.97,0,Delivered
+12178,2024-04-13,East,Online,Kitchen,Cast iron pan,1,59.63,0.05,Delivered
+10238,2024-04-14,South,Online,Kitchen,Chef knife,4,91.37,0.2,Delivered
+11656,2024-04-14,South,Partner,Kitchen,Cast iron pan,6,63.45,0,Delivered
+12157,2024-04-14,South,Online,Kitchen,Stoneware set,1,105.91,0,Delivered
+10861,2024-04-15,North,Store,Kitchen,Cast iron pan,3,67.21,0,Delivered
+11114,2024-04-15,West,Store,Textiles,Area rug,1,240.44,0,Delivered
+11279,2024-04-15,West,Store,Lighting,Pendant light,1,105.22,0,Delivered
+10151,2024-04-16,West,Online,Lighting,Pendant light,2,97.49,0.1,Delivered
+10181,2024-04-16,East,Online,Lighting,Desk lamp,6,64.86,0,Delivered
+10194,2024-04-16,West,Online,Kitchen,Stoneware set,1,119.5,0,Delivered
+10324,2024-04-16,North,Online,Lighting,Desk lamp,3,59.91,0,Delivered
+10608,2024-04-16,South,Partner,Furniture,Oak desk,4,396.87,0.1,Delivered
+10610,2024-04-16,East,Online,Kitchen,Cast iron pan,4,69.28,0,Delivered
+11878,2024-04-16,West,Store,Furniture,Oak desk,1,452.61,0,Delivered
+12218,2024-04-16,West,Store,Lighting,Desk lamp,2,62.74,0,Delivered
+10017,2024-04-17,South,Online,Lighting,Desk lamp,2,59.19,0.05,Delivered
+11214,2024-04-17,South,Online,Furniture,Oak desk,2,387.6,0,Delivered
+11411,2024-04-17,East,Online,Kitchen,Stoneware set,1,111.89,0,Delivered
+12395,2024-04-17,West,Online,Textiles,Linen curtains,3,89.97,,Delivered
+10345,2024-04-18,East,Store,Lighting,Pendant light,1,101.65,0,Delivered
+10888,2024-04-18,West,Store,Lighting,Floor lamp,1,138.11,0,Delivered
+11152,2024-04-18,South,Store,Textiles,Area rug,1,258.96,0,Delivered
+11765,2024-04-18,South,Online,Kitchen,Cast iron pan,4,67.83,0,Delivered
+12166,2024-04-18,East,Partner,Furniture,Lounge chair,1,307.71,,Delivered
+12485,2024-04-18,West,Online,Lighting,Desk lamp,1,54.91,0.1,Delivered
+10336,2024-04-19,South,Online,Textiles,Linen curtains,1,87.15,0.05,Delivered
+11999,2024-04-19,West,Online,Furniture,Lounge chair,1,289.42,0,Delivered
+12112,2024-04-19,East,Online,Furniture,Oak desk,1,466.0,,Returned
+12254,2024-04-19,North,Partner,Furniture,Oak desk,1,412.44,0,Delivered
+10978,2024-04-20,North,Online,Kitchen,Chef knife,2,95.12,0,Delivered
+11310,2024-04-20,East,Online,Kitchen,Stoneware set,2,105.4,0,Delivered
+12074,2024-04-20,North,Store,Furniture,Lounge chair,4,328.13,0,Returned
+12592,2024-04-20,South,Online,Lighting,Floor lamp,1,125.84,0,Delivered
+11263,2024-04-21,West,Online,Kitchen,Chef knife,3,94.84,0,Delivered
+11708,2024-04-21,North,Online,Furniture,Bookshelf,1,167.26,0,Delivered
+12159,2024-04-22,East,Online,Lighting,Floor lamp,2,125.39,0.2,Delivered
+11086,2024-04-24,South,Online,Furniture,Bookshelf,1,192.26,0.05,Delivered
+12092,2024-04-24,West,Store,Furniture,Lounge chair,1,306.6,0,Delivered
+10752,2024-04-25,West,Online,Furniture,Oak desk,2,398.33,0.1,Delivered
+11856,2024-04-25,East,Store,Textiles,Area rug,2,241.25,0,Delivered
+12434,2024-04-25,North,Store,Lighting,Pendant light,1,94.08,0,Delivered
+10701,2024-04-26,South,Online,Kitchen,Chef knife,3,89.98,0,Delivered
+11209,2024-04-26,South,Online,Furniture,Oak desk,2,465.17,0,Delivered
+10088,2024-04-27,West,Online,Kitchen,Chef knife,1,80.23,0,Cancelled
+10267,2024-04-27,West,Online,Lighting,Desk lamp,1,54.44,0,Delivered
+10404,2024-04-27,North,Store,Furniture,Lounge chair,6,332.86,0,Delivered
+10425,2024-04-27,West,Online,Lighting,Floor lamp,3,136.01,0,Delivered
+11635,2024-04-27,North,Online,Kitchen,Stoneware set,3,114.72,0,Cancelled
+11810,2024-04-27,East,Online,Textiles,Area rug,1,244.0,0.05,Delivered
+12099,2024-04-28,East,Store,Kitchen,Stoneware set,3,111.5,0.05,Delivered
+12263,2024-04-28,South,Store,Lighting,Desk lamp,1,60.67,0,Delivered
+12323,2024-04-28,North,Online,Textiles,Linen curtains,3,97.17,0,Delivered
+10773,2024-04-29,North,Online,Furniture,Bookshelf,6,178.37,0.05,Delivered
+12596,2024-04-29,East,Online,Lighting,Floor lamp,2,140.93,0,Delivered
+10728,2024-04-30,West,Online,Textiles,Linen curtains,2,88.22,,Delivered
+11342,2024-04-30,North,Online,Lighting,Floor lamp,2,124.58,0.05,Delivered
+11613,2024-04-30,East,Online,Furniture,Oak desk,2,413.73,0.2,Delivered
+11917,2024-04-30,South,Online,Textiles,Linen curtains,2,85.45,0,Delivered
+11996,2024-04-30,East,Online,Textiles,Linen curtains,4,87.71,0,Delivered
+12423,2024-04-30,North,Online,Furniture,Oak desk,2,389.28,0,Returned
+12238,2024-05-01,East,Online,Lighting,Desk lamp,1,58.64,0,Delivered
+12247,2024-05-01,West,Online,Lighting,Desk lamp,1,58.2,0.1,Delivered
+12276,2024-05-01,North,Online,Furniture,Oak desk,4,423.36,0.1,Delivered
+10370,2024-05-03,West,Online,Lighting,Floor lamp,1,143.67,0.05,Delivered
+10036,2024-05-04,East,Partner,Lighting,Pendant light,2,88.22,0.05,Returned
+10522,2024-05-04,West,Store,Kitchen,Cast iron pan,1,71.59,0,Delivered
+10690,2024-05-04,South,Online,Lighting,Pendant light,1,93.98,0.1,Delivered
+12488,2024-05-04,East,Online,Lighting,Pendant light,1,106.26,0,Delivered
+11456,2024-05-05,East,Store,Furniture,Bookshelf,1,174.04,0,Delivered
+12518,2024-05-05,West,Store,Lighting,Desk lamp,1,64.3,0.05,Delivered
+10840,2024-05-06,East,Online,Furniture,Bookshelf,2,183.34,,Delivered
+12307,2024-05-06,South,Store,Lighting,Pendant light,1,92.46,0.05,Delivered
+10271,2024-05-07,South,Store,Textiles,Linen curtains,1,98.36,0,Delivered
+10955,2024-05-07,North,Store,Textiles,Area rug,2,224.45,0.2,Delivered
+11818,2024-05-07,North,Online,Kitchen,Chef knife,2,89.56,0,Delivered
+10405,2024-05-08,South,Partner,Textiles,Area rug,4,248.38,0,Delivered
+10582,2024-05-08,West,Partner,Lighting,Floor lamp,1,120.55,0.1,Delivered
+10678,2024-05-08,South,Online,Furniture,Oak desk,1,459.8,0.2,Delivered
+11790,2024-05-08,West,Store,Furniture,Lounge chair,2,316.46,0.05,Delivered
+11793,2024-05-08,North,Partner,Kitchen,Chef knife,1,85.98,0,Delivered
+10796,2024-05-09,East,Online,Kitchen,Chef knife,2,78.58,0,Delivered
+10885,2024-05-09,East,Online,Furniture,Lounge chair,1,317.44,0,Delivered
+10422,2024-05-10,East,Online,Textiles,Wool throw,4,79.34,0,Delivered
+12084,2024-05-10,West,Online,Kitchen,Stoneware set,6,119.32,0,Delivered
+10693,2024-05-11,South,Online,Lighting,Pendant light,1,102.71,,Delivered
+11055,2024-05-11,South,Partner,Kitchen,Stoneware set,1,109.29,0.2,Delivered
+12211,2024-05-12,North,Partner,Lighting,Floor lamp,2,130.21,,Delivered
+10062,2024-05-13,West,Online,Furniture,Bookshelf,1,198.23,,Delivered
+11270,2024-05-13,East,Online,Kitchen,Chef knife,1,85.45,0,Cancelled
+11725,2024-05-13,West,Store,Furniture,Bookshelf,1,175.41,0,Delivered
+12355,2024-05-13,East,Store,Lighting,Desk lamp,1,61.04,0.05,Delivered
+11909,2024-05-14,North,Store,Textiles,Linen curtains,1,95.78,0.1,Delivered
+12480,2024-05-14,South,Online,Furniture,Lounge chair,2,303.77,0.05,Delivered
+10293,2024-05-15,South,Store,Furniture,Oak desk,2,462.24,0.2,Delivered
+10627,2024-05-15,East,Store,Lighting,Desk lamp,1,63.65,0,Delivered
+10903,2024-05-15,East,Online,Textiles,Area rug,1,255.46,,Delivered
+12288,2024-05-15,West,Online,Lighting,Desk lamp,4,58.17,0,Delivered
+10015,2024-05-16,East,Online,Kitchen,Chef knife,1,90.94,0.1,Delivered
+10099,2024-05-16,North,Online,Textiles,Wool throw,3,66.79,0.1,Delivered
+10117,2024-05-16,West,Online,Kitchen,Chef knife,2,85.61,0.1,Delivered
+11437,2024-05-16,East,Store,Kitchen,Stoneware set,3,116.52,0.2,Delivered
+11711,2024-05-16,East,Online,Kitchen,Chef knife,2,81.37,0,Delivered
+12023,2024-05-16,West,Online,Furniture,Oak desk,2,434.21,0,Delivered
+12101,2024-05-16,West,Online,Textiles,Wool throw,2,69.84,0.05,Delivered
+10012,2024-05-18,West,Online,Kitchen,Cast iron pan,4,68.86,0.2,Delivered
+11085,2024-05-19,West,Online,Furniture,Oak desk,4,424.39,0.1,Delivered
+12527,2024-05-19,West,Store,Furniture,Lounge chair,2,291.86,0.1,Delivered
+10331,2024-05-20,East,Online,Furniture,Bookshelf,2,192.14,0,Delivered
+11555,2024-05-20,East,Online,Furniture,Bookshelf,4,178.13,0.05,Delivered
+11942,2024-05-20,East,Online,Furniture,Lounge chair,1,339.93,0,Delivered
+11495,2024-05-21,East,Online,Lighting,Floor lamp,2,132.86,0,Delivered
+11972,2024-05-21,West,Store,Textiles,Area rug,4,267.03,0,Returned
+10705,2024-05-22,West,Store,Lighting,Pendant light,4,88.38,0,Delivered
+11296,2024-05-23,West,Online,Textiles,Wool throw,2,75.26,0,Delivered
+10239,2024-05-24,West,Store,Furniture,Bookshelf,4,166.51,0.05,Delivered
+10328,2024-05-24,East,Store,Textiles,Linen curtains,1,97.34,0,Delivered
+10537,2024-05-24,East,Online,Lighting,Desk lamp,4,61.68,0,Delivered
+11176,2024-05-24,West,Store,Lighting,Floor lamp,1,136.55,0,Delivered
+11570,2024-05-24,East,Store,Lighting,Pendant light,1,90.84,0,Delivered
+11005,2024-05-25,East,Online,Kitchen,Chef knife,2,93.46,0,Delivered
+11390,2024-05-25,East,Online,Lighting,Floor lamp,3,124.99,0,Delivered
+11361,2024-05-26,North,Online,Lighting,Desk lamp,1,57.43,0,Delivered
+11927,2024-05-26,West,Online,Furniture,Bookshelf,1,199.82,0,Delivered
+12283,2024-05-26,West,Online,Furniture,Bookshelf,1,177.42,0,Delivered
+10897,2024-05-27,South,Online,Furniture,Bookshelf,1,177.29,0.1,Delivered
+11121,2024-05-27,South,Store,Kitchen,Stoneware set,2,102.83,0.2,Delivered
+11498,2024-05-27,South,Online,Kitchen,Chef knife,2,85.31,,Delivered
+11784,2024-05-27,East,Store,Lighting,Desk lamp,1,55.78,0,Delivered
+12098,2024-05-27,East,Online,Furniture,Bookshelf,6,181.42,0,Delivered
+10248,2024-05-28,South,Online,Lighting,Floor lamp,2,131.17,0.2,Delivered
+10729,2024-05-28,South,Online,Lighting,Floor lamp,2,142.93,0,Delivered
+11450,2024-05-28,North,Online,Furniture,Lounge chair,3,308.47,0.05,Delivered
+12153,2024-05-28,West,Online,Kitchen,Chef knife,2,90.06,0.1,Delivered
+10689,2024-05-29,South,Store,Kitchen,Cast iron pan,2,61.27,,Delivered
+11362,2024-05-29,West,Online,Kitchen,Cast iron pan,2,59.84,0.05,Delivered
+12315,2024-05-29,East,Online,Textiles,Wool throw,1,70.99,0.05,Cancelled
+12593,2024-05-29,West,Online,Kitchen,Chef knife,1,79.37,0.05,Returned
+10051,2024-05-30,South,Online,Textiles,Area rug,1,223.71,0,Delivered
+11037,2024-05-30,North,Store,Lighting,Pendant light,1,89.68,0,Delivered
+11306,2024-05-30,South,Online,Kitchen,Stoneware set,2,116.45,0,Returned
+10063,2024-05-31,East,Online,Furniture,Lounge chair,1,335.38,0,Delivered
+11301,2024-05-31,West,Online,Kitchen,Cast iron pan,1,68.73,0,Delivered
+11756,2024-05-31,South,Online,Textiles,Wool throw,1,68.87,0,Delivered
+10592,2024-06-01,North,Online,Kitchen,Stoneware set,1,114.71,0.05,Delivered
+10603,2024-06-01,East,Store,Lighting,Pendant light,1,101.51,0.05,Returned
+12031,2024-06-01,North,Online,Lighting,Desk lamp,2,56.31,0,Delivered
+12469,2024-06-01,East,Online,Lighting,Pendant light,6,93.74,0.05,Delivered
+10483,2024-06-02,South,Store,Textiles,Area rug,1,230.35,0,Delivered
+11119,2024-06-02,North,Online,Textiles,Wool throw,1,69.33,0,Delivered
+10031,2024-06-03,West,Online,Kitchen,Stoneware set,4,104.78,0.05,Delivered
+10376,2024-06-03,North,Online,Lighting,Floor lamp,1,130.34,0,Delivered
+12291,2024-06-04,West,Online,Lighting,Desk lamp,1,59.9,0.1,Delivered
+11500,2024-06-05,East,Partner,Kitchen,Chef knife,1,94.05,0,Delivered
+11705,2024-06-05,West,Online,Textiles,Linen curtains,3,81.18,0,Delivered
+11858,2024-06-05,East,Partner,Furniture,Lounge chair,2,335.42,0,Cancelled
+12568,2024-06-06,North,Store,Textiles,Wool throw,2,79.15,0,Delivered
+11785,2024-06-07,North,Store,Furniture,Lounge chair,4,329.51,0,Delivered
+12114,2024-06-07,South,Online,Kitchen,Stoneware set,4,101.78,0.1,Delivered
+10605,2024-06-08,South,Online,Lighting,Floor lamp,1,138.24,0,Delivered
+11491,2024-06-08,East,Partner,Kitchen,Chef knife,1,80.73,0,Delivered
+11716,2024-06-08,South,Online,Kitchen,Chef knife,1,84.44,0.05,Delivered
+11276,2024-06-09,West,Online,Lighting,Desk lamp,2,59.56,0,Returned
+11796,2024-06-09,East,Online,Lighting,Desk lamp,2,60.97,0.1,Delivered
+10006,2024-06-10,North,Online,Furniture,Bookshelf,3,195.06,0,Delivered
+10011,2024-06-10,North,Online,Furniture,Bookshelf,1,184.85,0.05,Delivered
+11281,2024-06-11,West,Store,Kitchen,Stoneware set,1,122.54,0,Delivered
+11412,2024-06-11,North,Online,Lighting,Pendant light,1,89.59,0,Delivered
+10479,2024-06-12,West,Online,Furniture,Lounge chair,2,301.27,0,Delivered
+10702,2024-06-12,South,Online,Lighting,Desk lamp,2,62.01,0.2,Delivered
+10938,2024-06-12,West,Store,Textiles,Wool throw,2,75.49,0,Delivered
+11118,2024-06-12,South,Store,Textiles,Linen curtains,2,85.31,0.05,Delivered
+12165,2024-06-12,North,Online,Furniture,Oak desk,3,443.32,0,Delivered
+12196,2024-06-12,South,Store,Furniture,Bookshelf,2,187.24,0,Returned
+12513,2024-06-12,East,Online,Lighting,Pendant light,1,105.81,0,Delivered
+10250,2024-06-13,West,Online,Kitchen,Chef knife,1,84.33,0,Delivered
+11814,2024-06-13,South,Store,Furniture,Lounge chair,3,337.58,0,Delivered
+11851,2024-06-13,North,Partner,Lighting,Pendant light,2,97.84,0,Delivered
+10233,2024-06-14,East,Store,Furniture,Lounge chair,2,314.16,0.1,Delivered
+11257,2024-06-14,North,Online,Textiles,Area rug,1,260.3,0,Delivered
+10453,2024-06-15,West,Partner,Kitchen,Cast iron pan,3,62.84,0,Delivered
+11220,2024-06-15,West,Online,Furniture,Bookshelf,2,174.53,,Delivered
+11317,2024-06-15,South,Partner,Furniture,Bookshelf,2,172.2,0.1,Delivered
+12067,2024-06-15,East,Store,Textiles,Area rug,2,244.6,0,Delivered
+10119,2024-06-16,South,Online,Furniture,Lounge chair,4,324.3,0.05,Delivered
+10247,2024-06-16,South,Partner,Textiles,Area rug,1,237.47,0,Delivered
+10647,2024-06-16,West,Online,Kitchen,Chef knife,2,92.0,0.1,Delivered
+12229,2024-06-16,East,Store,Furniture,Lounge chair,2,347.15,0,Delivered
+10572,2024-06-17,North,Store,Kitchen,Chef knife,1,81.34,,Delivered
+10386,2024-06-18,West,Online,Furniture,Bookshelf,3,194.05,0.1,Delivered
+10845,2024-06-18,West,Store,Textiles,Area rug,1,247.39,0,Returned
+11973,2024-06-18,West,Online,Furniture,Oak desk,1,389.96,0,Delivered
+12129,2024-06-18,West,Online,Furniture,Lounge chair,2,324.61,0,Delivered
+10460,2024-06-20,South,Online,Kitchen,Stoneware set,3,116.77,0,Delivered
+11145,2024-06-20,West,Store,Lighting,Pendant light,2,90.06,0.1,Returned
+12320,2024-06-20,East,Store,Furniture,Lounge chair,1,337.98,0,Delivered
+10560,2024-06-21,North,Online,Kitchen,Stoneware set,6,116.21,0.05,Delivered
+10757,2024-06-21,West,Online,Kitchen,Chef knife,2,86.52,0,Delivered
+11076,2024-06-21,East,Partner,Furniture,Oak desk,2,458.54,0.2,Delivered
+12210,2024-06-21,South,Store,Kitchen,Stoneware set,1,109.6,0,Delivered
+12346,2024-06-21,South,Online,Lighting,Floor lamp,1,134.21,0,Delivered
+11580,2024-06-22,South,Online,Textiles,Area rug,4,251.81,0,Returned
+10226,2024-06-23,East,Store,Lighting,Floor lamp,1,119.92,0.1,Delivered
+10359,2024-06-23,South,Online,Kitchen,Chef knife,4,91.64,0.05,Delivered
+11892,2024-06-23,East,Store,Kitchen,Stoneware set,1,109.39,0,Delivered
+12336,2024-06-23,East,Store,Furniture,Bookshelf,2,180.0,0,Delivered
+12339,2024-06-23,North,Online,Lighting,Desk lamp,2,57.5,0,Delivered
+10531,2024-06-24,East,Online,Lighting,Pendant light,1,100.73,0.05,Delivered
+11770,2024-06-24,West,Online,Kitchen,Stoneware set,1,106.07,0.1,Returned
+12137,2024-06-24,West,Store,Textiles,Area rug,6,243.01,0,Delivered
+12185,2024-06-24,West,Partner,Textiles,Area rug,4,254.27,0,Delivered
+11227,2024-06-25,East,Online,Furniture,Bookshelf,4,171.77,0,Delivered
+10841,2024-06-26,East,Online,Kitchen,Cast iron pan,1,60.46,0.05,Delivered
+11062,2024-06-26,East,Store,Furniture,Lounge chair,1,345.99,0,Delivered
+11204,2024-06-26,North,Online,Furniture,Oak desk,1,435.23,0,Delivered
+11458,2024-06-26,West,Store,Furniture,Bookshelf,1,186.88,0,Delivered
+12290,2024-06-26,West,Store,Furniture,Oak desk,1,444.65,0,Delivered
+12020,2024-06-27,West,Online,Textiles,Area rug,1,263.82,0.05,Delivered
+10416,2024-06-28,South,Store,Kitchen,Chef knife,1,92.29,0,Delivered
+10639,2024-06-28,East,Partner,Lighting,Desk lamp,1,63.19,0.1,Delivered
+11590,2024-06-28,West,Store,Lighting,Desk lamp,2,59.98,0,Delivered
+12443,2024-06-28,West,Online,Furniture,Lounge chair,2,328.66,0.2,Delivered
+12496,2024-06-28,East,Store,Lighting,Floor lamp,3,135.37,0,Returned
+10919,2024-06-29,South,Online,Furniture,Bookshelf,1,175.56,0.05,Delivered
+10284,2024-06-30,East,Online,Lighting,Desk lamp,1,53.91,0,Delivered
+12373,2024-06-30,North,Online,Lighting,Pendant light,3,99.88,0.2,Delivered
+10038,2024-07-02,North,Online,Furniture,Lounge chair,2,345.84,0,Delivered
+11743,2024-07-02,South,Online,Furniture,Oak desk,1,399.3,0,Delivered
+10242,2024-07-03,East,Partner,Lighting,Pendant light,2,98.33,0.2,Delivered
+10283,2024-07-03,West,Store,Kitchen,Chef knife,2,93.87,0.1,Delivered
+10658,2024-07-03,East,Online,Lighting,Floor lamp,2,140.95,0,Delivered
+11272,2024-07-03,South,Online,Furniture,Bookshelf,3,201.17,0,Delivered
+11541,2024-07-03,East,Store,Textiles,Linen curtains,1,89.45,0,Delivered
+11543,2024-07-03,South,Partner,Furniture,Bookshelf,1,192.63,0.2,Delivered
+12104,2024-07-03,South,Store,Kitchen,Stoneware set,4,103.86,0.1,Returned
+10187,2024-07-04,West,Online,Kitchen,Chef knife,1,80.85,0,Delivered
+10106,2024-07-05,West,Store,Textiles,Linen curtains,1,94.77,0,Delivered
+12326,2024-07-05,West,Partner,Kitchen,Chef knife,1,81.91,0,Delivered
+10274,2024-07-06,West,Partner,Textiles,Linen curtains,2,88.86,0,Returned
+11606,2024-07-06,West,Partner,Kitchen,Chef knife,2,88.46,0.05,Delivered
+11687,2024-07-06,West,Store,Textiles,Wool throw,6,70.44,0.05,Delivered
+11504,2024-07-07,East,Online,Lighting,Floor lamp,1,142.17,0,Delivered
+11624,2024-07-07,East,Store,Textiles,Linen curtains,3,81.55,0,Delivered
+11436,2024-07-08,East,Online,Lighting,Pendant light,4,105.61,0,Delivered
+10114,2024-07-09,North,Online,Furniture,Oak desk,4,398.35,0,Delivered
+10231,2024-07-09,South,Online,Furniture,Bookshelf,4,177.69,0.05,Returned
+12459,2024-07-09,South,Online,Lighting,Desk lamp,1,54.22,0,Delivered
+10223,2024-07-10,North,Online,Textiles,Area rug,2,255.5,0.05,Delivered
+10464,2024-07-10,East,Online,Kitchen,Stoneware set,3,114.54,0.2,Returned
+10635,2024-07-10,South,Partner,Kitchen,Chef knife,4,85.84,0,Delivered
+10667,2024-07-10,North,Store,Furniture,Bookshelf,2,187.41,0,Returned
+10878,2024-07-10,North,Store,Furniture,Lounge chair,3,298.56,0.05,Delivered
+11593,2024-07-10,South,Store,Kitchen,Chef knife,3,90.73,0.05,Delivered
+11936,2024-07-10,East,Online,Kitchen,Cast iron pan,2,70.03,0.1,Delivered
+12386,2024-07-10,West,Online,Kitchen,Chef knife,1,88.27,0.05,Delivered
+11092,2024-07-11,East,Store,Lighting,Desk lamp,3,58.21,0.2,Delivered
+11386,2024-07-11,East,Online,Kitchen,Stoneware set,1,105.15,0,Delivered
+11811,2024-07-11,East,Store,Furniture,Bookshelf,1,192.66,0,Delivered
+12573,2024-07-11,North,Store,Lighting,Desk lamp,6,60.84,0,Returned
+10423,2024-07-12,West,Online,Lighting,Desk lamp,1,55.94,0.1,Delivered
+10258,2024-07-13,West,Store,Furniture,Bookshelf,1,175.8,0.05,Delivered
+10450,2024-07-13,East,Store,Kitchen,Stoneware set,1,110.78,0,Returned
+11047,2024-07-13,South,Online,Lighting,Desk lamp,6,63.61,0,Delivered
+10079,2024-07-14,East,Online,Kitchen,Stoneware set,2,110.1,0,Delivered
+11502,2024-07-14,West,Store,Furniture,Oak desk,3,442.78,0,Delivered
+11652,2024-07-14,West,Online,Textiles,Wool throw,2,70.6,0.1,Delivered
+11958,2024-07-14,West,Store,Furniture,Bookshelf,2,176.04,0.05,Delivered
+10429,2024-07-15,West,Online,Furniture,Oak desk,2,387.46,,Delivered
+11288,2024-07-15,East,Online,Textiles,Area rug,2,240.05,0,Delivered
+12509,2024-07-16,North,Online,Textiles,Wool throw,6,67.81,0,Delivered
+10444,2024-07-17,North,Online,Furniture,Lounge chair,1,326.48,0.1,Delivered
+11190,2024-07-17,South,Online,Kitchen,Cast iron pan,1,68.08,0,Delivered
+10024,2024-07-18,North,Online,Furniture,Lounge chair,3,305.41,0,Delivered
+10080,2024-07-18,South,Online,Kitchen,Chef knife,6,78.94,0.1,Delivered
+10094,2024-07-18,East,Online,Furniture,Oak desk,1,394.0,0,Delivered
+10546,2024-07-18,West,Store,Furniture,Oak desk,3,423.3,0,Delivered
+11548,2024-07-18,North,Store,Lighting,Desk lamp,1,59.19,,Delivered
+10528,2024-07-19,South,Online,Kitchen,Stoneware set,3,102.83,0.1,Delivered
+10741,2024-07-19,South,Online,Furniture,Oak desk,2,445.42,0.2,Delivered
+10807,2024-07-20,North,Online,Lighting,Desk lamp,1,64.38,0,Delivered
+11683,2024-07-20,North,Store,Lighting,Floor lamp,1,122.76,0,Delivered
+10387,2024-07-21,West,Partner,Kitchen,Chef knife,4,90.48,0.05,Delivered
+10991,2024-07-21,North,Store,Kitchen,Chef knife,2,91.02,0,Delivered
+12448,2024-07-21,East,Online,Textiles,Linen curtains,1,96.33,,Returned
+10321,2024-07-22,South,Online,Furniture,Lounge chair,1,341.08,0.1,Delivered
+11393,2024-07-22,West,Online,Kitchen,Cast iron pan,1,59.41,0.1,Cancelled
+10578,2024-07-23,East,Online,Kitchen,Cast iron pan,1,68.88,0,Delivered
+11181,2024-07-23,South,Partner,Furniture,Oak desk,1,423.51,0,Delivered
+11357,2024-07-24,North,Store,Furniture,Bookshelf,1,180.95,0.1,Delivered
+11866,2024-07-24,West,Store,Kitchen,Chef knife,1,85.96,0,Delivered
+12026,2024-07-24,East,Partner,Textiles,Wool throw,2,70.52,0,Delivered
+10004,2024-07-25,East,Partner,Lighting,Floor lamp,1,126.06,0,Delivered
+10507,2024-07-25,East,Online,Lighting,Pendant light,3,101.81,0,Delivered
+10809,2024-07-25,East,Online,Furniture,Lounge chair,4,293.73,0.2,Delivered
+11940,2024-07-25,South,Online,Kitchen,Cast iron pan,1,61.0,0,Delivered
+11986,2024-07-25,North,Online,Kitchen,Stoneware set,2,114.57,0,Delivered
+10403,2024-07-26,East,Online,Furniture,Oak desk,1,447.73,0.1,Delivered
+10669,2024-07-26,West,Store,Furniture,Oak desk,2,397.42,0,Returned
+10805,2024-07-26,North,Store,Lighting,Pendant light,6,103.09,0.1,Returned
+10864,2024-07-26,East,Online,Textiles,Area rug,2,231.06,0,Delivered
+11526,2024-07-26,East,Online,Kitchen,Cast iron pan,4,60.09,0.05,Delivered
+11967,2024-07-26,West,Store,Furniture,Oak desk,3,438.64,0,Delivered
+12492,2024-07-26,West,Online,Lighting,Floor lamp,2,120.88,0,Delivered
+10391,2024-07-27,West,Partner,Furniture,Oak desk,6,423.09,0.05,Delivered
+12266,2024-07-27,West,Store,Furniture,Bookshelf,3,194.22,0,Delivered
+11826,2024-07-28,West,Store,Lighting,Floor lamp,2,130.84,0,Delivered
+12435,2024-07-28,South,Online,Kitchen,Stoneware set,1,101.45,0.1,Delivered
+10054,2024-07-29,South,Online,Furniture,Bookshelf,2,188.34,0,Delivered
+10875,2024-07-29,North,Store,Textiles,Wool throw,2,76.75,0,Delivered
+11828,2024-07-29,North,Partner,Lighting,Desk lamp,1,53.76,0.2,Delivered
+12260,2024-07-29,West,Online,Textiles,Area rug,1,238.39,0.05,Delivered
+10121,2024-07-30,North,Online,Furniture,Oak desk,1,464.43,0,Delivered
+10160,2024-07-30,North,Online,Lighting,Desk lamp,1,62.34,0.2,Delivered
+10552,2024-07-30,North,Online,Lighting,Floor lamp,1,129.99,0.05,Delivered
+10686,2024-07-30,North,Online,Textiles,Linen curtains,1,87.91,0.1,Delivered
+11018,2024-07-30,South,Partner,Kitchen,Stoneware set,2,109.08,,Delivered
+11157,2024-07-30,North,Online,Lighting,Pendant light,1,93.3,,Delivered
+11655,2024-07-30,East,Partner,Lighting,Floor lamp,2,123.36,0,Delivered
+10825,2024-07-31,East,Online,Furniture,Oak desk,2,404.8,0.05,Delivered
+10933,2024-07-31,West,Online,Lighting,Desk lamp,1,63.27,0.2,Delivered
+11312,2024-07-31,West,Store,Furniture,Oak desk,1,433.37,0.05,Delivered
+11410,2024-07-31,West,Store,Lighting,Floor lamp,2,143.2,0,Delivered
+12202,2024-07-31,North,Online,Kitchen,Cast iron pan,1,58.9,0,Delivered
+12495,2024-07-31,West,Store,Furniture,Oak desk,1,423.86,0.1,Delivered
+10305,2024-08-01,North,Store,Kitchen,Cast iron pan,1,62.32,,Delivered
+10335,2024-08-01,South,Online,Textiles,Wool throw,1,75.47,0,Delivered
+11519,2024-08-01,North,Online,Kitchen,Cast iron pan,1,68.86,0.05,Delivered
+11637,2024-08-01,East,Partner,Kitchen,Stoneware set,2,121.6,0,Delivered
+11872,2024-08-01,West,Online,Furniture,Lounge chair,4,311.64,0,Delivered
+12091,2024-08-01,South,Online,Furniture,Lounge chair,2,334.85,0,Delivered
+10451,2024-08-02,East,Online,Lighting,Floor lamp,1,121.08,0,Delivered
+10141,2024-08-03,East,Online,Kitchen,Stoneware set,2,113.1,0.05,Delivered
+10934,2024-08-03,West,Store,Lighting,Floor lamp,1,132.25,0,Delivered
+11083,2024-08-03,South,Online,Furniture,Oak desk,2,387.33,0,Delivered
+11377,2024-08-03,East,Online,Lighting,Pendant light,1,91.2,0,Delivered
+11546,2024-08-03,South,Online,Furniture,Lounge chair,3,314.35,0,Delivered
+11193,2024-08-04,East,Online,Lighting,Desk lamp,1,56.06,0.1,Delivered
+11244,2024-08-04,North,Store,Furniture,Oak desk,1,395.8,0,Delivered
+10570,2024-08-05,South,Store,Kitchen,Cast iron pan,1,61.75,0,Returned
+11380,2024-08-05,South,Online,Kitchen,Chef knife,1,78.4,0,Delivered
+11477,2024-08-05,North,Online,Kitchen,Stoneware set,1,117.57,0.1,Delivered
+12410,2024-08-05,North,Store,Textiles,Wool throw,2,66.58,0,Cancelled
+10110,2024-08-06,East,Store,Textiles,Linen curtains,1,84.96,0.05,Delivered
+11382,2024-08-07,West,Online,Kitchen,Stoneware set,1,103.56,0,Cancelled
+11455,2024-08-07,East,Store,Textiles,Area rug,1,245.44,0,Delivered
+12472,2024-08-07,East,Online,Lighting,Pendant light,4,91.2,0.1,Delivered
+10304,2024-08-08,East,Online,Textiles,Area rug,1,244.62,0.2,Delivered
+10879,2024-08-09,East,Partner,Kitchen,Chef knife,2,86.66,0,Delivered
+11067,2024-08-09,East,Store,Lighting,Pendant light,1,92.49,0.2,Delivered
+11457,2024-08-09,West,Partner,Lighting,Desk lamp,2,56.09,0,Delivered
+11653,2024-08-09,West,Online,Kitchen,Stoneware set,3,108.97,0,Delivered
+12437,2024-08-09,West,Store,Furniture,Bookshelf,1,165.68,0.1,Delivered
+11164,2024-08-10,West,Store,Furniture,Oak desk,2,401.04,0,Delivered
+11277,2024-08-10,South,Partner,Lighting,Floor lamp,2,131.85,0,Delivered
+11750,2024-08-10,West,Online,Furniture,Lounge chair,1,314.92,,Delivered
+12199,2024-08-10,South,Store,Kitchen,Stoneware set,1,102.28,0,Delivered
+10296,2024-08-11,West,Store,Kitchen,Chef knife,1,82.48,0,Delivered
+10579,2024-08-11,North,Store,Textiles,Linen curtains,6,83.73,0,Delivered
+11913,2024-08-11,South,Online,Kitchen,Cast iron pan,2,70.72,0,Delivered
+11231,2024-08-12,West,Online,Lighting,Desk lamp,2,55.78,0,Delivered
+11574,2024-08-12,East,Online,Kitchen,Chef knife,1,86.72,0.2,Delivered
+12330,2024-08-12,West,Online,Kitchen,Cast iron pan,1,65.58,0,Delivered
+10074,2024-08-13,North,Store,Kitchen,Chef knife,2,93.44,0,Returned
+10446,2024-08-13,North,Online,Textiles,Wool throw,4,80.21,0,Delivered
+12216,2024-08-13,South,Online,Furniture,Lounge chair,1,342.92,0,Delivered
+12522,2024-08-13,North,Store,Furniture,Oak desk,3,434.07,0.05,Returned
+10297,2024-08-14,South,Store,Kitchen,Cast iron pan,1,71.44,0.1,Delivered
+10863,2024-08-14,East,Store,Furniture,Bookshelf,1,177.7,0.05,Cancelled
+11254,2024-08-14,South,Online,Lighting,Desk lamp,1,56.28,0,Cancelled
+12277,2024-08-14,West,Online,Kitchen,Cast iron pan,2,66.04,0,Delivered
+10441,2024-08-15,North,Online,Kitchen,Stoneware set,1,110.46,0,Delivered
+11120,2024-08-15,West,Partner,Furniture,Oak desk,1,440.32,0,Delivered
+12053,2024-08-15,South,Store,Kitchen,Chef knife,2,88.04,0,Delivered
+11662,2024-08-16,West,Online,Textiles,Wool throw,2,72.42,0,Delivered
+11806,2024-08-16,East,Store,Textiles,Area rug,1,252.18,0.05,Cancelled
+12172,2024-08-16,North,Online,Lighting,Desk lamp,6,59.01,0,Delivered
+11947,2024-08-17,East,Online,Furniture,Lounge chair,2,336.72,0.1,Returned
+10989,2024-08-18,North,Online,Textiles,Area rug,4,223.08,0.1,Delivered
+11030,2024-08-18,East,Partner,Furniture,Bookshelf,2,173.33,0.05,Delivered
+11576,2024-08-18,West,Online,Furniture,Bookshelf,1,168.06,0,Delivered
+11591,2024-08-18,East,Store,Lighting,Floor lamp,6,136.9,0,Delivered
+12090,2024-08-18,East,Online,Furniture,Lounge chair,2,296.48,,Delivered
+10397,2024-08-19,East,Store,Furniture,Lounge chair,1,330.99,0.05,Delivered
+10432,2024-08-19,East,Online,Furniture,Lounge chair,2,309.17,0,Delivered
+11059,2024-08-19,West,Online,Kitchen,Stoneware set,1,109.73,0.2,Delivered
+12584,2024-08-19,East,Store,Lighting,Floor lamp,1,123.29,0.1,Delivered
+10744,2024-08-20,East,Partner,Textiles,Linen curtains,1,85.61,0,Delivered
+11534,2024-08-20,East,Online,Textiles,Linen curtains,1,93.1,0,Delivered
+10309,2024-08-21,West,Partner,Furniture,Bookshelf,1,190.59,0,Delivered
+10421,2024-08-21,North,Store,Furniture,Oak desk,3,406.12,0,Delivered
+10887,2024-08-21,West,Store,Kitchen,Chef knife,1,85.62,0,Delivered
+12193,2024-08-21,West,Partner,Furniture,Oak desk,1,390.23,0,Delivered
+12268,2024-08-21,North,Online,Furniture,Bookshelf,2,189.65,0,Delivered
+10071,2024-08-22,West,Store,Lighting,Desk lamp,1,53.61,0,Delivered
+11678,2024-08-22,East,Online,Textiles,Area rug,4,261.64,0,Returned
+12183,2024-08-22,North,Partner,Furniture,Oak desk,2,465.05,0,Delivered
+12486,2024-08-22,South,Partner,Kitchen,Stoneware set,6,101.24,0,Delivered
+11625,2024-08-23,East,Online,Textiles,Linen curtains,1,96.71,0,Delivered
+10623,2024-08-24,South,Online,Furniture,Lounge chair,1,328.9,0,Delivered
+12228,2024-08-24,West,Store,Lighting,Pendant light,3,91.46,0.05,Delivered
+11447,2024-08-25,East,Online,Lighting,Pendant light,1,87.5,0,Delivered
+11966,2024-08-25,South,Online,Kitchen,Stoneware set,1,122.51,0,Delivered
+12244,2024-08-25,North,Store,Textiles,Wool throw,3,73.17,0.2,Delivered
+12571,2024-08-25,West,Online,Kitchen,Stoneware set,6,102.2,0.05,Delivered
+10340,2024-08-26,West,Store,Furniture,Lounge chair,1,331.51,0,Delivered
+10771,2024-08-26,North,Online,Furniture,Lounge chair,1,308.69,0,Delivered
+11048,2024-08-26,West,Online,Lighting,Desk lamp,1,59.59,0,Delivered
+11292,2024-08-26,South,Online,Kitchen,Stoneware set,2,106.63,0.05,Delivered
+11406,2024-08-26,West,Online,Kitchen,Stoneware set,2,107.69,0,Delivered
+12077,2024-08-26,North,Online,Lighting,Desk lamp,1,57.81,0,Delivered
+12191,2024-08-26,East,Store,Lighting,Pendant light,4,94.47,0,Returned
+10029,2024-08-27,West,Store,Kitchen,Chef knife,1,85.81,0,Delivered
+10150,2024-08-27,North,Online,Lighting,Desk lamp,2,60.43,0.05,Cancelled
+10420,2024-08-27,West,Online,Furniture,Lounge chair,2,340.17,0.1,Delivered
+11421,2024-08-27,North,Store,Lighting,Pendant light,1,87.53,0.05,Delivered
+11445,2024-08-27,East,Store,Lighting,Pendant light,1,102.07,0.05,Cancelled
+12475,2024-08-27,West,Store,Lighting,Desk lamp,1,54.65,0,Cancelled
+10203,2024-08-28,North,Online,Textiles,Linen curtains,1,84.49,0.05,Delivered
+10265,2024-08-29,East,Store,Lighting,Desk lamp,2,63.91,0,Delivered
+10684,2024-08-29,South,Online,Furniture,Bookshelf,1,185.78,0,Delivered
+11066,2024-08-29,South,Online,Furniture,Lounge chair,2,300.67,0,Delivered
+11248,2024-08-29,West,Online,Furniture,Lounge chair,3,294.75,0.2,Delivered
+11769,2024-08-29,East,Online,Furniture,Bookshelf,1,176.47,0,Returned
+11870,2024-08-29,West,Online,Lighting,Floor lamp,2,135.99,0,Delivered
+12030,2024-08-29,West,Online,Furniture,Oak desk,1,435.34,0,Returned
+12454,2024-08-29,South,Online,Textiles,Linen curtains,2,90.24,0,Returned
+12566,2024-08-30,South,Online,Kitchen,Stoneware set,1,118.17,0,Delivered
+11329,2024-08-31,West,Store,Kitchen,Chef knife,3,86.23,0,Delivered
+11822,2024-08-31,West,Online,Lighting,Pendant light,1,96.5,0,Delivered
+10174,2024-09-01,East,Online,Kitchen,Chef knife,1,79.26,0,Delivered
+10656,2024-09-01,South,Online,Kitchen,Stoneware set,3,118.75,0,Delivered
+11586,2024-09-01,East,Online,Furniture,Bookshelf,2,173.93,0.05,Delivered
+11736,2024-09-01,West,Online,Lighting,Floor lamp,2,124.63,0,Delivered
+10182,2024-09-02,West,Online,Kitchen,Stoneware set,3,116.81,0.05,Cancelled
+10506,2024-09-02,North,Store,Textiles,Wool throw,1,67.18,0,Delivered
+10636,2024-09-02,West,Store,Furniture,Bookshelf,2,172.47,0,Delivered
+10677,2024-09-02,North,Online,Lighting,Floor lamp,1,135.44,0,Delivered
+11124,2024-09-02,South,Store,Kitchen,Cast iron pan,1,68.93,0,Delivered
+10133,2024-09-03,West,Online,Lighting,Pendant light,1,93.13,0.05,Delivered
+10189,2024-09-03,West,Partner,Lighting,Floor lamp,1,127.13,0.2,Delivered
+10718,2024-09-03,West,Online,Lighting,Desk lamp,2,57.54,0,Returned
+10998,2024-09-03,West,Online,Lighting,Pendant light,1,94.2,0.1,Delivered
+11542,2024-09-03,West,Partner,Lighting,Pendant light,2,91.66,0.05,Delivered
+11906,2024-09-03,East,Online,Lighting,Floor lamp,3,121.15,,Delivered
+11969,2024-09-03,South,Store,Kitchen,Cast iron pan,2,71.58,0.1,Delivered
+12372,2024-09-03,West,Online,Furniture,Oak desk,1,449.46,0,Delivered
+10352,2024-09-04,West,Store,Furniture,Oak desk,3,435.99,0,Delivered
+10696,2024-09-04,East,Store,Lighting,Desk lamp,4,58.79,0,Delivered
+11318,2024-09-04,West,Online,Kitchen,Chef knife,1,91.71,0.05,Delivered
+12235,2024-09-04,East,Online,Textiles,Linen curtains,1,94.56,0,Returned
+10175,2024-09-05,East,Online,Furniture,Bookshelf,1,172.1,0.05,Delivered
+11028,2024-09-05,West,Online,Furniture,Lounge chair,2,310.69,0,Delivered
+10112,2024-09-06,East,Store,Lighting,Desk lamp,3,58.02,0,Delivered
+10264,2024-09-06,East,Online,Kitchen,Stoneware set,3,106.78,0,Delivered
+10618,2024-09-06,East,Online,Furniture,Bookshelf,1,189.31,0,Delivered
+10982,2024-09-06,North,Online,Furniture,Oak desk,1,400.75,0,Delivered
+11431,2024-09-06,West,Store,Lighting,Pendant light,4,101.32,0,Delivered
+11532,2024-09-06,North,Store,Textiles,Linen curtains,3,94.64,0,Delivered
+11724,2024-09-06,North,Partner,Textiles,Wool throw,1,79.5,0.1,Returned
+11919,2024-09-06,North,Store,Lighting,Pendant light,2,91.63,0.2,Delivered
+12466,2024-09-06,East,Online,Lighting,Pendant light,1,105.68,0,Delivered
+10952,2024-09-07,West,Partner,Textiles,Wool throw,1,78.77,0.2,Returned
+11446,2024-09-07,East,Store,Kitchen,Chef knife,1,82.74,0,Delivered
+11645,2024-09-07,West,Store,Textiles,Area rug,1,226.61,0.2,Delivered
+12171,2024-09-07,West,Online,Furniture,Bookshelf,2,175.58,0,Delivered
+12599,2024-09-07,South,Online,Furniture,Oak desk,3,414.93,0.05,Delivered
+10118,2024-09-09,North,Online,Kitchen,Stoneware set,1,121.1,0.1,Delivered
+10205,2024-09-09,West,Online,Furniture,Bookshelf,1,169.98,0,Delivered
+11125,2024-09-09,West,Store,Kitchen,Cast iron pan,1,68.56,,Delivered
+10134,2024-09-10,North,Online,Textiles,Linen curtains,1,98.12,0.05,Delivered
+11015,2024-09-10,East,Store,Furniture,Lounge chair,2,303.23,0,Delivered
+12019,2024-09-10,East,Online,Textiles,Linen curtains,1,88.23,0,Delivered
+12425,2024-09-10,South,Online,Furniture,Bookshelf,2,170.81,0,Delivered
+10738,2024-09-12,West,Online,Kitchen,Cast iron pan,1,69.85,0,Delivered
+10858,2024-09-12,North,Store,Lighting,Floor lamp,2,131.15,0,Delivered
+10860,2024-09-12,South,Online,Kitchen,Cast iron pan,2,60.86,0,Delivered
+12570,2024-09-12,East,Store,Furniture,Oak desk,1,460.08,0.1,Delivered
+10034,2024-09-14,West,Store,Furniture,Oak desk,2,465.86,0,Delivered
+11565,2024-09-14,North,Store,Kitchen,Chef knife,1,90.42,0,Delivered
+12422,2024-09-14,West,Online,Lighting,Pendant light,4,95.08,0,Delivered
+12517,2024-09-14,South,Store,Lighting,Pendant light,1,94.81,0.05,Delivered
+11789,2024-09-15,East,Store,Kitchen,Chef knife,4,90.25,0.05,Delivered
+12155,2024-09-15,East,Online,Kitchen,Cast iron pan,1,59.42,0.1,Delivered
+10433,2024-09-16,North,Online,Kitchen,Cast iron pan,3,61.03,0,Delivered
+11142,2024-09-16,West,Partner,Furniture,Bookshelf,4,185.46,0.1,Delivered
+11646,2024-09-16,North,Online,Furniture,Lounge chair,1,339.3,0.2,Delivered
+12286,2024-09-16,North,Online,Kitchen,Cast iron pan,2,71.45,0,Delivered
+10541,2024-09-17,East,Online,Textiles,Linen curtains,4,89.95,0,Delivered
+11443,2024-09-18,East,Store,Lighting,Floor lamp,2,128.68,0.1,Returned
+12080,2024-09-19,North,Store,Lighting,Pendant light,1,89.91,0,Delivered
+12146,2024-09-19,West,Online,Furniture,Bookshelf,1,183.13,0,Delivered
+10137,2024-09-20,South,Store,Lighting,Pendant light,2,98.56,0.05,Delivered
+10600,2024-09-20,West,Partner,Furniture,Lounge chair,1,295.99,0.05,Delivered
+11253,2024-09-20,South,Online,Lighting,Pendant light,4,101.71,0,Delivered
+12446,2024-09-20,West,Online,Lighting,Desk lamp,1,54.99,0,Delivered
+10251,2024-09-21,West,Online,Textiles,Linen curtains,1,90.98,0,Delivered
+10272,2024-09-21,West,Store,Lighting,Floor lamp,3,134.9,0,Cancelled
+12170,2024-09-21,North,Store,Furniture,Bookshelf,1,194.56,0.2,Delivered
+12493,2024-09-21,South,Store,Lighting,Pendant light,1,93.05,0.1,Delivered
+10285,2024-09-22,West,Partner,Furniture,Oak desk,2,393.06,0.1,Delivered
+11991,2024-09-22,West,Partner,Lighting,Floor lamp,1,132.65,0.05,Delivered
+10810,2024-09-23,East,Online,Furniture,Lounge chair,1,317.49,0,Returned
+10962,2024-09-23,East,Partner,Lighting,Floor lamp,4,129.38,0.05,Delivered
+11168,2024-09-23,East,Online,Textiles,Wool throw,4,79.57,0.2,Delivered
+11366,2024-09-23,North,Online,Furniture,Oak desk,2,390.66,0,Delivered
+11469,2024-09-23,East,Online,Furniture,Oak desk,2,403.63,0,Delivered
+11626,2024-09-24,East,Online,Kitchen,Chef knife,2,79.3,0,Delivered
+12217,2024-09-24,West,Online,Textiles,Area rug,1,250.2,0.1,Delivered
+12504,2024-09-24,South,Online,Furniture,Bookshelf,4,176.64,0,Delivered
+10191,2024-09-25,North,Online,Furniture,Lounge chair,1,296.37,0.1,Delivered
+10874,2024-09-25,North,Store,Textiles,Wool throw,2,77.24,0,Delivered
+11493,2024-09-25,South,Partner,Kitchen,Chef knife,1,90.07,0,Delivered
+11627,2024-09-25,East,Online,Textiles,Wool throw,2,77.02,0,Delivered
+11981,2024-09-25,North,Online,Kitchen,Chef knife,4,82.53,0.05,Delivered
+12061,2024-09-25,East,Online,Kitchen,Chef knife,1,85.75,0.1,Returned
+10834,2024-09-26,West,Online,Kitchen,Stoneware set,1,121.57,0,Delivered
+10971,2024-09-26,West,Online,Lighting,Floor lamp,1,137.9,0,Delivered
+10852,2024-09-27,East,Store,Furniture,Oak desk,3,449.7,0.05,Delivered
+11901,2024-09-27,West,Partner,Textiles,Linen curtains,3,86.05,0,Delivered
+10557,2024-09-28,South,Online,Furniture,Lounge chair,2,320.13,0,Delivered
+10961,2024-09-28,South,Online,Lighting,Pendant light,4,88.83,0.1,Delivered
+11365,2024-09-28,West,Online,Lighting,Desk lamp,2,57.7,0,Delivered
+12565,2024-09-28,East,Store,Kitchen,Stoneware set,1,104.55,0.05,Delivered
+10330,2024-09-29,East,Online,Kitchen,Cast iron pan,2,61.49,0,Delivered
+10042,2024-09-30,North,Online,Furniture,Lounge chair,1,346.26,0,Delivered
+10407,2024-09-30,West,Online,Furniture,Lounge chair,1,295.25,0,Returned
+10856,2024-09-30,West,Store,Textiles,Linen curtains,3,83.07,0.05,Returned
+11620,2024-09-30,East,Online,Kitchen,Cast iron pan,2,65.28,0,Delivered
+11960,2024-09-30,North,Online,Furniture,Lounge chair,1,296.85,0,Delivered
+11284,2024-10-01,West,Online,Textiles,Wool throw,2,72.49,0,Delivered
+11419,2024-10-01,South,Store,Furniture,Lounge chair,1,336.08,0,Delivered
+11597,2024-10-01,West,Store,Kitchen,Stoneware set,2,115.96,0,Delivered
+11837,2024-10-01,West,Store,Textiles,Wool throw,4,68.44,0.1,Delivered
+12197,2024-10-01,West,Online,Furniture,Bookshelf,1,191.82,0,Delivered
+12385,2024-10-01,West,Store,Textiles,Linen curtains,4,98.31,0.2,Delivered
+10724,2024-10-02,East,Online,Textiles,Area rug,1,249.24,0.05,Delivered
+11034,2024-10-02,South,Online,Lighting,Pendant light,3,100.55,0,Delivered
+10236,2024-10-03,East,Online,Kitchen,Stoneware set,1,109.78,0,Delivered
+11022,2024-10-03,East,Online,Kitchen,Chef knife,2,80.47,0,Delivered
+12523,2024-10-03,North,Online,Furniture,Bookshelf,3,170.14,,Delivered
+10589,2024-10-04,North,Online,Kitchen,Cast iron pan,2,64.19,0,Delivered
+10996,2024-10-04,East,Online,Textiles,Linen curtains,3,94.37,0,Delivered
+11427,2024-10-04,South,Online,Furniture,Oak desk,2,412.04,0,Delivered
+11766,2024-10-04,South,Partner,Furniture,Bookshelf,2,171.5,0,Delivered
+10249,2024-10-05,South,Store,Furniture,Bookshelf,1,180.89,,Delivered
+10339,2024-10-05,South,Partner,Furniture,Oak desk,2,390.6,0,Delivered
+10590,2024-10-05,West,Online,Lighting,Floor lamp,1,132.09,0.05,Delivered
+12534,2024-10-05,West,Online,Lighting,Floor lamp,3,131.74,0,Delivered
+11017,2024-10-06,East,Online,Lighting,Pendant light,1,102.34,0,Cancelled
+12292,2024-10-06,North,Online,Textiles,Wool throw,6,75.3,0,Delivered
+10745,2024-10-07,East,Online,Lighting,Pendant light,3,97.9,0.05,Delivered
+10911,2024-10-07,East,Online,Textiles,Wool throw,1,75.32,0.05,Delivered
+12106,2024-10-07,South,Partner,Kitchen,Cast iron pan,1,63.8,0,Delivered
+10343,2024-10-08,North,Online,Furniture,Oak desk,2,396.28,0,Delivered
+10381,2024-10-08,East,Store,Kitchen,Cast iron pan,1,69.47,0,Delivered
+10648,2024-10-08,East,Online,Furniture,Oak desk,1,405.78,0.1,Delivered
+10655,2024-10-08,West,Partner,Lighting,Pendant light,1,101.65,0.05,Delivered
+10882,2024-10-08,West,Online,Kitchen,Chef knife,2,87.28,0,Delivered
+12033,2024-10-08,East,Store,Lighting,Floor lamp,1,136.78,0,Delivered
+10977,2024-10-09,South,Online,Lighting,Pendant light,1,95.34,0,Delivered
+11728,2024-10-09,West,Online,Furniture,Lounge chair,4,296.43,0,Delivered
+11051,2024-10-10,East,Online,Furniture,Oak desk,1,458.1,0,Returned
+10711,2024-10-11,North,Online,Lighting,Pendant light,1,97.08,0.05,Delivered
+11783,2024-10-11,West,Partner,Textiles,Area rug,1,255.85,0,Delivered
+12154,2024-10-11,West,Partner,Textiles,Area rug,1,242.11,0,Delivered
+10380,2024-10-12,South,Store,Lighting,Desk lamp,1,63.09,0,Delivered
+10783,2024-10-12,West,Store,Textiles,Wool throw,1,72.6,0.05,Delivered
+11341,2024-10-12,South,Online,Furniture,Lounge chair,1,315.8,0,Delivered
+11707,2024-10-12,West,Online,Kitchen,Chef knife,1,94.71,0.05,Delivered
+10167,2024-10-13,East,Online,Furniture,Lounge chair,4,330.32,0,Delivered
+10255,2024-10-13,West,Online,Lighting,Pendant light,1,97.87,0,Delivered
+10867,2024-10-13,North,Store,Lighting,Floor lamp,6,129.36,0.2,Delivered
+11218,2024-10-13,North,Online,Furniture,Oak desk,1,469.59,0,Delivered
+11420,2024-10-13,West,Partner,Furniture,Lounge chair,1,339.35,0,Delivered
+11584,2024-10-13,South,Online,Textiles,Area rug,1,232.98,0.1,Delivered
+11134,2024-10-14,West,Store,Kitchen,Stoneware set,1,101.73,0.05,Delivered
+11346,2024-10-14,East,Online,Lighting,Desk lamp,1,55.13,0,Cancelled
+11931,2024-10-14,North,Online,Lighting,Desk lamp,1,61.83,0,Delivered
+12477,2024-10-14,West,Partner,Kitchen,Chef knife,2,87.85,0.2,Delivered
+12591,2024-10-15,East,Online,Furniture,Oak desk,2,391.01,0,Delivered
+10229,2024-10-16,East,Online,Kitchen,Chef knife,4,94.85,0,Delivered
+11817,2024-10-16,North,Online,Furniture,Lounge chair,4,296.66,0,Delivered
+11827,2024-10-16,East,Partner,Textiles,Area rug,1,248.5,0,Delivered
+12262,2024-10-16,West,Online,Furniture,Bookshelf,1,180.16,0.1,Delivered
+12510,2024-10-16,North,Store,Furniture,Bookshelf,1,200.27,0.05,Delivered
+10030,2024-10-17,East,Store,Lighting,Desk lamp,4,55.15,0.05,Delivered
+10598,2024-10-17,South,Online,Furniture,Lounge chair,4,302.18,,Delivered
+11233,2024-10-17,East,Online,Lighting,Desk lamp,2,62.25,0,Delivered
+11434,2024-10-17,North,Online,Textiles,Linen curtains,1,98.49,0,Delivered
+11965,2024-10-17,West,Online,Kitchen,Cast iron pan,1,67.64,0,Delivered
+12117,2024-10-17,West,Partner,Lighting,Floor lamp,1,128.46,0.05,Returned
+10517,2024-10-18,East,Online,Kitchen,Chef knife,4,89.85,0,Returned
+10812,2024-10-18,East,Store,Furniture,Bookshelf,1,173.65,0,Delivered
+10472,2024-10-19,West,Online,Kitchen,Cast iron pan,1,66.4,0.1,Delivered
+10761,2024-10-19,North,Partner,Lighting,Desk lamp,4,55.97,0,Delivered
+11061,2024-10-19,South,Store,Lighting,Desk lamp,1,56.06,0,Delivered
+12118,2024-10-19,East,Online,Kitchen,Chef knife,1,78.93,0,Delivered
+10326,2024-10-20,West,Online,Kitchen,Stoneware set,1,108.09,0,Delivered
+10455,2024-10-20,West,Online,Textiles,Linen curtains,1,82.28,0.05,Delivered
+11404,2024-10-20,East,Store,Furniture,Bookshelf,2,180.48,0,Delivered
+11079,2024-10-21,West,Online,Kitchen,Cast iron pan,2,70.5,0,Returned
+11459,2024-10-21,West,Online,Furniture,Oak desk,6,433.12,0,Delivered
+12075,2024-10-21,West,Online,Lighting,Floor lamp,2,138.66,0,Delivered
+11236,2024-10-22,North,Online,Textiles,Wool throw,2,68.12,0,Delivered
+11547,2024-10-22,North,Online,Furniture,Lounge chair,4,333.17,0.1,Delivered
+10105,2024-10-23,North,Online,Kitchen,Chef knife,4,81.74,0,Delivered
+11908,2024-10-23,West,Online,Kitchen,Cast iron pan,2,68.89,0.05,Delivered
+12516,2024-10-23,West,Online,Lighting,Floor lamp,1,128.24,0,Returned
+10624,2024-10-24,South,Online,Kitchen,Stoneware set,1,108.81,0.1,Delivered
+11633,2024-10-24,South,Store,Furniture,Lounge chair,2,338.83,0.05,Delivered
+10465,2024-10-25,West,Online,Kitchen,Chef knife,2,84.9,0,Returned
+10489,2024-10-25,East,Online,Furniture,Oak desk,1,396.1,0.2,Delivered
+11372,2024-10-25,South,Online,Lighting,Desk lamp,4,54.19,0.2,Delivered
+11472,2024-10-25,North,Online,Lighting,Pendant light,1,91.51,0,Cancelled
+11744,2024-10-25,East,Online,Kitchen,Cast iron pan,6,62.05,0,Delivered
+11767,2024-10-25,South,Online,Textiles,Linen curtains,2,90.39,0,Delivered
+12311,2024-10-25,West,Online,Lighting,Pendant light,1,103.0,0,Delivered
+12420,2024-10-25,North,Store,Furniture,Lounge chair,1,330.14,0,Delivered
+10629,2024-10-26,West,Online,Kitchen,Chef knife,1,89.7,0,Delivered
+10844,2024-10-26,West,Partner,Lighting,Pendant light,1,104.7,0.05,Delivered
+10985,2024-10-26,South,Online,Kitchen,Stoneware set,1,101.42,0.05,Delivered
+11226,2024-10-26,West,Store,Kitchen,Cast iron pan,1,70.24,0,Returned
+10606,2024-10-27,North,Partner,Furniture,Lounge chair,4,298.84,0,Delivered
+11097,2024-10-27,East,Online,Textiles,Linen curtains,1,81.18,0,Delivered
+11831,2024-10-27,West,Online,Lighting,Desk lamp,2,58.61,0,Delivered
+11375,2024-10-28,East,Store,Furniture,Oak desk,1,406.99,0.2,Delivered
+11786,2024-10-28,East,Online,Kitchen,Chef knife,2,84.81,0,Delivered
+11829,2024-10-28,West,Online,Kitchen,Cast iron pan,1,63.38,0,Delivered
+11592,2024-10-29,East,Partner,Lighting,Floor lamp,1,145.04,0,Delivered
+11694,2024-10-29,North,Online,Lighting,Floor lamp,4,143.64,0.05,Delivered
+10553,2024-10-30,West,Store,Textiles,Area rug,1,258.06,0,Cancelled
+10527,2024-10-31,West,Online,Furniture,Bookshelf,6,174.2,0,Returned
+11638,2024-10-31,East,Store,Textiles,Area rug,3,266.0,0,Delivered
+12465,2024-10-31,East,Online,Lighting,Desk lamp,1,62.12,0.05,Delivered
+10125,2024-11-01,South,Online,Furniture,Lounge chair,2,308.02,0,Returned
+11371,2024-11-01,North,Online,Textiles,Wool throw,1,71.86,0.05,Delivered
+11847,2024-11-01,West,Online,Textiles,Area rug,4,227.71,0,Delivered
+10775,2024-11-02,East,Partner,Furniture,Bookshelf,6,196.72,0,Delivered
+10179,2024-11-03,North,Online,Kitchen,Chef knife,2,93.0,0,Returned
+10695,2024-11-03,North,Store,Furniture,Bookshelf,2,183.98,0,Delivered
+10801,2024-11-03,North,Online,Textiles,Wool throw,1,73.46,,Delivered
+10896,2024-11-03,North,Online,Furniture,Oak desk,1,401.57,,Delivered
+11201,2024-11-03,North,Store,Furniture,Lounge chair,2,319.69,0.2,Delivered
+11261,2024-11-03,North,Online,Furniture,Oak desk,2,389.18,,Delivered
+11719,2024-11-03,East,Store,Furniture,Bookshelf,1,182.79,0.1,Delivered
+11798,2024-11-03,North,Store,Furniture,Oak desk,3,412.41,0,Delivered
+12078,2024-11-03,South,Online,Kitchen,Cast iron pan,4,63.78,0.2,Delivered
+12526,2024-11-03,West,Online,Furniture,Lounge chair,1,338.48,0,Delivered
+10286,2024-11-04,South,Store,Furniture,Oak desk,1,413.52,0,Delivered
+10317,2024-11-04,East,Online,Lighting,Desk lamp,1,60.21,0,Delivered
+11179,2024-11-04,North,Store,Textiles,Wool throw,2,77.68,0,Delivered
+11224,2024-11-04,East,Store,Textiles,Wool throw,1,77.43,0.2,Delivered
+11536,2024-11-04,East,Partner,Textiles,Linen curtains,2,97.33,0,Delivered
+12350,2024-11-04,North,Store,Lighting,Pendant light,1,90.67,0,Delivered
+12409,2024-11-04,West,Store,Furniture,Bookshelf,4,181.22,0.05,Delivered
+10040,2024-11-05,West,Online,Kitchen,Cast iron pan,6,71.45,0.1,Delivered
+10348,2024-11-05,East,Online,Kitchen,Chef knife,1,94.03,0.1,Delivered
+11533,2024-11-05,East,Online,Lighting,Pendant light,1,94.75,0,Delivered
+10061,2024-11-06,West,Store,Furniture,Bookshelf,1,174.19,0,Delivered
+10222,2024-11-06,West,Online,Kitchen,Cast iron pan,1,62.59,0,Delivered
+11409,2024-11-06,West,Online,Lighting,Desk lamp,1,62.37,0,Delivered
+11896,2024-11-06,West,Online,Furniture,Bookshelf,6,191.93,0.05,Delivered
+12158,2024-11-06,West,Online,Textiles,Linen curtains,1,95.12,0,Delivered
+10069,2024-11-07,South,Store,Kitchen,Cast iron pan,2,60.32,0,Delivered
+10788,2024-11-07,East,Online,Textiles,Wool throw,2,79.56,0.2,Delivered
+11963,2024-11-07,East,Online,Kitchen,Chef knife,1,81.64,0,Returned
+12285,2024-11-07,South,Partner,Furniture,Bookshelf,3,183.53,0,Delivered
+12337,2024-11-07,North,Online,Kitchen,Chef knife,1,86.52,0,Delivered
+11702,2024-11-08,North,Online,Lighting,Pendant light,1,97.5,0.05,Delivered
+12089,2024-11-08,South,Online,Textiles,Area rug,2,259.64,0,Delivered
+12150,2024-11-08,East,Online,Furniture,Oak desk,1,467.85,0,Delivered
+11364,2024-11-09,North,Online,Textiles,Area rug,2,241.26,0,Returned
+11369,2024-11-09,North,Online,Kitchen,Stoneware set,1,114.84,0,Delivered
+11700,2024-11-09,East,Online,Furniture,Bookshelf,6,191.06,0,Delivered
+12432,2024-11-09,East,Online,Furniture,Oak desk,2,394.08,0.1,Delivered
+12463,2024-11-09,East,Online,Kitchen,Stoneware set,1,106.83,0.1,Delivered
+10132,2024-11-10,West,Online,Furniture,Oak desk,2,413.56,0,Delivered
+10245,2024-11-10,West,Store,Kitchen,Chef knife,2,92.31,0.05,Delivered
+10654,2024-11-10,North,Online,Textiles,Area rug,1,238.73,0,Returned
+11029,2024-11-10,West,Online,Furniture,Lounge chair,2,294.24,0.05,Delivered
+11046,2024-11-10,East,Online,Textiles,Area rug,3,232.0,0,Delivered
+11144,2024-11-10,East,Store,Furniture,Bookshelf,1,200.32,0,Delivered
+11650,2024-11-10,East,Store,Textiles,Area rug,1,235.8,0,Delivered
+12327,2024-11-10,North,Online,Furniture,Lounge chair,3,286.72,0,Returned
+10280,2024-11-11,South,Store,Lighting,Floor lamp,2,142.58,0.1,Delivered
+10282,2024-11-11,East,Partner,Furniture,Bookshelf,1,198.76,0,Delivered
+11103,2024-11-11,West,Online,Kitchen,Chef knife,2,91.99,0.05,Delivered
+10144,2024-11-12,South,Online,Furniture,Oak desk,6,468.01,,Returned
+10361,2024-11-12,West,Store,Furniture,Bookshelf,2,170.46,0.1,Delivered
+10748,2024-11-12,East,Store,Textiles,Linen curtains,1,89.26,0.05,Delivered
+12304,2024-11-12,West,Store,Kitchen,Cast iron pan,1,61.48,0.1,Delivered
+11161,2024-11-13,West,Store,Furniture,Oak desk,2,419.24,0,Delivered
+11688,2024-11-13,South,Online,Textiles,Area rug,1,246.05,0.1,Delivered
+11757,2024-11-13,West,Partner,Kitchen,Cast iron pan,1,61.11,0,Delivered
+12396,2024-11-13,East,Online,Lighting,Desk lamp,4,60.59,0,Delivered
+12494,2024-11-13,West,Online,Furniture,Bookshelf,1,170.53,0.1,Delivered
+10929,2024-11-14,South,Partner,Furniture,Oak desk,1,416.63,0.1,Delivered
+12401,2024-11-14,North,Online,Lighting,Desk lamp,1,56.22,0,Delivered
+12530,2024-11-14,North,Online,Textiles,Linen curtains,2,93.53,0,Delivered
+10419,2024-11-15,North,Store,Lighting,Desk lamp,1,57.61,0,Delivered
+11545,2024-11-15,North,Online,Kitchen,Stoneware set,1,115.85,0,Delivered
+12134,2024-11-15,East,Store,Furniture,Lounge chair,1,337.89,0,Delivered
+10219,2024-11-16,East,Online,Textiles,Linen curtains,1,85.0,0,Delivered
+11082,2024-11-16,North,Online,Textiles,Wool throw,2,67.26,0,Delivered
+11697,2024-11-16,West,Store,Kitchen,Stoneware set,1,107.79,0.1,Delivered
+12273,2024-11-16,West,Online,Kitchen,Chef knife,6,87.19,0.05,Delivered
+10543,2024-11-17,East,Store,Kitchen,Cast iron pan,6,64.41,0.05,Delivered
+11259,2024-11-17,West,Online,Lighting,Floor lamp,1,131.82,0,Delivered
+11422,2024-11-17,East,Online,Furniture,Oak desk,4,411.93,0,Delivered
+11889,2024-11-17,West,Online,Furniture,Oak desk,1,450.53,0.1,Returned
+12097,2024-11-17,South,Store,Textiles,Area rug,2,249.7,0.1,Delivered
+12545,2024-11-17,East,Store,Kitchen,Stoneware set,1,117.24,0,Delivered
+10497,2024-11-18,South,Online,Kitchen,Chef knife,1,86.41,0,Delivered
+10941,2024-11-18,East,Online,Textiles,Area rug,2,224.46,0.05,Delivered
+12497,2024-11-18,West,Online,Textiles,Wool throw,2,78.14,,Delivered
+10470,2024-11-19,South,Online,Furniture,Oak desk,3,405.48,0,Delivered
+10799,2024-11-19,West,Online,Furniture,Bookshelf,2,197.27,0,Delivered
+10877,2024-11-19,East,Partner,Lighting,Pendant light,2,96.1,,Returned
+11180,2024-11-19,West,Online,Kitchen,Stoneware set,1,105.21,0.05,Returned
+11582,2024-11-19,West,Partner,Lighting,Floor lamp,1,130.34,0.2,Returned
+12021,2024-11-19,North,Partner,Furniture,Oak desk,2,439.95,0.1,Delivered
+12082,2024-11-19,North,Partner,Kitchen,Chef knife,1,92.65,0.1,Delivered
+12461,2024-11-19,West,Online,Kitchen,Stoneware set,3,103.32,0.05,Delivered
+10492,2024-11-20,North,Store,Kitchen,Cast iron pan,1,65.22,0.2,Delivered
+10869,2024-11-20,East,Online,Lighting,Desk lamp,2,60.99,0,Delivered
+11126,2024-11-20,East,Online,Lighting,Pendant light,3,95.57,0,Delivered
+11518,2024-11-20,South,Online,Kitchen,Cast iron pan,2,65.99,,Delivered
+10315,2024-11-21,East,Online,Textiles,Area rug,1,239.79,,Delivered
+10594,2024-11-21,North,Online,Kitchen,Stoneware set,1,102.99,0,Delivered
+10784,2024-11-21,East,Store,Kitchen,Cast iron pan,1,65.49,0.1,Delivered
+10802,2024-11-21,West,Store,Furniture,Oak desk,1,443.65,0.05,Delivered
+11221,2024-11-21,West,Online,Lighting,Desk lamp,2,59.66,0,Returned
+12506,2024-11-21,North,Online,Furniture,Bookshelf,1,179.5,0,Delivered
+10055,2024-11-22,South,Online,Lighting,Floor lamp,4,137.32,0,Delivered
+10544,2024-11-22,North,Online,Furniture,Bookshelf,1,200.23,0,Delivered
+10747,2024-11-22,North,Online,Kitchen,Chef knife,1,83.71,0,Delivered
+11816,2024-11-22,North,Online,Lighting,Floor lamp,1,135.48,0,Delivered
+12003,2024-11-22,West,Online,Kitchen,Stoneware set,1,103.84,0,Delivered
+11295,2024-11-23,West,Store,Textiles,Wool throw,1,75.02,0,Delivered
+11551,2024-11-23,West,Online,Furniture,Bookshelf,2,182.16,0,Delivered
+11833,2024-11-23,East,Partner,Lighting,Floor lamp,1,120.98,0,Delivered
+11902,2024-11-23,West,Online,Kitchen,Stoneware set,3,111.61,0,Delivered
+12223,2024-11-23,West,Store,Lighting,Desk lamp,2,55.75,0,Delivered
+10161,2024-11-24,East,Online,Kitchen,Chef knife,1,85.37,0,Delivered
+10234,2024-11-24,South,Partner,Furniture,Lounge chair,1,344.16,0,Delivered
+10571,2024-11-24,East,Store,Lighting,Pendant light,3,102.54,0.05,Delivered
+10755,2024-11-25,East,Online,Kitchen,Chef knife,4,84.93,0,Delivered
+10195,2024-11-26,South,Partner,Textiles,Wool throw,6,67.27,0,Delivered
+11054,2024-11-26,South,Store,Textiles,Linen curtains,3,91.0,0,Delivered
+11956,2024-11-26,East,Store,Furniture,Bookshelf,3,166.47,0,Delivered
+12152,2024-11-26,West,Online,Furniture,Bookshelf,1,192.45,0,Delivered
+10059,2024-11-27,West,Store,Kitchen,Stoneware set,4,121.9,0,Delivered
+10831,2024-11-27,East,Store,Textiles,Area rug,3,229.6,0.1,Delivered
+12232,2024-11-27,West,Online,Lighting,Pendant light,3,106.0,0,Delivered
+10342,2024-11-28,South,Store,Textiles,Wool throw,1,66.31,0.05,Delivered
+10602,2024-11-28,West,Online,Textiles,Area rug,2,239.99,0,Delivered
+11544,2024-11-28,West,Online,Textiles,Linen curtains,1,92.62,0.05,Delivered
+12253,2024-11-28,West,Online,Furniture,Bookshelf,4,175.52,0,Delivered
+12562,2024-11-28,West,Online,Lighting,Desk lamp,1,64.79,0,Delivered
+10028,2024-11-29,East,Online,Textiles,Area rug,1,245.19,0.1,Delivered
+10184,2024-11-29,South,Online,Lighting,Floor lamp,2,119.93,0.05,Delivered
+11674,2024-11-29,North,Store,Furniture,Bookshelf,1,171.7,0.2,Delivered
+10048,2024-11-30,East,Store,Lighting,Desk lamp,2,59.04,0,Delivered
+10364,2024-11-30,West,Store,Furniture,Bookshelf,2,166.86,0,Delivered
+10436,2024-11-30,East,Online,Furniture,Bookshelf,1,174.37,0.05,Delivered
+10574,2024-11-30,South,Store,Lighting,Desk lamp,4,56.87,0.1,Delivered
+11228,2024-11-30,North,Store,Furniture,Lounge chair,1,330.36,0,Delivered
+11773,2024-11-30,West,Store,Furniture,Bookshelf,1,176.02,0.2,Delivered
+12490,2024-11-30,West,Store,Lighting,Desk lamp,1,60.66,0,Delivered
+11031,2024-12-01,West,Online,Textiles,Area rug,6,264.46,0,Returned
+11116,2024-12-01,East,Store,Furniture,Bookshelf,2,189.48,0,Delivered
+11137,2024-12-01,East,Store,Furniture,Oak desk,1,387.43,0.1,Delivered
+11378,2024-12-01,South,Store,Lighting,Desk lamp,1,54.4,0,Delivered
+12259,2024-12-01,West,Online,Furniture,Bookshelf,2,197.05,0.2,Returned
+12308,2024-12-01,East,Online,Kitchen,Stoneware set,4,101.66,0.05,Delivered
+12391,2024-12-01,West,Partner,Furniture,Lounge chair,3,316.76,0.1,Delivered
+10516,2024-12-02,East,Online,Furniture,Oak desk,1,434.93,0,Delivered
+11571,2024-12-02,West,Online,Furniture,Oak desk,3,436.02,0,Delivered
+12252,2024-12-02,West,Online,Lighting,Desk lamp,2,57.51,0.05,Delivered
+10688,2024-12-03,North,Partner,Furniture,Oak desk,6,455.19,0,Delivered
+11348,2024-12-03,West,Partner,Textiles,Area rug,1,232.3,0.1,Returned
+11604,2024-12-03,East,Online,Kitchen,Chef knife,1,78.95,0,Delivered
+11651,2024-12-03,South,Online,Textiles,Area rug,1,236.19,0,Delivered
+11782,2024-12-03,South,Online,Textiles,Area rug,3,248.6,0.05,Delivered
+12390,2024-12-03,East,Online,Furniture,Oak desk,4,428.99,0,Delivered
+10369,2024-12-04,North,Online,Kitchen,Cast iron pan,4,61.41,0,Delivered
+10956,2024-12-04,North,Online,Kitchen,Stoneware set,2,111.22,0,Delivered
+10959,2024-12-04,North,Online,Kitchen,Chef knife,1,79.06,0,Delivered
+12149,2024-12-04,East,Store,Furniture,Oak desk,2,397.04,0,Delivered
+11514,2024-12-05,South,Online,Furniture,Bookshelf,1,189.43,0,Delivered
+12365,2024-12-05,West,Online,Lighting,Pendant light,1,100.02,0,Returned
+11353,2024-12-06,West,Online,Kitchen,Stoneware set,2,118.07,0,Delivered
+10680,2024-12-07,North,Online,Furniture,Lounge chair,6,329.54,0,Delivered
+10716,2024-12-07,South,Store,Kitchen,Chef knife,3,80.62,0.1,Delivered
+11135,2024-12-07,South,Online,Furniture,Lounge chair,1,290.32,0.05,Delivered
+11589,2024-12-07,East,Online,Furniture,Oak desk,4,387.87,0.05,Delivered
+11595,2024-12-08,East,Store,Furniture,Oak desk,1,467.13,0.05,Delivered
+12222,2024-12-08,West,Store,Kitchen,Cast iron pan,1,65.16,0.05,Delivered
+12580,2024-12-08,North,Online,Furniture,Oak desk,4,455.29,0.05,Delivered
+10384,2024-12-09,South,Store,Kitchen,Chef knife,6,91.87,,Delivered
+11171,2024-12-09,North,Store,Furniture,Oak desk,4,431.0,0.05,Delivered
+11184,2024-12-09,North,Online,Kitchen,Stoneware set,2,112.14,0.1,Delivered
+11722,2024-12-09,South,Store,Furniture,Bookshelf,2,191.59,0.05,Delivered
+11932,2024-12-09,North,Online,Furniture,Bookshelf,1,193.81,0.05,Delivered
+10999,2024-12-10,West,Online,Textiles,Wool throw,2,69.28,0.05,Delivered
+11139,2024-12-10,North,Online,Lighting,Desk lamp,2,55.02,0,Delivered
+11155,2024-12-10,East,Online,Furniture,Bookshelf,3,188.43,0,Delivered
+11528,2024-12-10,North,Online,Furniture,Bookshelf,1,169.4,0.2,Delivered
+12426,2024-12-10,West,Online,Kitchen,Stoneware set,1,104.38,0.05,Delivered
+10013,2024-12-11,East,Online,Lighting,Desk lamp,1,64.78,0,Delivered
+10212,2024-12-11,West,Store,Textiles,Wool throw,3,78.07,0,Delivered
+10341,2024-12-11,East,Online,Furniture,Oak desk,2,397.49,0,Delivered
+10587,2024-12-11,North,Online,Furniture,Lounge chair,1,322.23,0,Delivered
+10917,2024-12-11,South,Online,Textiles,Wool throw,1,68.42,,Delivered
+11539,2024-12-11,East,Store,Furniture,Oak desk,1,430.59,0,Delivered
+12047,2024-12-11,North,Online,Lighting,Desk lamp,1,57.54,0,Delivered
+11090,2024-12-12,West,Online,Furniture,Lounge chair,1,304.61,0.2,Delivered
+11328,2024-12-12,West,Store,Kitchen,Chef knife,1,78.32,0.1,Delivered
+11734,2024-12-12,East,Online,Furniture,Bookshelf,1,200.44,0,Delivered
+11974,2024-12-12,West,Online,Lighting,Desk lamp,1,62.93,0.1,Delivered
+12460,2024-12-12,East,Online,Furniture,Lounge chair,1,337.5,0.2,Delivered
+10092,2024-12-13,East,Store,Lighting,Pendant light,1,92.55,,Delivered
+11049,2024-12-13,East,Online,Kitchen,Chef knife,1,93.75,0,Delivered
+11857,2024-12-13,East,Online,Lighting,Floor lamp,1,121.25,0,Cancelled
+12000,2024-12-13,South,Partner,Textiles,Linen curtains,1,97.72,0,Delivered
+10073,2024-12-14,West,Online,Furniture,Lounge chair,1,345.33,0,Delivered
+10912,2024-12-14,North,Partner,Kitchen,Stoneware set,1,107.16,0,Returned
+11517,2024-12-14,North,Partner,Furniture,Bookshelf,1,176.92,0.05,Delivered
+12543,2024-12-14,North,Store,Lighting,Floor lamp,1,135.52,0.1,Delivered
+11199,2024-12-15,South,Online,Furniture,Lounge chair,4,346.08,0.1,Delivered
+12093,2024-12-15,West,Store,Furniture,Bookshelf,1,171.37,0.05,Delivered
+10710,2024-12-16,East,Online,Furniture,Bookshelf,4,195.78,0,Delivered
+11068,2024-12-16,West,Store,Furniture,Oak desk,2,454.27,0,Delivered
+11319,2024-12-16,North,Store,Furniture,Bookshelf,1,197.71,0.2,Delivered
+11577,2024-12-16,South,Store,Furniture,Lounge chair,2,347.16,0,Delivered
+11823,2024-12-16,West,Partner,Lighting,Desk lamp,1,62.3,0.2,Delivered
+11885,2024-12-16,West,Store,Textiles,Area rug,1,236.09,0,Cancelled
+11990,2024-12-16,West,Online,Lighting,Floor lamp,1,145.08,0.1,Returned
+12575,2024-12-16,South,Online,Textiles,Wool throw,1,69.25,0,Delivered
+10508,2024-12-17,West,Online,Kitchen,Chef knife,3,91.99,0,Delivered
+10894,2024-12-17,East,Online,Kitchen,Chef knife,6,95.09,0,Returned
+11925,2024-12-17,West,Online,Textiles,Area rug,1,244.27,0,Delivered
+12356,2024-12-17,North,Store,Lighting,Floor lamp,2,125.03,0.1,Delivered
+12482,2024-12-17,West,Partner,Furniture,Lounge chair,1,303.25,0,Delivered
+10542,2024-12-18,East,Store,Textiles,Linen curtains,1,88.92,0,Delivered
+10632,2024-12-18,North,Store,Furniture,Oak desk,1,442.49,0,Delivered
+10984,2024-12-18,West,Partner,Textiles,Wool throw,1,80.47,0.1,Delivered
+11397,2024-12-18,West,Online,Kitchen,Stoneware set,2,111.03,0,Delivered
+11440,2024-12-18,West,Online,Furniture,Bookshelf,1,192.82,0.05,Delivered
+10157,2024-12-19,West,Online,Lighting,Floor lamp,1,132.4,0,Delivered
+10241,2024-12-19,North,Online,Textiles,Linen curtains,1,81.65,0,Delivered
+10268,2024-12-19,North,Online,Furniture,Oak desk,1,411.59,0.05,Delivered
+10375,2024-12-19,West,Online,Kitchen,Cast iron pan,1,63.19,0.2,Delivered
+11094,2024-12-19,South,Store,Kitchen,Cast iron pan,1,67.5,0,Delivered
+11480,2024-12-19,South,Online,Textiles,Area rug,1,235.49,0,Delivered
+11890,2024-12-19,West,Online,Lighting,Pendant light,3,94.75,0.2,Delivered
+12344,2024-12-19,East,Store,Furniture,Bookshelf,2,176.65,0,Delivered
+12551,2024-12-19,South,Online,Textiles,Area rug,2,245.85,0.2,Delivered
+11435,2024-12-20,West,Online,Kitchen,Cast iron pan,4,63.27,0,Delivered
+10206,2024-12-21,North,Partner,Textiles,Wool throw,4,79.22,0,Delivered
+11887,2024-12-21,East,Online,Textiles,Wool throw,1,79.89,0.1,Delivered
+12009,2024-12-21,South,Store,Kitchen,Chef knife,1,92.28,0,Delivered
+10371,2024-12-22,North,Online,Furniture,Lounge chair,2,326.2,0.1,Delivered
+10532,2024-12-22,West,Online,Lighting,Floor lamp,1,137.04,0,Delivered
+11494,2024-12-22,West,Online,Lighting,Floor lamp,1,132.29,0,Delivered
+11761,2024-12-22,West,Store,Textiles,Linen curtains,2,89.38,,Cancelled
+11115,2024-12-23,East,Store,Furniture,Oak desk,2,433.8,0.2,Delivered
+12452,2024-12-23,East,Store,Furniture,Bookshelf,3,178.7,0,Delivered
+12564,2024-12-23,West,Online,Kitchen,Cast iron pan,2,68.39,0.1,Delivered
+11210,2024-12-24,South,Online,Lighting,Floor lamp,2,127.12,0.05,Delivered
+12179,2024-12-24,South,Online,Textiles,Area rug,2,231.93,0,Delivered
+10374,2024-12-25,West,Online,Kitchen,Stoneware set,1,117.1,0.1,Delivered
+10837,2024-12-25,West,Online,Furniture,Bookshelf,1,175.78,0,Delivered
+10884,2024-12-25,North,Online,Kitchen,Cast iron pan,2,68.92,0,Delivered
+10932,2024-12-25,East,Store,Kitchen,Cast iron pan,1,65.51,0.2,Delivered
+11781,2024-12-25,South,Online,Furniture,Bookshelf,3,200.74,0.1,Delivered
+12103,2024-12-25,East,Store,Lighting,Desk lamp,2,62.23,0.05,Delivered
+12264,2024-12-25,East,Store,Furniture,Lounge chair,3,339.71,0.1,Delivered
+10765,2024-12-26,South,Online,Kitchen,Cast iron pan,3,60.17,0,Delivered
+10994,2024-12-26,South,Store,Furniture,Oak desk,1,423.71,0,Delivered
+11174,2024-12-26,West,Store,Lighting,Floor lamp,1,122.69,0,Delivered
+11525,2024-12-26,West,Partner,Lighting,Pendant light,1,105.54,0,Delivered
+10362,2024-12-27,East,Partner,Lighting,Floor lamp,1,136.79,0.05,Delivered
+10964,2024-12-27,West,Online,Kitchen,Cast iron pan,4,70.71,0,Delivered
+11064,2024-12-27,South,Online,Lighting,Desk lamp,1,53.62,,Delivered
+12209,2024-12-27,East,Online,Textiles,Wool throw,2,66.44,0,Delivered
+12421,2024-12-27,West,Store,Kitchen,Cast iron pan,2,62.61,0.1,Delivered
+10056,2024-12-28,West,Online,Lighting,Desk lamp,3,63.09,0,Returned
+10786,2024-12-28,East,Online,Kitchen,Stoneware set,1,121.6,0.1,Delivered
+11483,2024-12-28,North,Online,Furniture,Oak desk,3,406.44,0.05,Delivered
+12296,2024-12-28,West,Partner,Kitchen,Chef knife,2,83.71,0.05,Delivered
+12447,2024-12-28,West,Online,Furniture,Bookshelf,1,198.45,0,Delivered
+12544,2024-12-28,South,Online,Kitchen,Stoneware set,4,122.41,0.1,Delivered
+10093,2024-12-29,East,Online,Furniture,Bookshelf,1,196.71,,Delivered
+11159,2024-12-29,East,Online,Kitchen,Stoneware set,4,117.29,0,Delivered
+11212,2024-12-29,South,Online,Lighting,Floor lamp,1,144.37,0,Delivered
+11243,2024-12-29,West,Online,Furniture,Bookshelf,2,182.15,0,Delivered
+11246,2024-12-29,East,Online,Textiles,Wool throw,2,79.45,0,Returned
+12038,2024-12-29,West,Online,Kitchen,Stoneware set,1,108.9,0,Delivered
+12168,2024-12-29,West,Online,Kitchen,Chef knife,4,87.74,0,Delivered
+12529,2024-12-29,West,Store,Furniture,Lounge chair,2,318.03,0.1,Delivered
+10072,2024-12-30,East,Online,Furniture,Bookshelf,1,190.65,0.05,Delivered
+11452,2024-12-30,West,Online,Lighting,Floor lamp,1,125.7,0,Delivered
+11698,2024-12-30,West,Online,Furniture,Oak desk,1,460.61,0.2,Delivered
+10201,2024-12-31,North,Partner,Kitchen,Cast iron pan,1,63.53,0,Delivered
+10204,2024-12-31,East,Store,Lighting,Floor lamp,4,142.6,0,Delivered
+10259,2024-12-31,North,Partner,Lighting,Floor lamp,1,138.44,0,Delivered
+10262,2024-12-31,East,Online,Lighting,Pendant light,1,104.22,0,Delivered
+12404,2024-12-31,South,Partner,Lighting,Pendant light,4,96.48,0.1,Delivered
+10232,2025-01-01,North,Online,Lighting,Floor lamp,1,120.51,0.05,Delivered
+12086,2025-01-02,South,Online,Lighting,Pendant light,1,105.04,,Delivered
+12119,2025-01-02,East,Store,Textiles,Area rug,1,244.97,0.1,Delivered
+12415,2025-01-02,West,Online,Furniture,Lounge chair,2,314.08,0.2,Delivered
+12484,2025-01-02,North,Online,Kitchen,Cast iron pan,1,60.4,0,Delivered
+10643,2025-01-03,West,Online,Furniture,Lounge chair,1,316.89,0.05,Delivered
+11087,2025-01-03,East,Store,Kitchen,Cast iron pan,2,71.49,0.05,Delivered
+12102,2025-01-03,West,Store,Furniture,Bookshelf,1,192.79,0.05,Delivered
+12453,2025-01-03,West,Online,Kitchen,Stoneware set,1,111.59,0,Delivered
+12473,2025-01-03,South,Online,Lighting,Floor lamp,4,132.58,0,Delivered
+10524,2025-01-04,West,Online,Lighting,Floor lamp,1,143.0,0,Delivered
+10559,2025-01-04,North,Online,Furniture,Bookshelf,1,174.9,0,Delivered
+11569,2025-01-04,South,Online,Textiles,Area rug,1,262.32,0,Delivered
+10131,2025-01-05,South,Online,Furniture,Bookshelf,2,192.76,0.1,Delivered
+10148,2025-01-05,North,Online,Textiles,Linen curtains,1,82.46,0,Delivered
+11025,2025-01-05,South,Online,Furniture,Lounge chair,3,313.83,0.05,Cancelled
+10612,2025-01-06,West,Online,Lighting,Floor lamp,1,135.71,0.1,Delivered
+11334,2025-01-06,North,Online,Furniture,Bookshelf,1,167.68,0,Delivered
+11654,2025-01-06,West,Online,Lighting,Floor lamp,6,123.62,0.05,Delivered
+12143,2025-01-06,South,Store,Textiles,Area rug,3,260.29,0.05,Delivered
+11033,2025-01-07,South,Online,Kitchen,Chef knife,1,78.47,0.2,Delivered
+11182,2025-01-07,North,Online,Lighting,Floor lamp,2,120.88,0,Delivered
+11274,2025-01-07,North,Store,Lighting,Floor lamp,1,123.95,0,Returned
+11299,2025-01-07,South,Store,Lighting,Desk lamp,1,61.9,0.05,Delivered
+10488,2025-01-08,West,Online,Lighting,Pendant light,2,99.3,0.05,Delivered
+10862,2025-01-08,North,Online,Kitchen,Cast iron pan,2,60.75,0.05,Delivered
+12538,2025-01-08,West,Online,Furniture,Bookshelf,2,180.69,0,Delivered
+10253,2025-01-09,South,Online,Lighting,Desk lamp,1,60.47,0.05,Delivered
+10577,2025-01-09,East,Online,Furniture,Bookshelf,1,184.96,0,Delivered
+12076,2025-01-09,North,Online,Furniture,Bookshelf,4,188.18,0.2,Delivered
+10576,2025-01-11,West,Online,Kitchen,Stoneware set,1,120.93,0,Delivered
+11600,2025-01-11,West,Online,Kitchen,Chef knife,1,94.03,0.05,Delivered
+11928,2025-01-11,North,Online,Furniture,Lounge chair,1,306.42,0.05,Returned
+10300,2025-01-12,West,Store,Furniture,Lounge chair,1,341.79,0,Delivered
+10668,2025-01-12,West,Online,Kitchen,Chef knife,2,87.18,0,Delivered
+10842,2025-01-12,South,Online,Kitchen,Stoneware set,1,122.88,0.2,Returned
+11175,2025-01-12,East,Online,Kitchen,Chef knife,1,88.0,0.1,Delivered
+11305,2025-01-12,West,Store,Furniture,Oak desk,2,422.27,0.1,Delivered
+10683,2025-01-13,East,Partner,Furniture,Bookshelf,2,167.95,0.2,Delivered
+11014,2025-01-13,West,Online,Textiles,Area rug,1,226.66,0.05,Delivered
+11481,2025-01-13,North,Store,Kitchen,Chef knife,1,81.93,0.05,Delivered
+11915,2025-01-13,West,Online,Kitchen,Chef knife,2,85.83,0,Delivered
+11280,2025-01-14,West,Online,Textiles,Area rug,2,235.92,0,Delivered
+11325,2025-01-14,West,Online,Textiles,Linen curtains,3,89.07,0,Delivered
+11568,2025-01-14,East,Store,Kitchen,Stoneware set,2,106.42,0,Delivered
+11108,2025-01-15,East,Store,Lighting,Desk lamp,1,55.33,0,Delivered
+10270,2025-01-16,West,Online,Lighting,Floor lamp,2,122.19,0,Delivered
+10649,2025-01-16,South,Online,Kitchen,Cast iron pan,2,61.7,0,Delivered
+10923,2025-01-16,West,Online,Textiles,Wool throw,1,73.2,0,Delivered
+11675,2025-01-16,West,Online,Kitchen,Chef knife,1,93.55,,Delivered
+12142,2025-01-16,South,Partner,Textiles,Wool throw,2,75.64,0,Delivered
+12205,2025-01-16,West,Online,Furniture,Lounge chair,4,340.95,0,Delivered
+10921,2025-01-17,North,Online,Lighting,Floor lamp,1,128.21,0,Delivered
+12100,2025-01-17,North,Store,Kitchen,Stoneware set,1,121.58,0.1,Delivered
+10039,2025-01-18,East,Store,Textiles,Area rug,1,245.12,0.05,Cancelled
+11112,2025-01-18,South,Store,Furniture,Lounge chair,3,290.54,0,Delivered
+11185,2025-01-18,South,Store,Furniture,Bookshelf,1,172.75,0,Delivered
+12212,2025-01-18,South,Store,Lighting,Desk lamp,2,58.56,0,Delivered
+10316,2025-01-19,North,Store,Kitchen,Cast iron pan,1,65.54,0,Delivered
+12234,2025-01-19,North,Online,Lighting,Floor lamp,6,144.41,0.05,Delivered
+10708,2025-01-20,South,Store,Kitchen,Cast iron pan,2,71.3,0.05,Delivered
+10954,2025-01-20,South,Online,Textiles,Area rug,2,248.81,0,Delivered
+11136,2025-01-20,North,Online,Furniture,Lounge chair,1,339.71,0,Delivered
+10171,2025-01-21,East,Online,Furniture,Lounge chair,3,340.22,0,Delivered
+11002,2025-01-21,South,Online,Lighting,Pendant light,1,89.94,0,Delivered
+12140,2025-01-21,West,Online,Textiles,Linen curtains,1,81.9,0,Delivered
+12081,2025-01-22,North,Store,Lighting,Desk lamp,1,63.66,0,Delivered
+10634,2025-01-23,North,Online,Kitchen,Chef knife,1,80.19,0,Delivered
+10714,2025-01-23,East,Store,Lighting,Desk lamp,1,63.34,0.2,Delivered
+10828,2025-01-23,West,Store,Kitchen,Cast iron pan,1,71.39,0,Delivered
+11250,2025-01-23,West,Store,Lighting,Pendant light,4,105.58,0.2,Delivered
+11111,2025-01-24,West,Online,Lighting,Floor lamp,4,133.03,0,Delivered
+11522,2025-01-24,West,Online,Textiles,Linen curtains,1,96.48,0,Delivered
+11760,2025-01-24,East,Online,Lighting,Floor lamp,1,127.59,0.05,Delivered
+12298,2025-01-24,West,Online,Furniture,Bookshelf,1,179.34,0,Delivered
+10402,2025-01-25,North,Store,Lighting,Desk lamp,3,58.67,0,Delivered
+10461,2025-01-25,West,Store,Furniture,Bookshelf,1,173.75,0,Delivered
+11260,2025-01-26,West,Online,Kitchen,Chef knife,2,86.05,0,Delivered
+12169,2025-01-26,South,Online,Textiles,Wool throw,2,77.16,0,Returned
+10166,2025-01-27,West,Online,Furniture,Oak desk,1,441.06,0.1,Delivered
+10295,2025-01-27,East,Online,Kitchen,Stoneware set,3,121.3,0.05,Delivered
+11800,2025-01-27,West,Store,Furniture,Oak desk,1,402.81,0.2,Delivered
+11842,2025-01-27,South,Online,Kitchen,Cast iron pan,2,67.37,0,Delivered
+12341,2025-01-27,North,Store,Lighting,Pendant light,1,93.09,0,Delivered
+10979,2025-01-28,West,Online,Kitchen,Stoneware set,1,113.94,0,Delivered
+11594,2025-01-28,West,Store,Lighting,Pendant light,1,98.88,0,Cancelled
+10022,2025-01-29,North,Online,Furniture,Oak desk,1,462.41,0.1,Delivered
+10666,2025-01-29,West,Online,Lighting,Pendant light,1,91.28,0,Delivered
+10924,2025-01-29,East,Store,Textiles,Wool throw,1,75.03,0.2,Delivered
+11959,2025-01-29,North,Online,Lighting,Desk lamp,3,59.61,0.1,Delivered
+12411,2025-01-29,South,Online,Kitchen,Stoneware set,1,122.58,0,Delivered
+10487,2025-01-30,West,Store,Lighting,Desk lamp,1,60.67,0.2,Delivered
+10679,2025-01-30,West,Online,Furniture,Oak desk,1,445.05,0.1,Delivered
+11001,2025-01-31,West,Store,Kitchen,Chef knife,1,85.77,,Delivered
+11013,2025-01-31,South,Store,Furniture,Lounge chair,1,292.88,0,Delivered
+11192,2025-01-31,East,Online,Kitchen,Cast iron pan,3,69.36,0,Returned
+11976,2025-01-31,West,Online,Lighting,Floor lamp,2,132.89,0.2,Delivered
+12111,2025-01-31,West,Online,Furniture,Bookshelf,6,183.64,0,Delivered
+10021,2025-02-01,West,Online,Kitchen,Chef knife,2,79.67,,Delivered
+12241,2025-02-01,North,Online,Lighting,Desk lamp,1,62.1,0,Delivered
+12419,2025-02-01,West,Store,Lighting,Floor lamp,2,122.39,0,Delivered
+12528,2025-02-01,North,Store,Kitchen,Chef knife,3,86.0,0,Delivered
+10652,2025-02-02,West,Online,Furniture,Oak desk,2,397.9,0.1,Delivered
+10390,2025-02-03,East,Store,Kitchen,Chef knife,1,80.05,0,Delivered
+10515,2025-02-03,North,Online,Furniture,Lounge chair,6,305.57,0,Delivered
+10551,2025-02-03,North,Online,Kitchen,Stoneware set,2,114.44,0,Delivered
+11471,2025-02-03,South,Online,Furniture,Bookshelf,6,187.32,0,Delivered
+10561,2025-02-04,North,Online,Furniture,Bookshelf,3,183.66,0.05,Delivered
+10913,2025-02-05,West,Online,Lighting,Pendant light,2,97.06,0,Delivered
+11630,2025-02-05,East,Partner,Kitchen,Chef knife,1,79.46,0.1,Delivered
+11875,2025-02-05,East,Online,Lighting,Pendant light,1,105.51,0,Delivered
+11998,2025-02-05,South,Online,Kitchen,Stoneware set,3,120.48,0,Delivered
+10082,2025-02-06,West,Partner,Kitchen,Chef knife,3,80.46,0,Delivered
+10687,2025-02-06,East,Partner,Kitchen,Stoneware set,1,122.71,0,Delivered
+11368,2025-02-06,West,Store,Kitchen,Cast iron pan,3,63.78,0.05,Delivered
+12412,2025-02-06,East,Online,Lighting,Floor lamp,1,138.07,0,Delivered
+12428,2025-02-06,South,Store,Lighting,Floor lamp,1,125.41,0,Delivered
+10430,2025-02-07,West,Online,Kitchen,Chef knife,4,81.47,0,Delivered
+10459,2025-02-07,North,Online,Textiles,Area rug,3,227.28,0,Delivered
+10901,2025-02-07,West,Online,Furniture,Lounge chair,2,305.59,,Delivered
+11391,2025-02-07,East,Store,Lighting,Desk lamp,1,59.33,0,Delivered
+10209,2025-02-08,South,Online,Furniture,Lounge chair,1,321.51,0,Delivered
+10254,2025-02-08,West,Online,Furniture,Oak desk,4,443.69,0,Delivered
+10622,2025-02-08,South,Store,Lighting,Pendant light,1,100.88,0.05,Delivered
+10760,2025-02-08,North,Online,Lighting,Pendant light,2,105.83,0,Delivered
+10839,2025-02-08,West,Partner,Furniture,Bookshelf,1,199.87,0,Returned
+11247,2025-02-08,South,Online,Furniture,Lounge chair,2,302.33,0,Delivered
+11884,2025-02-08,East,Online,Kitchen,Cast iron pan,1,60.7,,Delivered
+11922,2025-02-08,South,Online,Textiles,Wool throw,1,70.47,0,Delivered
+12042,2025-02-08,West,Online,Furniture,Lounge chair,1,331.53,0,Delivered
+12173,2025-02-08,East,Online,Lighting,Pendant light,3,89.57,0.1,Delivered
+10832,2025-02-09,East,Partner,Furniture,Lounge chair,1,310.93,0.1,Delivered
+10891,2025-02-09,West,Online,Textiles,Wool throw,1,68.93,0,Delivered
+10514,2025-02-10,North,Store,Furniture,Lounge chair,2,310.32,0,Delivered
+11063,2025-02-10,South,Online,Textiles,Area rug,1,225.09,0,Delivered
+11163,2025-02-10,West,Online,Kitchen,Chef knife,1,94.13,0,Delivered
+11387,2025-02-10,East,Store,Furniture,Oak desk,4,400.72,0.05,Delivered
+11478,2025-02-10,North,Online,Furniture,Oak desk,1,402.12,0,Delivered
+11581,2025-02-10,South,Partner,Furniture,Bookshelf,3,199.63,0,Delivered
+11189,2025-02-11,South,Online,Kitchen,Cast iron pan,2,70.84,0.05,Delivered
+11575,2025-02-11,East,Store,Furniture,Bookshelf,1,181.45,0,Delivered
+10473,2025-02-12,South,Online,Kitchen,Cast iron pan,2,70.75,0.05,Delivered
+10847,2025-02-12,South,Store,Furniture,Lounge chair,2,314.07,0.2,Delivered
+10931,2025-02-12,East,Online,Textiles,Linen curtains,2,95.49,0,Delivered
+12519,2025-02-12,South,Partner,Lighting,Pendant light,1,105.05,0,Delivered
+10044,2025-02-13,South,Online,Lighting,Floor lamp,2,133.36,0.1,Delivered
+10949,2025-02-14,West,Online,Textiles,Area rug,2,265.41,,Delivered
+11123,2025-02-14,West,Online,Lighting,Desk lamp,4,57.26,0,Delivered
+11401,2025-02-14,North,Online,Furniture,Lounge chair,1,329.53,0,Delivered
+11599,2025-02-14,West,Store,Kitchen,Stoneware set,2,102.1,0,Delivered
+10727,2025-02-15,West,Online,Furniture,Lounge chair,1,324.08,0,Returned
+11177,2025-02-15,West,Online,Kitchen,Chef knife,1,91.33,0,Delivered
+11485,2025-02-15,West,Online,Lighting,Desk lamp,6,63.01,0.2,Delivered
+12162,2025-02-15,West,Store,Lighting,Pendant light,1,98.03,0,Delivered
+12203,2025-02-15,East,Online,Furniture,Bookshelf,2,169.33,0,Delivered
+12249,2025-02-15,West,Online,Kitchen,Stoneware set,1,117.9,0,Delivered
+10581,2025-02-16,South,Online,Furniture,Lounge chair,4,310.84,0.1,Delivered
+11715,2025-02-16,West,Online,Furniture,Lounge chair,1,319.96,0,Delivered
+11839,2025-02-16,North,Store,Lighting,Floor lamp,1,145.15,0,Delivered
+11946,2025-02-16,North,Partner,Furniture,Bookshelf,4,199.54,0.2,Delivered
+12109,2025-02-16,North,Online,Kitchen,Stoneware set,3,104.54,0.1,Delivered
+12050,2025-02-17,East,Online,Kitchen,Chef knife,3,81.03,0,Delivered
+12358,2025-02-17,South,Online,Kitchen,Stoneware set,2,102.63,0,Delivered
+10564,2025-02-18,East,Online,Furniture,Oak desk,2,389.19,0.2,Cancelled
+10975,2025-02-18,West,Online,Kitchen,Chef knife,1,79.5,0,Delivered
+12481,2025-02-18,East,Online,Lighting,Pendant light,1,98.95,0.1,Delivered
+12550,2025-02-18,East,Online,Lighting,Desk lamp,1,57.4,0.1,Delivered
+10009,2025-02-19,South,Online,Furniture,Bookshelf,4,168.5,0,Delivered
+11149,2025-02-19,East,Online,Textiles,Wool throw,3,72.74,0.1,Returned
+11385,2025-02-19,East,Store,Kitchen,Chef knife,1,94.05,0,Delivered
+11004,2025-02-20,South,Online,Lighting,Pendant light,1,93.99,0.05,Delivered
+11670,2025-02-20,South,Partner,Lighting,Pendant light,3,90.74,0.2,Returned
+11970,2025-02-20,East,Online,Furniture,Oak desk,1,434.39,0,Delivered
+12577,2025-02-20,West,Online,Textiles,Linen curtains,1,83.24,,Delivered
+10007,2025-02-21,West,Online,Furniture,Oak desk,2,391.5,0.05,Delivered
+10495,2025-02-21,West,Store,Lighting,Pendant light,2,105.96,0,Delivered
+10947,2025-02-21,West,Online,Kitchen,Chef knife,2,84.06,0,Delivered
+11239,2025-02-21,East,Partner,Furniture,Oak desk,1,423.68,0,Delivered
+11490,2025-02-21,North,Store,Textiles,Wool throw,6,68.1,0.2,Returned
+12221,2025-02-21,East,Store,Furniture,Bookshelf,6,195.77,0,Delivered
+12600,2025-02-21,South,Online,Textiles,Area rug,2,250.89,0,Cancelled
+10216,2025-02-22,West,Online,Furniture,Lounge chair,1,299.58,0.1,Delivered
+10698,2025-02-22,South,Online,Lighting,Floor lamp,1,130.06,0,Delivered
+11106,2025-02-22,East,Online,Furniture,Bookshelf,1,186.36,,Delivered
+11752,2025-02-22,West,Online,Lighting,Desk lamp,2,59.83,0,Delivered
+12265,2025-02-22,North,Online,Furniture,Bookshelf,2,184.48,0.05,Delivered
+11830,2025-02-23,West,Partner,Furniture,Lounge chair,2,321.29,0,Returned
+10556,2025-02-24,South,Online,Furniture,Bookshelf,2,169.21,0,Delivered
+11302,2025-02-24,West,Online,Lighting,Floor lamp,2,130.67,0,Delivered
+12085,2025-02-24,West,Store,Furniture,Bookshelf,1,182.3,,Delivered
+12316,2025-02-24,West,Online,Lighting,Desk lamp,3,59.18,,Delivered
+10065,2025-02-25,North,Store,Kitchen,Stoneware set,1,115.41,0,Delivered
+10103,2025-02-25,North,Online,Kitchen,Stoneware set,2,116.44,0,Delivered
+10126,2025-02-25,West,Online,Textiles,Wool throw,2,67.66,0,Delivered
+10301,2025-02-25,West,Online,Kitchen,Chef knife,1,93.81,0.05,Delivered
+10664,2025-02-25,West,Store,Textiles,Linen curtains,2,82.72,,Delivered
+11307,2025-02-25,South,Store,Lighting,Floor lamp,6,131.71,0,Delivered
+11191,2025-02-26,West,Online,Textiles,Linen curtains,2,90.65,0.1,Delivered
+11844,2025-02-26,West,Store,Furniture,Lounge chair,1,303.02,0.2,Delivered
+12388,2025-02-26,West,Partner,Kitchen,Cast iron pan,2,64.94,0,Delivered
+10115,2025-02-27,East,Online,Kitchen,Stoneware set,2,123.07,0.05,Delivered
+11160,2025-02-27,East,Store,Kitchen,Cast iron pan,2,65.92,0,Delivered
+12180,2025-02-28,West,Store,Furniture,Lounge chair,2,294.27,0,Delivered
+11660,2025-03-01,East,Partner,Furniture,Oak desk,1,397.02,0,Delivered
+12127,2025-03-01,North,Online,Lighting,Floor lamp,2,139.9,0.1,Delivered
+10476,2025-03-02,East,Partner,Furniture,Lounge chair,1,331.84,0,Delivered
+10595,2025-03-02,West,Online,Textiles,Linen curtains,2,82.68,,Delivered
+10830,2025-03-02,West,Store,Lighting,Pendant light,1,99.32,0,Delivered
+11095,2025-03-02,East,Online,Furniture,Bookshelf,2,193.78,0,Delivered
+11283,2025-03-02,East,Partner,Textiles,Linen curtains,1,88.44,0,Delivered
+11433,2025-03-02,East,Online,Lighting,Floor lamp,3,130.44,0,Delivered
+11486,2025-03-02,South,Partner,Furniture,Oak desk,4,433.65,0,Delivered
+11631,2025-03-02,East,Online,Lighting,Desk lamp,1,63.39,0.05,Delivered
+10347,2025-03-03,East,Partner,Kitchen,Stoneware set,1,114.8,0.05,Delivered
+10452,2025-03-03,East,Partner,Textiles,Linen curtains,1,86.44,0.05,Delivered
+11081,2025-03-03,West,Online,Furniture,Bookshelf,2,170.2,0,Delivered
+11265,2025-03-03,North,Partner,Furniture,Lounge chair,6,301.01,0.1,Delivered
+12039,2025-03-03,West,Store,Furniture,Bookshelf,2,194.2,0,Delivered
+12353,2025-03-03,West,Online,Kitchen,Stoneware set,1,107.57,0.05,Delivered
+10480,2025-03-04,West,Partner,Furniture,Oak desk,1,452.15,0,Delivered
+10960,2025-03-04,South,Partner,Furniture,Oak desk,2,422.85,0,Delivered
+11335,2025-03-04,West,Online,Textiles,Wool throw,1,74.13,0.05,Delivered
+11556,2025-03-04,East,Online,Textiles,Linen curtains,1,83.78,0.2,Delivered
+12586,2025-03-04,East,Partner,Lighting,Pendant light,1,87.91,,Delivered
+10035,2025-03-05,North,Store,Furniture,Lounge chair,1,289.69,0.2,Delivered
+10139,2025-03-05,East,Online,Lighting,Pendant light,1,96.05,0.05,Delivered
+10638,2025-03-05,South,Store,Lighting,Floor lamp,3,134.93,0.05,Delivered
+10774,2025-03-05,West,Store,Furniture,Bookshelf,1,177.39,0,Delivered
+10958,2025-03-05,North,Store,Textiles,Wool throw,2,80.06,,Delivered
+11615,2025-03-05,North,Online,Furniture,Bookshelf,1,193.16,0.2,Delivered
+11923,2025-03-05,West,Online,Furniture,Lounge chair,3,296.39,0.1,Delivered
+10275,2025-03-06,West,Online,Lighting,Floor lamp,1,124.01,0,Delivered
+10764,2025-03-06,East,Partner,Lighting,Desk lamp,1,55.8,0.1,Delivered
+11676,2025-03-06,North,Partner,Kitchen,Cast iron pan,1,59.03,0.1,Delivered
+12132,2025-03-06,West,Store,Furniture,Lounge chair,2,302.33,0,Delivered
+12524,2025-03-06,North,Online,Lighting,Desk lamp,2,54.02,0.05,Delivered
+10898,2025-03-07,East,Online,Textiles,Linen curtains,6,86.95,0.1,Delivered
+11060,2025-03-07,East,Online,Kitchen,Chef knife,1,94.29,0,Delivered
+11529,2025-03-07,East,Online,Lighting,Floor lamp,4,129.98,0.1,Delivered
+11874,2025-03-07,East,Online,Lighting,Desk lamp,2,59.96,0.05,Delivered
+12115,2025-03-07,South,Online,Furniture,Lounge chair,2,285.47,0.05,Delivered
+10591,2025-03-08,North,Online,Kitchen,Cast iron pan,4,61.48,0,Delivered
+10836,2025-03-08,East,Online,Furniture,Bookshelf,4,172.12,0.1,Delivered
+11151,2025-03-08,West,Partner,Furniture,Oak desk,2,436.37,0,Delivered
+11487,2025-03-08,West,Online,Textiles,Linen curtains,6,82.62,0.2,Delivered
+10096,2025-03-09,West,Store,Furniture,Lounge chair,3,303.9,0.1,Delivered
+11428,2025-03-09,West,Online,Kitchen,Stoneware set,3,109.44,0,Delivered
+11672,2025-03-09,East,Online,Furniture,Oak desk,6,446.64,0.1,Cancelled
+10363,2025-03-10,East,Store,Kitchen,Chef knife,1,93.08,0.2,Delivered
+10447,2025-03-10,West,Online,Lighting,Floor lamp,4,126.46,0,Delivered
+11027,2025-03-10,West,Online,Textiles,Wool throw,2,78.82,0,Delivered
+10735,2025-03-11,West,Store,Lighting,Desk lamp,2,55.0,0,Delivered
+11127,2025-03-11,South,Online,Lighting,Desk lamp,1,53.4,0,Delivered
+12306,2025-03-12,West,Online,Kitchen,Chef knife,1,84.17,0.05,Delivered
+10713,2025-03-14,South,Store,Textiles,Area rug,3,248.35,0.05,Delivered
+10957,2025-03-14,North,Store,Furniture,Oak desk,6,470.3,0.1,Delivered
+11178,2025-03-14,West,Partner,Furniture,Oak desk,6,413.34,0.05,Delivered
+12139,2025-03-14,South,Online,Kitchen,Stoneware set,2,113.69,0,Delivered
+10221,2025-03-15,South,Online,Furniture,Lounge chair,1,296.09,0.05,Delivered
+10584,2025-03-15,West,Store,Furniture,Lounge chair,1,288.24,0,Returned
+11746,2025-03-15,East,Online,Kitchen,Chef knife,2,90.66,0,Delivered
+10368,2025-03-16,North,Store,Furniture,Oak desk,1,412.61,0,Delivered
+10782,2025-03-16,South,Online,Kitchen,Chef knife,1,83.32,0.05,Delivered
+11146,2025-03-16,West,Online,Furniture,Lounge chair,2,341.95,,Delivered
+11616,2025-03-16,South,Online,Textiles,Area rug,1,249.24,,Delivered
+12070,2025-03-16,East,Online,Furniture,Oak desk,2,388.04,0,Delivered
+10513,2025-03-17,East,Online,Lighting,Desk lamp,1,54.06,0,Delivered
+11809,2025-03-17,East,Online,Textiles,Wool throw,6,68.93,0,Delivered
+10344,2025-03-18,South,Online,Lighting,Desk lamp,6,63.9,0.05,Delivered
+10529,2025-03-18,East,Partner,Kitchen,Cast iron pan,2,65.25,,Delivered
+10763,2025-03-18,South,Online,Furniture,Bookshelf,1,179.13,0,Delivered
+12583,2025-03-18,West,Online,Furniture,Bookshelf,1,170.75,0,Delivered
+11929,2025-03-19,North,Online,Furniture,Lounge chair,1,300.62,0,Delivered
+12110,2025-03-19,East,Store,Kitchen,Cast iron pan,1,59.35,0,Delivered
+10116,2025-03-20,North,Store,Lighting,Floor lamp,1,145.51,0,Delivered
+10907,2025-03-20,West,Store,Furniture,Bookshelf,2,187.05,0,Delivered
+11003,2025-03-20,South,Online,Lighting,Floor lamp,4,122.77,0.1,Delivered
+11747,2025-03-20,North,Store,Furniture,Oak desk,1,441.03,0.1,Delivered
+11771,2025-03-20,East,Store,Furniture,Lounge chair,1,318.82,0.2,Delivered
+11957,2025-03-20,South,Online,Lighting,Floor lamp,2,120.76,,Delivered
+10173,2025-03-21,West,Online,Lighting,Pendant light,2,100.28,0,Delivered
+10290,2025-03-21,West,Online,Lighting,Pendant light,1,99.15,0.1,Delivered
+11058,2025-03-21,West,Partner,Kitchen,Stoneware set,6,109.29,0,Delivered
+11133,2025-03-21,West,Online,Kitchen,Cast iron pan,1,66.8,0,Delivered
+12371,2025-03-21,South,Online,Kitchen,Cast iron pan,1,60.49,0,Delivered
+12442,2025-03-21,East,Store,Lighting,Floor lamp,3,133.31,0,Delivered
+10200,2025-03-22,East,Store,Furniture,Bookshelf,1,195.34,0.2,Delivered
+12052,2025-03-22,North,Store,Kitchen,Chef knife,1,90.01,0,Delivered
+10746,2025-03-23,West,Store,Furniture,Oak desk,3,399.92,0,Delivered
+12458,2025-03-23,West,Online,Kitchen,Chef knife,1,91.19,0,Delivered
+11105,2025-03-24,West,Online,Kitchen,Stoneware set,4,101.25,0.1,Delivered
+11315,2025-03-24,South,Online,Kitchen,Chef knife,3,81.63,0,Delivered
+11461,2025-03-24,North,Partner,Kitchen,Cast iron pan,1,68.74,0,Returned
+10563,2025-03-25,West,Store,Kitchen,Cast iron pan,2,62.97,0,Delivered
+10651,2025-03-25,East,Online,Kitchen,Chef knife,2,88.37,0,Cancelled
+11664,2025-03-25,East,Online,Kitchen,Stoneware set,4,106.8,,Delivered
+12317,2025-03-25,West,Online,Furniture,Bookshelf,1,195.26,0,Delivered
+12464,2025-03-25,North,Online,Furniture,Bookshelf,1,191.91,0.2,Delivered
+10026,2025-03-26,North,Online,Textiles,Wool throw,2,74.25,0,Delivered
+10208,2025-03-26,South,Online,Textiles,Area rug,2,238.41,0.2,Delivered
+11044,2025-03-26,East,Store,Textiles,Linen curtains,1,96.32,0.2,Delivered
+11169,2025-03-26,East,Online,Furniture,Bookshelf,1,170.08,,Returned
+11476,2025-03-26,East,Online,Kitchen,Cast iron pan,4,60.64,0,Delivered
+12294,2025-03-26,South,Online,Textiles,Linen curtains,2,88.75,0,Delivered
+10310,2025-03-27,East,Store,Kitchen,Stoneware set,1,108.73,0,Delivered
+11186,2025-03-27,North,Store,Furniture,Oak desk,4,409.26,0,Delivered
+10102,2025-03-28,East,Online,Textiles,Wool throw,2,77.44,0,Delivered
+10737,2025-03-28,West,Store,Furniture,Lounge chair,1,337.11,0,Delivered
+10893,2025-03-28,West,Online,Textiles,Area rug,1,263.73,0,Delivered
+10909,2025-03-28,South,Store,Textiles,Wool throw,4,70.53,0.05,Delivered
+11603,2025-03-28,East,Store,Kitchen,Chef knife,1,93.04,0,Delivered
+11964,2025-03-28,East,Store,Furniture,Bookshelf,1,196.7,0,Delivered
+10699,2025-03-29,East,Store,Lighting,Desk lamp,1,62.02,0,Delivered
+11686,2025-03-29,South,Online,Furniture,Lounge chair,4,324.77,0,Delivered
+12028,2025-03-29,North,Store,Textiles,Linen curtains,1,82.51,0,Delivered
+10575,2025-03-30,West,Online,Kitchen,Cast iron pan,3,68.95,0.05,Delivered
+10700,2025-03-31,South,Online,Kitchen,Cast iron pan,4,63.0,0,Delivered
+11294,2025-03-31,East,Store,Furniture,Bookshelf,1,192.68,0,Delivered
+11614,2025-03-31,West,Online,Kitchen,Chef knife,2,89.65,0.05,Delivered
+11821,2025-03-31,South,Online,Furniture,Bookshelf,1,178.99,0,Delivered
+10027,2025-04-01,North,Online,Furniture,Bookshelf,1,169.12,0,Delivered
+10327,2025-04-01,South,Online,Lighting,Desk lamp,1,58.42,0,Delivered
+11644,2025-04-01,East,Online,Lighting,Pendant light,3,102.47,0.05,Delivered
+12120,2025-04-01,East,Online,Kitchen,Stoneware set,2,105.71,0.1,Delivered
+12347,2025-04-01,North,Store,Kitchen,Cast iron pan,1,66.69,0.05,Delivered
+12360,2025-04-01,West,Store,Lighting,Floor lamp,2,121.21,0,Delivered
+10334,2025-04-02,West,Store,Furniture,Bookshelf,2,176.74,0,Delivered
+10642,2025-04-02,South,Online,Kitchen,Cast iron pan,1,70.9,0,Delivered
+11562,2025-04-02,West,Store,Furniture,Bookshelf,2,192.9,0,Delivered
+10540,2025-04-03,East,Online,Textiles,Area rug,1,252.68,0,Delivered
+10625,2025-04-03,East,Store,Kitchen,Stoneware set,1,103.89,0.1,Delivered
+10838,2025-04-03,North,Store,Kitchen,Chef knife,1,79.48,0.05,Delivered
+10904,2025-04-03,South,Online,Furniture,Oak desk,4,457.9,0,Delivered
+11953,2025-04-03,East,Partner,Furniture,Bookshelf,3,197.22,0,Delivered
+12046,2025-04-03,North,Online,Textiles,Area rug,2,231.31,0,Delivered
+12474,2025-04-03,North,Store,Kitchen,Cast iron pan,2,65.6,0,Returned
+10078,2025-04-04,West,Online,Lighting,Floor lamp,1,131.91,0,Returned
+10650,2025-04-04,West,Online,Lighting,Pendant light,6,87.59,0.2,Delivered
+11229,2025-04-04,South,Online,Kitchen,Cast iron pan,1,66.77,0,Delivered
+11278,2025-04-04,North,Store,Kitchen,Cast iron pan,1,61.59,0.2,Delivered
+11309,2025-04-04,North,Online,Lighting,Floor lamp,3,134.55,0,Delivered
+11405,2025-04-04,East,Online,Furniture,Bookshelf,2,172.51,0,Delivered
+11484,2025-04-04,East,Online,Lighting,Pendant light,1,95.78,,Delivered
+11723,2025-04-04,North,Online,Furniture,Lounge chair,1,319.2,0.05,Delivered
+11904,2025-04-04,West,Store,Furniture,Lounge chair,3,341.37,0,Delivered
+12321,2025-04-04,West,Store,Lighting,Desk lamp,2,55.04,0.05,Delivered
+12457,2025-04-04,North,Online,Kitchen,Cast iron pan,3,67.87,0,Delivered
+12542,2025-04-04,East,Store,Furniture,Bookshelf,1,195.39,,Delivered
+10676,2025-04-05,South,Online,Textiles,Area rug,2,241.01,0,Delivered
+10778,2025-04-05,North,Online,Furniture,Bookshelf,2,166.92,0,Delivered
+11430,2025-04-05,West,Store,Kitchen,Chef knife,3,95.16,0,Delivered
+11510,2025-04-05,South,Online,Lighting,Pendant light,1,91.46,0.05,Delivered
+11971,2025-04-05,East,Online,Textiles,Wool throw,3,73.67,0.05,Delivered
+12569,2025-04-05,North,Online,Lighting,Pendant light,1,99.8,0,Cancelled
+10176,2025-04-06,South,Partner,Lighting,Desk lamp,1,63.41,0,Delivered
+10762,2025-04-06,East,Online,Lighting,Desk lamp,3,57.24,0,Returned
+10793,2025-04-06,South,Online,Furniture,Bookshelf,1,189.29,0,Delivered
+12237,2025-04-06,North,Online,Kitchen,Cast iron pan,6,67.96,0.1,Delivered
+10218,2025-04-07,East,Partner,Kitchen,Chef knife,2,86.99,0.05,Delivered
+10780,2025-04-07,East,Online,Lighting,Floor lamp,2,130.59,0,Delivered
+11100,2025-04-07,East,Online,Furniture,Bookshelf,1,179.19,0.2,Delivered
+11143,2025-04-07,North,Store,Kitchen,Cast iron pan,1,61.45,0.2,Delivered
+10127,2025-04-08,West,Online,Kitchen,Cast iron pan,1,61.47,0.1,Cancelled
+10178,2025-04-08,North,Online,Kitchen,Chef knife,2,88.55,0,Delivered
+10225,2025-04-08,West,Online,Kitchen,Cast iron pan,1,60.44,0,Delivered
+11286,2025-04-09,West,Online,Lighting,Floor lamp,1,133.58,0,Delivered
+11961,2025-04-09,South,Store,Furniture,Oak desk,1,406.11,0,Returned
+10672,2025-04-10,North,Online,Lighting,Pendant light,1,89.15,0,Delivered
+10983,2025-04-10,East,Store,Lighting,Pendant light,1,93.66,0,Delivered
+11109,2025-04-10,South,Online,Furniture,Bookshelf,1,197.95,0.2,Delivered
+11897,2025-04-10,West,Store,Furniture,Lounge chair,2,338.46,0,Delivered
+10003,2025-04-11,East,Store,Textiles,Wool throw,1,74.13,0,Delivered
+10313,2025-04-11,South,Online,Furniture,Bookshelf,1,178.77,0.05,Delivered
+11552,2025-04-11,North,Online,Kitchen,Chef knife,1,80.1,0.1,Returned
+12037,2025-04-11,North,Partner,Textiles,Area rug,3,241.26,,Delivered
+12487,2025-04-11,East,Partner,Furniture,Oak desk,6,406.2,0,Delivered
+10188,2025-04-12,North,Store,Furniture,Bookshelf,2,173.2,0,Delivered
+10597,2025-04-12,East,Online,Furniture,Lounge chair,1,317.21,0,Delivered
+11398,2025-04-12,East,Store,Lighting,Desk lamp,4,54.3,0,Delivered
+12208,2025-04-12,North,Online,Textiles,Area rug,1,232.88,0.2,Delivered
+11167,2025-04-13,South,Store,Furniture,Lounge chair,1,301.98,0,Delivered
+11222,2025-04-13,East,Online,Furniture,Oak desk,1,405.22,0.05,Returned
+12121,2025-04-13,West,Store,Textiles,Area rug,6,261.63,0,Delivered
+12176,2025-04-13,North,Online,Furniture,Lounge chair,2,341.37,0,Delivered
+11739,2025-04-14,West,Online,Lighting,Floor lamp,1,128.27,0,Delivered
+10276,2025-04-15,South,Online,Lighting,Desk lamp,1,56.25,0.2,Delivered
+11882,2025-04-15,West,Online,Textiles,Wool throw,2,71.98,0,Delivered
+12438,2025-04-15,East,Online,Furniture,Bookshelf,1,180.4,0.1,Delivered
+11933,2025-04-16,East,Store,Lighting,Floor lamp,2,128.38,,Delivered
+10881,2025-04-17,South,Store,Furniture,Oak desk,3,436.71,0.2,Cancelled
+11300,2025-04-17,West,Online,Furniture,Bookshelf,1,171.1,0,Returned
+11388,2025-04-17,West,Online,Furniture,Oak desk,2,446.19,0.05,Delivered
+11691,2025-04-17,South,Partner,Furniture,Lounge chair,1,325.52,0,Returned
+12245,2025-04-17,North,Online,Textiles,Area rug,1,233.52,0.2,Delivered
+10819,2025-04-18,South,Store,Kitchen,Cast iron pan,1,67.17,0,Delivered
+11935,2025-04-18,North,Store,Furniture,Oak desk,1,435.72,0,Delivered
+11989,2025-04-18,East,Online,Kitchen,Chef knife,2,81.66,0,Delivered
+10070,2025-04-19,North,Online,Furniture,Bookshelf,6,175.63,0,Delivered
+10089,2025-04-19,East,Online,Lighting,Desk lamp,3,64.33,0,Delivered
+10536,2025-04-19,West,Online,Lighting,Pendant light,3,90.47,0,Delivered
+10789,2025-04-19,North,Store,Lighting,Pendant light,2,87.54,0,Delivered
+11093,2025-04-19,South,Online,Furniture,Oak desk,1,424.44,,Delivered
+12278,2025-04-19,East,Store,Lighting,Floor lamp,3,142.76,0,Delivered
+10214,2025-04-20,North,Store,Kitchen,Cast iron pan,1,66.83,0,Delivered
+10395,2025-04-20,West,Online,Textiles,Linen curtains,2,96.13,0,Delivered
+12126,2025-04-20,North,Store,Lighting,Floor lamp,4,129.15,0,Returned
+12164,2025-04-20,West,Online,Kitchen,Chef knife,1,85.4,0,Delivered
+12557,2025-04-20,North,Store,Kitchen,Stoneware set,1,108.92,0.2,Delivered
+10519,2025-04-21,North,Online,Furniture,Oak desk,1,456.69,0.05,Delivered
+11367,2025-04-21,North,Online,Furniture,Lounge chair,1,343.26,0.05,Delivered
+11918,2025-04-21,West,Store,Furniture,Lounge chair,1,344.97,0,Delivered
+10682,2025-04-22,West,Online,Furniture,Bookshelf,1,177.93,0,Delivered
+10857,2025-04-22,East,Store,Kitchen,Chef knife,3,89.64,0,Delivered
+11787,2025-04-22,North,Online,Lighting,Pendant light,1,91.22,0.1,Delivered
+11820,2025-04-22,South,Partner,Lighting,Floor lamp,1,140.76,0,Delivered
+12135,2025-04-22,North,Store,Kitchen,Stoneware set,1,119.74,0.1,Delivered
+11088,2025-04-23,West,Online,Furniture,Lounge chair,1,302.99,0,Delivered
+11659,2025-04-24,North,Online,Textiles,Area rug,2,265.26,0,Delivered
+11881,2025-04-24,East,Online,Furniture,Lounge chair,1,303.73,0,Returned
+11977,2025-04-24,West,Online,Furniture,Lounge chair,1,295.43,0.05,Delivered
+12189,2025-04-24,South,Store,Kitchen,Stoneware set,1,110.27,0.1,Cancelled
+10322,2025-04-25,East,Online,Lighting,Floor lamp,4,131.04,0,Delivered
+10843,2025-04-25,South,Store,Furniture,Oak desk,1,439.47,0,Delivered
+11850,2025-04-25,South,Store,Kitchen,Cast iron pan,3,64.93,0,Delivered
+11871,2025-04-25,East,Online,Furniture,Lounge chair,4,345.17,0.2,Delivered
+12225,2025-04-25,South,Online,Textiles,Linen curtains,1,97.23,0.1,Delivered
+10020,2025-04-26,West,Store,Furniture,Bookshelf,1,198.33,0,Delivered
+10356,2025-04-26,South,Store,Kitchen,Stoneware set,6,120.52,0,Delivered
+10967,2025-04-26,East,Partner,Furniture,Bookshelf,1,172.89,0,Delivered
+11429,2025-04-26,South,Online,Furniture,Bookshelf,4,197.28,0,Delivered
+10730,2025-04-27,West,Partner,Furniture,Lounge chair,1,343.41,0,Delivered
+10851,2025-04-27,West,Online,Furniture,Bookshelf,1,199.83,0,Delivered
+11225,2025-04-27,East,Online,Lighting,Pendant light,1,103.6,0.05,Delivered
+11337,2025-04-27,West,Partner,Kitchen,Cast iron pan,2,66.69,0,Delivered
+11553,2025-04-27,West,Store,Kitchen,Stoneware set,2,102.0,0,Delivered
+10596,2025-04-28,East,Online,Furniture,Oak desk,3,458.85,0.05,Delivered
+11313,2025-04-28,West,Online,Furniture,Bookshelf,2,199.87,0.2,Delivered
+11424,2025-04-28,West,Online,Lighting,Floor lamp,2,128.33,0.05,Delivered
+12334,2025-04-28,North,Online,Furniture,Lounge chair,1,295.29,0,Delivered
+10100,2025-04-29,East,Online,Textiles,Linen curtains,1,87.81,0,Delivered
+11740,2025-04-29,East,Online,Textiles,Wool throw,1,78.38,0.05,Delivered
+11879,2025-04-29,West,Store,Lighting,Pendant light,1,97.3,0.1,Delivered
+12536,2025-04-29,West,Online,Furniture,Bookshelf,1,165.71,0.2,Delivered
+10827,2025-04-30,West,Online,Kitchen,Stoneware set,3,116.14,0.1,Delivered
+10972,2025-04-30,North,Partner,Lighting,Desk lamp,1,60.68,0.05,Delivered
+11234,2025-04-30,East,Partner,Kitchen,Cast iron pan,1,67.21,0.2,Delivered
+12369,2025-04-30,West,Online,Textiles,Area rug,4,236.37,0.05,Delivered
+10257,2025-05-01,North,Online,Furniture,Oak desk,6,393.93,0,Delivered
+10439,2025-05-01,West,Online,Kitchen,Cast iron pan,1,71.31,,Delivered
+10767,2025-05-01,North,Online,Furniture,Oak desk,4,447.18,0,Delivered
+12113,2025-05-01,South,Store,Furniture,Lounge chair,3,340.15,0,Delivered
+12182,2025-05-01,North,Store,Kitchen,Cast iron pan,1,62.18,0,Delivered
+12574,2025-05-01,South,Online,Furniture,Lounge chair,2,292.42,0,Delivered
+11356,2025-05-02,North,Online,Textiles,Wool throw,1,68.63,0.1,Delivered
+11777,2025-05-02,East,Online,Furniture,Lounge chair,2,310.05,0.05,Delivered
+11807,2025-05-02,West,Online,Kitchen,Cast iron pan,3,63.4,0.2,Delivered
+10211,2025-05-03,South,Online,Textiles,Area rug,2,226.04,0,Returned
+10477,2025-05-03,North,Partner,Kitchen,Stoneware set,2,117.91,0.2,Delivered
+10630,2025-05-03,West,Online,Textiles,Linen curtains,2,92.81,0,Delivered
+11316,2025-05-03,North,Online,Kitchen,Stoneware set,1,111.11,0,Delivered
+11898,2025-05-03,North,Online,Lighting,Floor lamp,1,136.14,0,Returned
+12476,2025-05-03,West,Online,Textiles,Area rug,3,228.36,,Delivered
+10320,2025-05-04,North,Store,Furniture,Bookshelf,6,196.26,0,Delivered
+10709,2025-05-04,East,Online,Kitchen,Chef knife,1,93.77,0,Delivered
+11327,2025-05-04,West,Online,Furniture,Oak desk,1,419.11,0,Cancelled
+11523,2025-05-04,West,Online,Textiles,Wool throw,4,77.98,0,Delivered
+11607,2025-05-04,West,Store,Lighting,Desk lamp,3,54.59,0,Delivered
+10159,2025-05-05,East,Store,Kitchen,Cast iron pan,2,67.79,0,Delivered
+10511,2025-05-05,East,Store,Textiles,Wool throw,1,68.61,0.2,Delivered
+11036,2025-05-05,North,Store,Furniture,Oak desk,3,423.1,0,Delivered
+11513,2025-05-05,West,Online,Lighting,Floor lamp,2,141.55,0.2,Delivered
+11549,2025-05-05,South,Online,Textiles,Area rug,1,267.06,0,Delivered
+12136,2025-05-05,North,Store,Furniture,Bookshelf,1,180.41,0.05,Delivered
+11742,2025-05-06,North,Partner,Furniture,Lounge chair,1,341.89,0.05,Delivered
+11622,2025-05-07,East,Store,Furniture,Bookshelf,1,183.54,0,Delivered
+11732,2025-05-08,West,Online,Textiles,Linen curtains,4,82.3,0,Delivered
+11741,2025-05-08,North,Online,Kitchen,Stoneware set,1,105.81,0.05,Cancelled
+11860,2025-05-08,South,Partner,Furniture,Bookshelf,1,165.67,0,Delivered
+12160,2025-05-08,West,Partner,Textiles,Wool throw,2,68.02,0,Delivered
+11183,2025-05-09,East,Online,Lighting,Floor lamp,1,124.32,0,Delivered
+10155,2025-05-10,North,Online,Kitchen,Stoneware set,1,103.28,0.05,Delivered
+10813,2025-05-10,North,Online,Lighting,Floor lamp,1,124.37,0.05,Delivered
+10818,2025-05-10,East,Store,Lighting,Floor lamp,1,124.86,0,Delivered
+11355,2025-05-10,West,Online,Lighting,Pendant light,1,98.8,0,Delivered
+12582,2025-05-10,West,Partner,Furniture,Bookshelf,1,173.72,0.1,Delivered
+10484,2025-05-11,East,Online,Furniture,Oak desk,2,396.86,0,Delivered
+10685,2025-05-11,West,Store,Lighting,Floor lamp,1,138.47,0,Delivered
+12546,2025-05-11,North,Store,Kitchen,Stoneware set,1,114.75,0.2,Delivered
+10090,2025-05-12,North,Partner,Lighting,Desk lamp,1,61.85,0.2,Delivered
+10287,2025-05-12,North,Store,Textiles,Linen curtains,3,82.49,0.05,Delivered
+11677,2025-05-12,West,Store,Lighting,Desk lamp,3,59.64,0,Delivered
+11819,2025-05-12,West,Online,Furniture,Oak desk,1,457.47,0,Delivered
+12138,2025-05-12,West,Online,Furniture,Lounge chair,2,308.94,0,Delivered
+12314,2025-05-12,East,Online,Furniture,Bookshelf,1,198.7,0.2,Returned
+10922,2025-05-13,South,Partner,Furniture,Oak desk,6,397.24,0,Delivered
+11333,2025-05-13,West,Online,Lighting,Desk lamp,2,54.01,0,Delivered
+12402,2025-05-13,East,Online,Furniture,Bookshelf,2,171.99,0.2,Delivered
+10659,2025-05-14,South,Online,Furniture,Lounge chair,4,322.92,0,Returned
+11065,2025-05-14,West,Online,Kitchen,Stoneware set,1,101.94,,Delivered
+10550,2025-05-15,East,Online,Furniture,Bookshelf,1,191.09,0.1,Delivered
+10653,2025-05-15,East,Store,Furniture,Lounge chair,1,304.47,0,Delivered
+11195,2025-05-15,West,Partner,Furniture,Lounge chair,1,333.98,,Delivered
+11268,2025-05-15,West,Online,Furniture,Bookshelf,6,170.96,0.1,Delivered
+11753,2025-05-15,North,Store,Furniture,Lounge chair,1,334.78,0,Delivered
+11855,2025-05-15,West,Partner,Kitchen,Cast iron pan,1,67.95,0,Delivered
+10041,2025-05-16,North,Store,Lighting,Desk lamp,4,61.14,0,Delivered
+10101,2025-05-16,West,Online,Lighting,Pendant light,1,96.39,0,Delivered
+11791,2025-05-16,North,Online,Lighting,Pendant light,2,98.09,0,Delivered
+10002,2025-05-17,North,Online,Lighting,Floor lamp,2,123.06,0,Delivered
+10410,2025-05-17,North,Online,Lighting,Floor lamp,2,133.6,0.2,Delivered
+10586,2025-05-17,West,Store,Kitchen,Chef knife,1,89.0,0.2,Delivered
+10661,2025-05-17,North,Online,Kitchen,Stoneware set,1,108.88,0,Delivered
+10973,2025-05-17,East,Online,Textiles,Wool throw,3,76.03,0.1,Delivered
+11993,2025-05-17,South,Online,Lighting,Pendant light,1,91.41,,Delivered
+10130,2025-05-18,West,Store,Lighting,Floor lamp,1,136.39,0,Delivered
+10312,2025-05-18,West,Online,Furniture,Bookshelf,3,196.48,0,Delivered
+11560,2025-05-18,West,Online,Lighting,Pendant light,1,89.47,0,Cancelled
+10277,2025-05-19,South,Online,Furniture,Lounge chair,1,320.48,0,Returned
+10382,2025-05-19,South,Online,Furniture,Bookshelf,3,175.74,,Delivered
+11703,2025-05-19,West,Online,Lighting,Desk lamp,6,53.55,0,Delivered
+10607,2025-05-20,East,Online,Furniture,Oak desk,2,425.21,0,Delivered
+10518,2025-05-21,North,Online,Kitchen,Cast iron pan,1,62.63,0.05,Delivered
+11290,2025-05-21,East,Online,Lighting,Floor lamp,1,135.87,0.1,Returned
+10534,2025-05-22,West,Store,Lighting,Desk lamp,1,55.0,0,Delivered
+11451,2025-05-22,West,Online,Furniture,Bookshelf,3,199.18,0.1,Delivered
+11938,2025-05-22,West,Online,Lighting,Pendant light,1,101.64,0,Returned
+10107,2025-05-23,East,Store,Kitchen,Cast iron pan,4,62.11,0,Delivered
+10859,2025-05-23,North,Online,Furniture,Oak desk,4,458.97,,Cancelled
+10918,2025-05-23,East,Online,Furniture,Oak desk,1,407.11,0,Delivered
+11252,2025-05-23,East,Store,Lighting,Desk lamp,1,55.67,,Delivered
+12107,2025-05-23,East,Online,Kitchen,Chef knife,1,82.08,0.05,Delivered
+12376,2025-05-23,East,Online,Furniture,Bookshelf,4,194.42,0.1,Delivered
+12515,2025-05-23,North,Partner,Textiles,Area rug,1,221.69,0,Delivered
+11465,2025-05-24,South,Online,Furniture,Oak desk,2,412.88,0,Delivered
+11488,2025-05-24,South,Online,Lighting,Pendant light,6,93.56,0.05,Delivered
+11618,2025-05-24,North,Online,Furniture,Lounge chair,1,296.91,0.05,Delivered
+11649,2025-05-24,North,Store,Furniture,Oak desk,1,449.2,,Delivered
+12188,2025-05-24,West,Online,Kitchen,Cast iron pan,1,70.13,0,Delivered
+10142,2025-05-25,West,Online,Lighting,Floor lamp,6,124.38,0,Returned
+10394,2025-05-25,South,Online,Furniture,Lounge chair,2,293.03,0,Delivered
+11714,2025-05-25,North,Store,Kitchen,Stoneware set,2,115.95,0,Delivered
+11721,2025-05-25,North,Store,Furniture,Bookshelf,1,199.09,0,Delivered
+11772,2025-05-25,North,Store,Lighting,Desk lamp,1,59.29,0,Delivered
+11804,2025-05-25,West,Partner,Kitchen,Cast iron pan,6,63.3,,Delivered
+12525,2025-05-25,North,Online,Textiles,Wool throw,1,72.05,0,Delivered
+12548,2025-05-25,North,Online,Kitchen,Stoneware set,2,119.13,0,Returned
+10162,2025-05-26,East,Store,Furniture,Bookshelf,3,180.76,0.05,Delivered
+10914,2025-05-26,North,Store,Textiles,Linen curtains,1,97.17,0.1,Returned
+11838,2025-05-26,West,Store,Lighting,Desk lamp,1,58.01,0.1,Delivered
+11802,2025-05-27,East,Store,Textiles,Wool throw,3,79.26,0.2,Returned
+10113,2025-05-28,East,Store,Lighting,Pendant light,2,96.76,0,Delivered
+10438,2025-05-28,West,Online,Kitchen,Chef knife,2,88.81,0,Delivered
+10749,2025-05-28,South,Store,Kitchen,Stoneware set,2,115.03,0.05,Delivered
+10872,2025-05-28,North,Online,Furniture,Bookshelf,1,196.17,0.05,Delivered
+11339,2025-05-28,East,Online,Kitchen,Stoneware set,2,108.18,0.05,Delivered
+11530,2025-05-28,East,Online,Kitchen,Stoneware set,2,120.97,0.05,Delivered
+12187,2025-05-28,West,Partner,Textiles,Area rug,2,232.42,0,Delivered
+10616,2025-05-29,West,Online,Furniture,Bookshelf,1,201.12,0,Delivered
+10785,2025-05-29,West,Online,Lighting,Pendant light,2,92.74,0,Returned
+11516,2025-05-29,East,Online,Kitchen,Stoneware set,2,109.0,0.05,Delivered
+11704,2025-05-29,West,Online,Textiles,Linen curtains,1,91.63,0,Delivered
+11797,2025-05-29,South,Partner,Lighting,Desk lamp,2,58.63,0.1,Delivered
+10804,2025-05-30,North,Store,Furniture,Oak desk,2,470.15,0,Delivered
+11474,2025-05-30,North,Online,Lighting,Desk lamp,3,61.24,0,Delivered
+10220,2025-05-31,West,Online,Furniture,Oak desk,1,438.87,,Delivered
+12122,2025-05-31,South,Online,Lighting,Pendant light,6,100.21,0,Delivered
+12312,2025-05-31,East,Store,Lighting,Floor lamp,1,132.35,0,Returned
+12552,2025-05-31,East,Online,Textiles,Linen curtains,2,87.91,0,Delivered
+12533,2025-06-01,South,Partner,Furniture,Lounge chair,2,295.14,0,Delivered
+11217,2025-06-02,East,Online,Furniture,Lounge chair,2,329.04,0,Delivered
+11262,2025-06-02,West,Online,Furniture,Oak desk,3,403.2,0,Delivered
+12441,2025-06-02,East,Store,Lighting,Pendant light,1,102.41,0,Delivered
+10001,2025-06-03,North,Online,Furniture,Lounge chair,1,336.46,0,Delivered
+10781,2025-06-03,West,Online,Lighting,Floor lamp,2,127.11,0,Delivered
+10824,2025-06-03,East,Online,Kitchen,Cast iron pan,1,68.99,0.2,Cancelled
+12587,2025-06-03,West,Online,Lighting,Pendant light,1,97.9,0,Delivered
+10408,2025-06-04,South,Online,Textiles,Linen curtains,1,81.33,0,Delivered
+10474,2025-06-04,East,Store,Lighting,Pendant light,1,89.15,0,Delivered
+12520,2025-06-04,East,Online,Kitchen,Cast iron pan,1,63.53,0,Delivered
+10337,2025-06-05,South,Store,Furniture,Lounge chair,1,342.85,0,Delivered
+11360,2025-06-05,South,Store,Textiles,Linen curtains,1,89.89,0,Returned
+10562,2025-06-06,North,Online,Furniture,Bookshelf,2,170.45,0,Delivered
+10970,2025-06-06,North,Online,Kitchen,Cast iron pan,6,67.41,0.05,Delivered
+12354,2025-06-06,South,Online,Textiles,Area rug,4,228.52,0,Delivered
+10349,2025-06-07,West,Online,Furniture,Lounge chair,4,327.73,0.05,Delivered
+11138,2025-06-07,North,Store,Furniture,Bookshelf,3,181.53,0.1,Delivered
+11567,2025-06-07,West,Partner,Kitchen,Chef knife,1,80.07,0.05,Returned
+10358,2025-06-08,East,Online,Furniture,Bookshelf,4,179.63,0,Delivered
+10569,2025-06-08,South,Online,Textiles,Wool throw,1,77.85,0.1,Returned
+10671,2025-06-08,West,Online,Kitchen,Cast iron pan,1,61.94,0,Delivered
+10754,2025-06-08,North,Store,Furniture,Bookshelf,2,200.11,0.1,Delivered
+11671,2025-06-08,West,Store,Furniture,Lounge chair,1,312.77,0.05,Delivered
+12144,2025-06-08,East,Online,Textiles,Wool throw,3,71.83,0,Delivered
+12498,2025-06-08,South,Online,Textiles,Area rug,2,264.71,0,Delivered
+10355,2025-06-09,West,Online,Textiles,Linen curtains,1,92.44,0.1,Delivered
+10633,2025-06-09,North,Online,Lighting,Floor lamp,1,134.88,0,Delivered
+11130,2025-06-09,East,Store,Furniture,Bookshelf,2,177.31,0,Delivered
+11585,2025-06-09,East,Online,Furniture,Lounge chair,1,321.87,0,Delivered
+12214,2025-06-09,West,Online,Kitchen,Cast iron pan,2,61.17,0.05,Delivered
+12590,2025-06-09,North,Online,Furniture,Lounge chair,4,332.18,0,Delivered
+10077,2025-06-10,East,Online,Lighting,Floor lamp,1,121.7,0,Delivered
+11690,2025-06-10,South,Online,Lighting,Floor lamp,1,126.09,0.2,Delivered
+10835,2025-06-11,South,Partner,Furniture,Bookshelf,1,174.0,0,Delivered
+11016,2025-06-11,South,Partner,Lighting,Floor lamp,1,139.99,,Delivered
+11084,2025-06-11,West,Online,Lighting,Pendant light,1,95.37,0,Delivered
+11384,2025-06-11,North,Online,Furniture,Bookshelf,1,166.89,0,Delivered
+12417,2025-06-11,West,Online,Textiles,Linen curtains,1,84.31,0,Delivered
+10138,2025-06-12,West,Store,Kitchen,Cast iron pan,2,67.09,0,Delivered
+10377,2025-06-12,West,Store,Lighting,Pendant light,2,103.61,0,Delivered
+10883,2025-06-12,East,Partner,Furniture,Bookshelf,2,192.78,0,Delivered
+11007,2025-06-12,South,Online,Textiles,Area rug,6,256.49,0,Delivered
+12303,2025-06-12,West,Store,Lighting,Pendant light,4,96.41,0,Delivered
+10906,2025-06-13,East,Partner,Lighting,Pendant light,4,93.97,0,Delivered
+10588,2025-06-14,West,Store,Kitchen,Chef knife,1,79.76,0.05,Cancelled
+12387,2025-06-14,East,Partner,Lighting,Floor lamp,2,130.41,0,Delivered
+10736,2025-06-15,West,Store,Furniture,Lounge chair,1,303.02,0.2,Delivered
+10846,2025-06-15,East,Online,Lighting,Floor lamp,1,124.02,0,Delivered
+10930,2025-06-15,West,Online,Furniture,Bookshelf,2,194.54,0,Delivered
+11010,2025-06-15,North,Online,Textiles,Wool throw,1,78.27,0,Delivered
+11425,2025-06-15,East,Store,Textiles,Linen curtains,1,91.4,0,Delivered
+12011,2025-06-15,East,Online,Furniture,Bookshelf,1,199.71,0,Delivered
+10230,2025-06-16,West,Online,Lighting,Floor lamp,3,125.93,0,Delivered
+11196,2025-06-16,South,Online,Kitchen,Chef knife,3,78.46,0.05,Returned
+11805,2025-06-16,South,Online,Kitchen,Chef knife,1,92.28,0,Delivered
+12040,2025-06-16,West,Online,Kitchen,Chef knife,2,89.78,0,Delivered
+12248,2025-06-16,East,Store,Lighting,Pendant light,1,106.2,0.05,Cancelled
+10140,2025-06-17,South,Online,Furniture,Bookshelf,3,198.29,0,Delivered
+10367,2025-06-17,South,Partner,Kitchen,Cast iron pan,1,69.55,0,Delivered
+11788,2025-06-17,West,Online,Textiles,Wool throw,2,70.59,0.05,Delivered
+11853,2025-06-17,West,Partner,Lighting,Pendant light,2,103.0,0,Delivered
+11040,2025-06-18,South,Online,Furniture,Lounge chair,2,330.35,0,Delivered
+12008,2025-06-18,West,Online,Furniture,Lounge chair,1,347.01,0.1,Delivered
+12071,2025-06-18,East,Store,Kitchen,Chef knife,3,82.25,0,Delivered
+10263,2025-06-19,East,Online,Furniture,Bookshelf,4,178.56,0,Delivered
+10266,2025-06-19,East,Store,Furniture,Bookshelf,3,169.73,,Delivered
+10902,2025-06-19,West,Partner,Furniture,Bookshelf,3,167.42,0,Delivered
+11056,2025-06-19,North,Store,Furniture,Oak desk,6,420.15,0.2,Returned
+11223,2025-06-19,North,Online,Kitchen,Chef knife,1,84.65,0.1,Delivered
+11706,2025-06-19,East,Partner,Furniture,Lounge chair,2,330.2,0,Delivered
+12554,2025-06-19,North,Store,Furniture,Lounge chair,1,297.86,0,Delivered
+12313,2025-06-20,West,Online,Furniture,Oak desk,1,448.48,0.2,Delivered
+10299,2025-06-21,North,Store,Lighting,Pendant light,3,101.37,0,Delivered
+10694,2025-06-21,South,Store,Furniture,Oak desk,1,418.48,0,Delivered
+11020,2025-06-21,West,Online,Lighting,Desk lamp,1,64.09,,Delivered
+11642,2025-06-21,West,Partner,Furniture,Oak desk,2,420.82,0,Delivered
+11992,2025-06-21,West,Store,Kitchen,Stoneware set,1,104.26,0,Delivered
+12184,2025-06-21,North,Online,Kitchen,Chef knife,6,88.27,,Delivered
+10613,2025-06-22,North,Store,Furniture,Oak desk,1,414.4,0.05,Delivered
+11153,2025-06-22,West,Store,Textiles,Linen curtains,1,83.03,0,Delivered
+10535,2025-06-23,North,Store,Lighting,Pendant light,3,89.54,0,Delivered
+11905,2025-06-23,South,Online,Furniture,Oak desk,1,432.84,0,Returned
+12368,2025-06-23,North,Online,Kitchen,Chef knife,1,86.47,0.1,Delivered
+10147,2025-06-24,North,Store,Textiles,Linen curtains,1,85.27,0,Delivered
+10800,2025-06-24,West,Store,Lighting,Floor lamp,1,120.19,0.05,Delivered
+11415,2025-06-24,North,Online,Furniture,Oak desk,4,401.63,0.05,Delivered
+11792,2025-06-24,North,Store,Lighting,Pendant light,2,93.33,0.05,Delivered
+12532,2025-06-24,West,Store,Textiles,Area rug,2,252.89,0,Delivered
+10533,2025-06-25,North,Online,Furniture,Oak desk,1,439.19,0,Delivered
+11019,2025-06-25,North,Online,Furniture,Lounge chair,2,319.12,,Cancelled
+12502,2025-06-25,East,Online,Furniture,Bookshelf,2,189.49,0.2,Delivered
+10777,2025-06-26,South,Online,Furniture,Oak desk,3,395.75,0.1,Delivered
+10826,2025-06-26,South,Store,Textiles,Area rug,1,263.71,0.1,Delivered
+10992,2025-06-26,East,Store,Kitchen,Stoneware set,2,115.62,0,Delivered
+11128,2025-06-26,North,Online,Lighting,Desk lamp,2,55.42,0,Delivered
+11579,2025-06-26,East,Store,Kitchen,Chef knife,1,87.67,0,Delivered
+10016,2025-06-27,South,Store,Furniture,Bookshelf,4,192.89,0,Delivered
+10052,2025-06-27,South,Online,Furniture,Bookshelf,3,201.36,0,Delivered
+11074,2025-06-27,South,Store,Lighting,Floor lamp,3,130.01,0.2,Delivered
+11078,2025-06-27,South,Partner,Furniture,Oak desk,3,466.04,0,Delivered
+11407,2025-06-27,South,Store,Textiles,Area rug,3,231.52,0,Delivered
+11417,2025-06-27,West,Online,Furniture,Bookshelf,4,180.77,0,Delivered
+11497,2025-06-27,East,Online,Kitchen,Cast iron pan,1,61.32,0.1,Delivered
+11848,2025-06-27,North,Partner,Lighting,Desk lamp,2,59.75,0,Delivered
+10215,2025-06-28,South,Online,Lighting,Floor lamp,1,127.97,0.1,Delivered
+10703,2025-06-28,East,Online,Kitchen,Cast iron pan,1,70.21,0.1,Delivered
+10706,2025-06-28,West,Store,Furniture,Bookshelf,2,200.46,0.1,Delivered
+11402,2025-06-28,North,Partner,Lighting,Floor lamp,6,132.51,0,Delivered
+11439,2025-06-28,North,Online,Furniture,Bookshelf,3,170.52,0,Delivered
+11558,2025-06-28,North,Store,Furniture,Oak desk,2,427.87,0,Delivered
+12585,2025-06-28,North,Partner,Furniture,Bookshelf,2,191.05,0.1,Delivered
+11323,2025-06-29,East,Store,Furniture,Oak desk,2,402.73,0.1,Delivered
+11745,2025-06-29,West,Online,Furniture,Oak desk,1,390.32,0.1,Cancelled
+11899,2025-06-29,South,Store,Kitchen,Cast iron pan,1,67.86,0,Returned
+12059,2025-06-29,North,Online,Furniture,Bookshelf,4,168.57,0,Delivered
+11438,2025-06-30,South,Online,Lighting,Pendant light,3,97.88,,Delivered
+10303,2025-07-01,North,Online,Furniture,Lounge chair,6,345.38,0,Delivered
+10523,2025-07-01,East,Online,Kitchen,Chef knife,4,78.58,0,Delivered
+10691,2025-07-01,East,Online,Textiles,Wool throw,2,78.71,0,Delivered
+11521,2025-07-01,East,Online,Kitchen,Chef knife,2,79.0,0.05,Returned
+12503,2025-07-01,East,Store,Furniture,Oak desk,3,404.59,0,Delivered
+11208,2025-07-02,North,Online,Kitchen,Chef knife,3,90.61,0.1,Delivered
+11358,2025-07-02,West,Online,Lighting,Desk lamp,1,64.11,0,Delivered
+12588,2025-07-02,South,Online,Furniture,Lounge chair,1,312.11,,Cancelled
+10501,2025-07-03,East,Store,Kitchen,Chef knife,2,90.58,0,Returned
+12145,2025-07-03,East,Store,Lighting,Pendant light,1,103.84,,Returned
+12280,2025-07-03,North,Online,Lighting,Pendant light,2,106.23,0,Delivered
+10795,2025-07-04,North,Online,Lighting,Pendant light,1,96.35,0.05,Delivered
+11496,2025-07-04,East,Store,Kitchen,Stoneware set,1,103.15,,Delivered
+11859,2025-07-04,North,Store,Lighting,Pendant light,3,99.82,,Delivered
+12201,2025-07-04,West,Store,Furniture,Lounge chair,1,295.01,,Delivered
+10379,2025-07-05,West,Store,Textiles,Linen curtains,2,89.92,0.05,Returned
+11343,2025-07-05,South,Online,Lighting,Desk lamp,4,60.72,0,Delivered
+12250,2025-07-05,West,Online,Furniture,Bookshelf,3,183.02,,Delivered
+12331,2025-07-05,East,Store,Furniture,Bookshelf,1,195.53,0,Delivered
+10032,2025-07-06,North,Online,Lighting,Floor lamp,2,120.11,0,Delivered
+11373,2025-07-06,East,Online,Furniture,Lounge chair,1,320.43,0.05,Delivered
+11561,2025-07-06,West,Online,Furniture,Oak desk,6,440.63,0,Delivered
+11709,2025-07-06,South,Store,Furniture,Oak desk,2,439.63,0,Delivered
+11849,2025-07-06,East,Online,Kitchen,Cast iron pan,2,68.87,0.1,Delivered
+10329,2025-07-07,East,Online,Textiles,Wool throw,2,70.9,0,Delivered
+10920,2025-07-07,South,Store,Furniture,Lounge chair,1,325.51,0,Delivered
+12220,2025-07-07,East,Online,Lighting,Desk lamp,1,55.35,0,Delivered
+12508,2025-07-07,West,Store,Textiles,Area rug,2,228.97,,Delivered
+12531,2025-07-07,East,Online,Furniture,Bookshelf,4,194.71,0.05,Delivered
+11042,2025-07-08,East,Online,Furniture,Oak desk,1,437.63,0.05,Returned
+11473,2025-07-08,South,Store,Kitchen,Chef knife,2,87.62,0.2,Delivered
+12108,2025-07-08,East,Store,Lighting,Pendant light,2,99.62,0.05,Delivered
+10289,2025-07-09,North,Online,Furniture,Oak desk,3,393.95,0.1,Delivered
+10325,2025-07-09,West,Store,Furniture,Bookshelf,1,180.25,0,Delivered
+10400,2025-07-09,East,Online,Kitchen,Stoneware set,2,122.25,0,Delivered
+10609,2025-07-09,North,Online,Textiles,Area rug,4,243.02,0,Delivered
+11779,2025-07-09,North,Online,Textiles,Area rug,2,220.9,0,Delivered
+10057,2025-07-10,North,Online,Furniture,Lounge chair,3,289.94,0.2,Delivered
+10383,2025-07-10,South,Online,Furniture,Bookshelf,6,175.45,0,Delivered
+10946,2025-07-10,West,Store,Kitchen,Stoneware set,2,114.05,0,Delivered
+11245,2025-07-10,West,Partner,Lighting,Floor lamp,2,119.92,0.1,Cancelled
+11482,2025-07-10,West,Store,Furniture,Oak desk,1,398.79,0.1,Delivered
+11668,2025-07-10,South,Online,Kitchen,Stoneware set,3,104.86,0,Delivered
+10725,2025-07-11,South,Online,Furniture,Lounge chair,1,300.18,0,Delivered
+11194,2025-07-11,West,Online,Furniture,Lounge chair,1,320.18,0.1,Delivered
+11937,2025-07-11,North,Online,Furniture,Bookshelf,1,196.72,0,Delivered
+12116,2025-07-11,North,Online,Kitchen,Stoneware set,2,120.8,0.1,Delivered
+10045,2025-07-12,West,Online,Lighting,Floor lamp,1,135.69,0,Delivered
+10046,2025-07-12,West,Online,Lighting,Pendant light,2,96.98,0.1,Delivered
+10202,2025-07-12,West,Store,Lighting,Floor lamp,1,133.05,,Returned
+10227,2025-07-12,East,Store,Furniture,Lounge chair,4,289.11,0,Delivered
+10357,2025-07-12,East,Online,Lighting,Floor lamp,1,126.65,0.05,Delivered
+10412,2025-07-12,East,Online,Furniture,Lounge chair,4,302.83,0,Delivered
+10927,2025-07-12,North,Store,Lighting,Pendant light,1,89.21,0,Delivered
+12521,2025-07-12,East,Store,Furniture,Oak desk,3,391.83,0,Delivered
+12579,2025-07-12,North,Store,Textiles,Linen curtains,4,84.69,0,Delivered
+10806,2025-07-13,West,Online,Kitchen,Cast iron pan,3,59.76,0,Delivered
+11147,2025-07-14,West,Store,Lighting,Floor lamp,3,125.08,,Delivered
+11282,2025-07-14,South,Store,Furniture,Lounge chair,1,329.39,0,Delivered
+11326,2025-07-14,South,Store,Textiles,Linen curtains,2,82.14,0,Cancelled
+12287,2025-07-14,South,Online,Kitchen,Stoneware set,2,106.66,0.1,Cancelled
+10332,2025-07-15,West,Online,Kitchen,Cast iron pan,4,61.53,0,Delivered
+10811,2025-07-15,North,Store,Furniture,Lounge chair,1,342.69,0,Delivered
+11023,2025-07-15,West,Online,Textiles,Area rug,1,238.25,0,Delivered
+11107,2025-07-15,South,Online,Kitchen,Stoneware set,4,119.0,0,Delivered
+11314,2025-07-15,East,Store,Kitchen,Cast iron pan,1,63.92,,Delivered
+11648,2025-07-15,North,Online,Kitchen,Cast iron pan,6,70.53,0,Delivered
+12063,2025-07-15,East,Store,Kitchen,Cast iron pan,1,60.11,0.1,Delivered
+12329,2025-07-15,West,Partner,Lighting,Pendant light,1,94.31,0.2,Delivered
+11666,2025-07-17,West,Online,Kitchen,Stoneware set,6,104.53,0.1,Delivered
+10758,2025-07-18,South,Store,Kitchen,Cast iron pan,1,70.92,0,Delivered
+11864,2025-07-18,East,Store,Furniture,Bookshelf,4,172.28,0,Delivered
+10190,2025-07-19,East,Online,Kitchen,Stoneware set,2,110.95,0.1,Returned
+10720,2025-07-19,East,Online,Textiles,Wool throw,2,69.91,0,Returned
+12572,2025-07-19,West,Online,Lighting,Floor lamp,1,121.66,0.05,Returned
+10143,2025-07-20,South,Online,Textiles,Linen curtains,1,88.33,0,Delivered
+10565,2025-07-20,West,Partner,Kitchen,Stoneware set,1,114.81,0,Delivered
+10674,2025-07-20,East,Online,Lighting,Pendant light,1,97.96,0,Delivered
+12017,2025-07-20,North,Online,Furniture,Lounge chair,2,309.12,0.05,Delivered
+12163,2025-07-20,North,Partner,Textiles,Linen curtains,1,85.86,0,Delivered
+12251,2025-07-20,West,Online,Furniture,Lounge chair,1,323.45,0,Delivered
+10657,2025-07-21,West,Online,Furniture,Bookshelf,1,169.8,0,Delivered
+11166,2025-07-21,South,Online,Furniture,Oak desk,1,414.11,0,Returned
+11888,2025-07-21,South,Online,Furniture,Bookshelf,3,186.31,0.1,Delivered
+12054,2025-07-21,North,Partner,Furniture,Bookshelf,1,181.01,0.05,Returned
+12332,2025-07-21,North,Online,Textiles,Linen curtains,1,92.33,0,Delivered
+11132,2025-07-22,East,Partner,Textiles,Area rug,2,265.37,0,Delivered
+11172,2025-07-22,West,Partner,Kitchen,Stoneware set,2,122.52,0,Delivered
+12010,2025-07-22,East,Online,Kitchen,Stoneware set,1,105.19,0,Delivered
+12156,2025-07-22,North,Online,Kitchen,Stoneware set,1,103.3,0,Delivered
+12167,2025-07-22,West,Online,Kitchen,Cast iron pan,1,62.42,0.1,Delivered
+12578,2025-07-22,West,Online,Furniture,Bookshelf,3,198.63,0,Delivered
+11374,2025-07-23,East,Online,Lighting,Desk lamp,2,63.82,0,Delivered
+12367,2025-07-23,East,Online,Furniture,Oak desk,2,444.64,0.2,Delivered
+11255,2025-07-24,West,Online,Furniture,Oak desk,3,432.72,,Delivered
+11669,2025-07-24,East,Online,Furniture,Oak desk,2,429.57,0,Delivered
+11865,2025-07-24,South,Store,Furniture,Lounge chair,1,324.89,0,Delivered
+12204,2025-07-24,West,Store,Kitchen,Cast iron pan,2,62.92,0,Delivered
+12444,2025-07-24,East,Online,Lighting,Desk lamp,3,61.7,0,Delivered
+10916,2025-07-25,South,Online,Textiles,Wool throw,1,78.32,0,Delivered
+11170,2025-07-25,West,Online,Kitchen,Stoneware set,1,111.44,0,Delivered
+11511,2025-07-25,West,Store,Kitchen,Cast iron pan,2,66.08,0.1,Delivered
+12462,2025-07-25,East,Online,Kitchen,Chef knife,1,87.79,,Delivered
+10108,2025-07-26,East,Online,Lighting,Floor lamp,3,131.1,0,Delivered
+11408,2025-07-26,West,Online,Furniture,Oak desk,2,408.43,0,Delivered
+11685,2025-07-26,West,Store,Furniture,Lounge chair,1,327.0,,Delivered
+10389,2025-07-27,West,Online,Lighting,Desk lamp,1,54.6,0,Delivered
+10854,2025-07-27,West,Online,Furniture,Oak desk,2,396.2,0.05,Delivered
+11554,2025-07-27,South,Online,Kitchen,Chef knife,1,82.93,,Delivered
+10471,2025-07-28,South,Online,Lighting,Floor lamp,1,136.2,0.2,Delivered
+11941,2025-07-28,South,Online,Furniture,Lounge chair,4,317.66,0.05,Delivered
+12227,2025-07-28,East,Online,Lighting,Desk lamp,1,58.24,,Delivered
+10213,2025-07-29,West,Partner,Lighting,Pendant light,1,103.95,0,Delivered
+10530,2025-07-29,East,Online,Kitchen,Chef knife,1,90.82,0.05,Delivered
+10721,2025-07-29,West,Partner,Kitchen,Chef knife,4,87.25,0,Delivered
+10908,2025-07-29,North,Online,Furniture,Bookshelf,1,178.48,0.05,Delivered
+11729,2025-07-29,North,Online,Furniture,Bookshelf,1,197.28,0,Delivered
+12124,2025-07-29,West,Store,Furniture,Lounge chair,3,338.98,0,Cancelled
+10165,2025-07-30,West,Store,Lighting,Pendant light,2,89.0,0.05,Delivered
+10734,2025-07-30,South,Store,Furniture,Bookshelf,3,169.53,0.1,Delivered
+11198,2025-07-30,West,Partner,Lighting,Pendant light,3,105.58,0,Delivered
+12029,2025-07-30,East,Store,Furniture,Lounge chair,1,286.65,0,Delivered
+12456,2025-07-31,West,Partner,Furniture,Oak desk,3,427.95,0.2,Delivered
+10049,2025-08-01,East,Store,Lighting,Pendant light,1,102.78,0.1,Delivered
+10900,2025-08-01,West,Online,Furniture,Bookshelf,1,197.17,0,Delivered
+10969,2025-08-01,West,Store,Lighting,Pendant light,1,104.53,0,Delivered
+10995,2025-08-01,East,Online,Kitchen,Cast iron pan,1,66.14,0,Delivered
+12400,2025-08-01,West,Online,Kitchen,Cast iron pan,1,61.59,0,Delivered
+12470,2025-08-01,West,Online,Kitchen,Stoneware set,4,115.69,,Delivered
+10855,2025-08-02,West,Online,Textiles,Linen curtains,1,90.39,0,Delivered
+11026,2025-08-02,West,Online,Textiles,Linen curtains,1,97.71,0.1,Delivered
+12041,2025-08-02,North,Partner,Lighting,Floor lamp,1,141.28,0,Delivered
+12514,2025-08-02,South,Partner,Kitchen,Chef knife,1,92.06,0.1,Delivered
+10256,2025-08-03,East,Online,Kitchen,Cast iron pan,1,64.29,0.05,Cancelled
+10449,2025-08-03,West,Online,Lighting,Floor lamp,3,140.45,0,Delivered
+10740,2025-08-03,South,Store,Furniture,Lounge chair,1,326.45,0,Delivered
+11566,2025-08-03,West,Online,Kitchen,Cast iron pan,1,59.55,0,Delivered
+12035,2025-08-03,North,Store,Lighting,Pendant light,1,102.23,0,Delivered
+12467,2025-08-03,West,Online,Furniture,Lounge chair,1,323.49,0,Delivered
+10976,2025-08-04,East,Online,Kitchen,Cast iron pan,1,67.49,0,Delivered
+11695,2025-08-04,South,Store,Kitchen,Cast iron pan,4,69.33,0,Delivered
+12597,2025-08-04,West,Store,Textiles,Wool throw,2,74.13,0.2,Delivered
+10169,2025-08-05,West,Store,Furniture,Bookshelf,3,177.55,0.05,Cancelled
+10467,2025-08-05,South,Online,Furniture,Bookshelf,1,174.23,0.05,Delivered
+12066,2025-08-05,North,Online,Furniture,Bookshelf,1,190.71,0,Delivered
+10050,2025-08-06,East,Online,Textiles,Linen curtains,1,92.99,0.1,Delivered
+10915,2025-08-06,North,Online,Lighting,Pendant light,2,101.04,0,Delivered
+12018,2025-08-06,West,Online,Furniture,Oak desk,2,430.1,0,Delivered
+12194,2025-08-06,South,Online,Kitchen,Chef knife,2,88.98,0.1,Delivered
+12242,2025-08-06,South,Online,Furniture,Lounge chair,1,306.28,0,Delivered
+11952,2025-08-07,North,Partner,Lighting,Pendant light,1,97.82,0,Delivered
+10462,2025-08-08,West,Partner,Furniture,Oak desk,1,459.26,0,Delivered
+11639,2025-08-08,North,Store,Kitchen,Chef knife,2,83.09,0,Delivered
+10273,2025-08-09,South,Online,Lighting,Desk lamp,2,63.49,0.1,Delivered
+11921,2025-08-09,East,Online,Kitchen,Stoneware set,1,109.45,0,Delivered
+10750,2025-08-10,West,Online,Kitchen,Stoneware set,1,103.75,0,Returned
+10776,2025-08-10,East,Online,Kitchen,Cast iron pan,2,58.94,0,Delivered
+10980,2025-08-10,West,Partner,Textiles,Wool throw,1,76.17,0.1,Delivered
+11298,2025-08-10,North,Online,Lighting,Floor lamp,3,137.42,0.1,Delivered
+11578,2025-08-10,West,Online,Kitchen,Chef knife,3,88.38,0,Delivered
+12300,2025-08-10,North,Store,Furniture,Lounge chair,1,312.92,0,Delivered
+12351,2025-08-10,East,Online,Textiles,Wool throw,2,77.9,0,Delivered
+10243,2025-08-11,East,Online,Kitchen,Cast iron pan,1,60.3,0.1,Delivered
+12399,2025-08-11,East,Online,Lighting,Floor lamp,3,120.58,0.05,Delivered
+10951,2025-08-12,North,Store,Lighting,Pendant light,2,102.62,0.05,Delivered
+11718,2025-08-12,West,Online,Furniture,Bookshelf,2,197.84,0.05,Delivered
+12131,2025-08-12,West,Partner,Kitchen,Stoneware set,1,109.74,0,Delivered
+12507,2025-08-12,East,Online,Kitchen,Cast iron pan,2,69.69,0.05,Delivered
+10631,2025-08-13,West,Store,Furniture,Lounge chair,3,318.7,0,Delivered
+11256,2025-08-13,South,Partner,Lighting,Desk lamp,1,60.44,0.05,Delivered
+12032,2025-08-13,West,Online,Furniture,Bookshelf,2,180.61,0,Delivered
+10942,2025-08-14,West,Store,Lighting,Pendant light,1,104.64,0.2,Delivered
+11024,2025-08-14,North,Online,Lighting,Pendant light,2,97.56,0.05,Delivered
+10087,2025-08-15,West,Online,Furniture,Lounge chair,1,335.32,0.05,Cancelled
+11801,2025-08-15,West,Store,Furniture,Bookshelf,4,178.56,0.05,Delivered
+10503,2025-08-16,South,Store,Furniture,Bookshelf,1,196.48,0,Delivered
+10945,2025-08-16,South,Online,Furniture,Oak desk,1,399.49,0,Delivered
+11053,2025-08-16,East,Store,Furniture,Lounge chair,1,346.77,0,Delivered
+11632,2025-08-16,East,Partner,Kitchen,Chef knife,1,93.38,0,Delivered
+11808,2025-08-16,West,Store,Furniture,Bookshelf,2,198.1,0.2,Delivered
+10086,2025-08-17,South,Online,Kitchen,Chef knife,1,90.75,0,Delivered
+11467,2025-08-17,West,Online,Kitchen,Chef knife,3,86.69,0.1,Returned
+11269,2025-08-18,West,Partner,Kitchen,Stoneware set,1,113.35,0,Delivered
+11763,2025-08-18,South,Online,Furniture,Oak desk,1,419.12,0,Delivered
+11320,2025-08-19,West,Online,Kitchen,Chef knife,1,80.53,,Delivered
+12012,2025-08-19,West,Online,Textiles,Linen curtains,1,87.74,,Delivered
+12408,2025-08-19,North,Store,Textiles,Linen curtains,1,93.56,0,Delivered
+12559,2025-08-19,South,Online,Lighting,Pendant light,3,93.49,0.2,Delivered
+10156,2025-08-20,East,Online,Kitchen,Chef knife,2,92.25,0,Delivered
+10294,2025-08-20,South,Partner,Lighting,Pendant light,1,99.49,0,Delivered
+11267,2025-08-20,North,Store,Furniture,Lounge chair,1,337.73,0,Delivered
+11414,2025-08-20,North,Online,Furniture,Lounge chair,4,345.66,,Delivered
+11524,2025-08-20,South,Online,Furniture,Oak desk,3,424.04,0.05,Returned
+11623,2025-08-20,West,Online,Furniture,Oak desk,1,464.62,0,Cancelled
+12267,2025-08-20,West,Store,Textiles,Wool throw,1,80.07,0,Delivered
+11091,2025-08-21,South,Partner,Kitchen,Chef knife,2,84.0,0.05,Delivered
+10443,2025-08-22,West,Store,Furniture,Bookshelf,2,188.45,0.05,Returned
+10936,2025-08-22,South,Online,Textiles,Wool throw,4,73.8,0.05,Delivered
+11634,2025-08-22,North,Online,Kitchen,Cast iron pan,2,65.5,0.05,Delivered
+12213,2025-08-22,East,Online,Textiles,Wool throw,2,66.26,0.05,Delivered
+12598,2025-08-22,West,Online,Lighting,Desk lamp,3,64.59,0.05,Cancelled
+10499,2025-08-23,East,Store,Kitchen,Stoneware set,2,108.61,0,Returned
+10665,2025-08-23,North,Online,Furniture,Bookshelf,2,176.29,0.05,Delivered
+11069,2025-08-23,East,Online,Textiles,Area rug,1,232.85,0.05,Delivered
+11089,2025-08-23,West,Online,Furniture,Oak desk,1,390.18,0.1,Delivered
+10098,2025-08-24,West,Online,Lighting,Desk lamp,1,58.0,0,Delivered
+10333,2025-08-24,West,Store,Lighting,Pendant light,1,95.47,0.2,Returned
+10353,2025-08-24,East,Partner,Furniture,Bookshelf,1,200.46,0.1,Delivered
+10431,2025-08-24,North,Online,Kitchen,Chef knife,1,90.25,0,Delivered
+11165,2025-08-24,East,Online,Textiles,Wool throw,4,70.04,0,Delivered
+11344,2025-08-24,South,Online,Furniture,Lounge chair,1,300.25,0,Delivered
+11470,2025-08-24,West,Store,Furniture,Lounge chair,1,310.74,0,Returned
+11564,2025-08-24,West,Online,Furniture,Oak desk,1,431.52,0.05,Delivered
+11944,2025-08-24,East,Online,Lighting,Desk lamp,1,59.52,0,Returned
+12357,2025-08-24,West,Store,Lighting,Pendant light,3,97.88,0.2,Delivered
+12589,2025-08-24,South,Online,Furniture,Lounge chair,1,346.31,,Delivered
+10525,2025-08-25,East,Online,Furniture,Lounge chair,2,310.79,0,Delivered
+11712,2025-08-25,North,Online,Lighting,Floor lamp,1,145.07,0,Delivered
+12069,2025-08-25,South,Online,Lighting,Desk lamp,1,55.74,0,Delivered
+12505,2025-08-25,North,Online,Kitchen,Chef knife,2,80.3,0.05,Delivered
+10018,2025-08-26,West,Store,Furniture,Oak desk,1,429.88,0,Delivered
+10475,2025-08-26,East,Online,Furniture,Bookshelf,1,199.52,0.05,Delivered
+11338,2025-08-26,North,Online,Textiles,Area rug,1,256.46,0,Delivered
+11939,2025-08-26,East,Online,Furniture,Lounge chair,4,311.49,0.05,Delivered
+12293,2025-08-26,North,Online,Textiles,Wool throw,4,73.33,0,Returned
+11442,2025-08-27,West,Online,Furniture,Oak desk,1,410.24,0,Delivered
+11520,2025-08-27,East,Online,Kitchen,Chef knife,3,86.64,0.2,Delivered
+11920,2025-08-27,West,Online,Furniture,Oak desk,3,410.56,,Delivered
+12125,2025-08-27,West,Online,Kitchen,Stoneware set,6,114.43,0,Delivered
+10279,2025-08-28,West,Online,Furniture,Oak desk,3,448.52,0,Delivered
+10319,2025-08-28,West,Online,Lighting,Desk lamp,1,62.1,,Delivered
+11403,2025-08-28,West,Partner,Furniture,Bookshelf,1,199.58,0,Cancelled
+11540,2025-08-28,West,Online,Lighting,Pendant light,1,100.23,0.05,Delivered
+11117,2025-08-29,North,Store,Furniture,Bookshelf,1,194.62,0,Returned
+11509,2025-08-29,East,Store,Lighting,Pendant light,2,91.6,0.1,Delivered
+12045,2025-08-29,West,Online,Kitchen,Chef knife,1,92.44,0.2,Delivered
+10146,2025-08-30,East,Store,Kitchen,Cast iron pan,1,68.91,0,Delivered
+10899,2025-08-30,East,Store,Lighting,Desk lamp,2,54.71,0.05,Delivered
+10944,2025-08-30,North,Online,Furniture,Bookshelf,1,188.64,0,Delivered
+11663,2025-08-30,North,Online,Textiles,Area rug,4,223.92,0,Delivered
+11726,2025-08-30,East,Online,Kitchen,Cast iron pan,1,64.77,0.05,Delivered
+11914,2025-08-30,North,Online,Textiles,Linen curtains,3,96.06,0.05,Delivered
+11080,2025-08-31,West,Online,Lighting,Pendant light,3,88.72,0.05,Delivered
+11867,2025-08-31,West,Store,Furniture,Oak desk,1,447.56,0,Delivered
+12382,2025-08-31,West,Store,Furniture,Lounge chair,2,286.64,0.05,Delivered
+12246,2025-09-01,West,Store,Kitchen,Cast iron pan,1,62.37,0,Delivered
+12345,2025-09-01,West,Online,Kitchen,Chef knife,1,85.08,0,Delivered
+12405,2025-09-01,South,Store,Textiles,Linen curtains,1,82.61,0,Delivered
+12449,2025-09-01,West,Store,Kitchen,Stoneware set,4,122.91,0,Delivered
+11041,2025-09-02,West,Online,Furniture,Lounge chair,1,320.58,0,Delivered
+11219,2025-09-02,West,Store,Lighting,Pendant light,1,104.35,0,Delivered
+12413,2025-09-02,East,Online,Textiles,Wool throw,1,79.84,0,Delivered
+10437,2025-09-03,East,Online,Kitchen,Stoneware set,1,109.6,0.1,Returned
+10601,2025-09-03,West,Online,Textiles,Area rug,1,266.89,0,Delivered
+11612,2025-09-03,North,Online,Lighting,Desk lamp,3,60.1,0.1,Delivered
+10417,2025-09-04,West,Online,Furniture,Oak desk,1,452.12,0.05,Delivered
+12123,2025-09-04,North,Online,Kitchen,Chef knife,1,88.39,0,Delivered
+10153,2025-09-05,East,Online,Furniture,Lounge chair,2,337.32,0,Delivered
+10260,2025-09-05,North,Online,Lighting,Floor lamp,1,144.85,0.2,Delivered
+10619,2025-09-05,North,Store,Kitchen,Chef knife,2,82.9,0.2,Delivered
+11647,2025-09-05,South,Online,Textiles,Wool throw,1,68.29,0.05,Delivered
+11841,2025-09-05,East,Store,Textiles,Linen curtains,3,81.85,0,Delivered
+10868,2025-09-06,West,Online,Lighting,Floor lamp,1,132.67,0,Delivered
+11794,2025-09-06,North,Store,Lighting,Pendant light,1,103.03,0,Delivered
+11983,2025-09-06,West,Store,Lighting,Desk lamp,1,57.12,0,Delivered
+11216,2025-09-07,North,Online,Textiles,Area rug,1,222.54,,Delivered
+11463,2025-09-07,West,Online,Furniture,Bookshelf,2,196.74,0.05,Delivered
+11507,2025-09-07,South,Online,Textiles,Wool throw,1,71.94,0.05,Delivered
+11975,2025-09-08,North,Partner,Lighting,Pendant light,1,89.27,0,Delivered
+12005,2025-09-08,East,Partner,Furniture,Bookshelf,1,196.07,0.05,Delivered
+12595,2025-09-08,North,Store,Furniture,Bookshelf,1,183.94,0,Delivered
+10124,2025-09-09,East,Online,Kitchen,Cast iron pan,1,69.02,0.05,Delivered
+10172,2025-09-09,West,Store,Lighting,Floor lamp,2,139.8,0,Delivered
+10392,2025-09-09,North,Store,Furniture,Oak desk,2,388.72,0.1,Cancelled
+10580,2025-09-10,West,Online,Furniture,Bookshelf,1,168.63,0,Delivered
+11563,2025-09-10,West,Online,Furniture,Oak desk,3,400.91,0,Returned
+11693,2025-09-10,South,Store,Lighting,Pendant light,3,100.1,0,Delivered
+12233,2025-09-10,East,Partner,Kitchen,Stoneware set,2,106.91,0.1,Delivered
+12539,2025-09-10,North,Online,Furniture,Bookshelf,2,195.68,0,Delivered
+10066,2025-09-11,West,Store,Furniture,Lounge chair,1,321.6,0,Delivered
+10129,2025-09-11,North,Store,Furniture,Oak desk,1,452.58,0.05,Delivered
+10987,2025-09-11,South,Online,Furniture,Oak desk,6,399.05,0,Delivered
+10715,2025-09-12,South,Store,Furniture,Lounge chair,2,305.58,0,Returned
+11291,2025-09-12,North,Partner,Textiles,Wool throw,3,72.41,0,Delivered
+11907,2025-09-12,West,Online,Textiles,Linen curtains,1,91.83,0,Delivered
+12403,2025-09-12,North,Store,Furniture,Lounge chair,1,300.93,0.1,Delivered
+12190,2025-09-13,West,Partner,Lighting,Floor lamp,6,132.11,0,Delivered
+10091,2025-09-14,South,Online,Lighting,Pendant light,3,97.81,0,Delivered
+10123,2025-09-14,West,Online,Furniture,Bookshelf,1,169.63,0,Delivered
+10434,2025-09-14,East,Store,Furniture,Bookshelf,6,175.28,,Delivered
+11583,2025-09-14,West,Online,Furniture,Bookshelf,3,184.73,0,Delivered
+11617,2025-09-14,West,Online,Kitchen,Cast iron pan,1,60.87,0,Delivered
+12243,2025-09-14,West,Online,Kitchen,Cast iron pan,6,71.04,0,Delivered
+10481,2025-09-15,West,Store,Furniture,Oak desk,1,425.24,0,Delivered
+11071,2025-09-15,North,Online,Kitchen,Chef knife,1,85.55,0,Delivered
+11304,2025-09-15,North,Online,Kitchen,Stoneware set,1,104.7,0.2,Delivered
+11755,2025-09-15,West,Online,Kitchen,Cast iron pan,3,65.06,0,Cancelled
+11930,2025-09-15,West,Online,Textiles,Linen curtains,1,82.09,0,Delivered
+12301,2025-09-15,East,Partner,Lighting,Desk lamp,1,54.69,0,Delivered
+11336,2025-09-16,West,Store,Kitchen,Chef knife,1,82.84,0,Delivered
+11710,2025-09-16,North,Partner,Furniture,Lounge chair,2,311.99,0.1,Delivered
+11713,2025-09-16,South,Online,Kitchen,Stoneware set,2,121.15,0,Delivered
+11775,2025-09-16,East,Online,Lighting,Floor lamp,1,141.87,0,Delivered
+12348,2025-09-16,West,Online,Kitchen,Cast iron pan,3,59.01,0,Delivered
+10311,2025-09-17,West,Online,Kitchen,Chef knife,2,88.62,0.05,Delivered
+10323,2025-09-17,East,Partner,Textiles,Linen curtains,1,86.77,0,Delivered
+12333,2025-09-17,North,Online,Furniture,Bookshelf,2,192.35,0,Delivered
+12349,2025-09-17,West,Online,Textiles,Linen curtains,3,96.36,0,Delivered
+12541,2025-09-17,West,Online,Kitchen,Chef knife,1,94.67,0,Delivered
+12581,2025-09-17,East,Online,Kitchen,Cast iron pan,1,62.76,0,Delivered
+10023,2025-09-18,North,Online,Textiles,Linen curtains,1,95.03,0.05,Delivered
+10047,2025-09-18,West,Store,Kitchen,Cast iron pan,1,59.42,0.05,Returned
+10373,2025-09-18,South,Online,Lighting,Floor lamp,1,133.86,0.1,Delivered
+10566,2025-09-18,North,Store,Furniture,Oak desk,1,388.59,0,Delivered
+10621,2025-09-18,North,Online,Kitchen,Cast iron pan,2,68.18,,Delivered
+10993,2025-09-18,South,Online,Lighting,Desk lamp,1,61.75,0.05,Returned
+11345,2025-09-18,South,Store,Furniture,Lounge chair,6,313.11,0,Returned
+12407,2025-09-18,West,Online,Furniture,Lounge chair,4,294.08,0.1,Delivered
+11045,2025-09-19,East,Online,Lighting,Desk lamp,4,58.23,0,Cancelled
+10196,2025-09-20,East,Store,Kitchen,Chef knife,1,80.03,0.05,Delivered
+10640,2025-09-20,West,Store,Kitchen,Chef knife,2,89.8,0,Delivered
+11988,2025-09-20,East,Online,Furniture,Oak desk,1,452.81,0.1,Returned
+12418,2025-09-20,East,Online,Textiles,Area rug,2,235.63,0,Delivered
+10170,2025-09-21,West,Online,Furniture,Lounge chair,1,308.52,0.1,Delivered
+11039,2025-09-21,North,Store,Lighting,Desk lamp,1,56.58,0,Delivered
+11803,2025-09-21,East,Store,Furniture,Lounge chair,2,324.22,0,Delivered
+12015,2025-09-21,South,Store,Kitchen,Cast iron pan,1,63.03,0,Delivered
+12062,2025-09-21,East,Online,Furniture,Bookshelf,1,197.74,0,Delivered
+12195,2025-09-21,West,Partner,Lighting,Floor lamp,2,128.88,0.05,Delivered
+10604,2025-09-22,East,Online,Furniture,Lounge chair,1,334.73,0.1,Delivered
+11008,2025-09-22,East,Online,Furniture,Bookshelf,3,189.6,0,Delivered
+11303,2025-09-22,North,Store,Kitchen,Stoneware set,4,113.82,0,Delivered
+11588,2025-09-22,East,Partner,Furniture,Bookshelf,2,170.74,0,Delivered
+11587,2025-09-23,South,Store,Kitchen,Cast iron pan,1,60.53,0,Delivered
+11795,2025-09-23,East,Online,Furniture,Lounge chair,1,320.37,0,Delivered
+12002,2025-09-23,East,Online,Kitchen,Cast iron pan,1,59.34,0,Delivered
+10482,2025-09-24,West,Online,Lighting,Floor lamp,1,121.41,0.1,Delivered
+10626,2025-09-24,South,Online,Textiles,Linen curtains,1,86.3,0.05,Delivered
+10637,2025-09-24,North,Store,Lighting,Pendant light,2,104.94,0.05,Delivered
+10707,2025-09-24,West,Online,Furniture,Bookshelf,3,178.7,0.2,Delivered
+11249,2025-09-24,East,Partner,Kitchen,Chef knife,4,88.68,0,Delivered
+10354,2025-09-25,East,Store,Furniture,Lounge chair,2,343.06,0.2,Delivered
+10928,2025-09-25,West,Partner,Lighting,Desk lamp,2,57.86,0,Delivered
+11751,2025-09-25,East,Partner,Lighting,Floor lamp,2,134.16,0,Delivered
+10485,2025-09-26,West,Online,Textiles,Linen curtains,1,91.38,0,Delivered
+10756,2025-09-26,West,Store,Kitchen,Cast iron pan,4,59.45,0,Delivered
+11363,2025-09-26,South,Online,Lighting,Pendant light,2,101.82,0,Delivered
+11951,2025-09-26,North,Online,Kitchen,Chef knife,1,91.44,0,Delivered
+12594,2025-09-26,East,Store,Kitchen,Chef knife,1,89.32,0.1,Delivered
+11238,2025-09-27,North,Store,Furniture,Lounge chair,3,309.05,0.2,Delivered
+11737,2025-09-27,East,Store,Kitchen,Cast iron pan,1,69.1,0.05,Delivered
+10186,2025-09-28,South,Online,Lighting,Floor lamp,1,129.12,0,Delivered
+11608,2025-09-28,North,Store,Furniture,Oak desk,1,416.6,0,Delivered
+11894,2025-09-28,West,Store,Furniture,Lounge chair,1,295.76,0,Delivered
+12451,2025-09-28,South,Online,Furniture,Bookshelf,1,176.66,0,Delivered
+11559,2025-09-29,South,Store,Furniture,Bookshelf,2,191.7,0.1,Returned
+12006,2025-09-29,North,Online,Textiles,Wool throw,1,73.06,0,Delivered
+12177,2025-09-29,North,Online,Kitchen,Chef knife,2,81.04,0,Delivered
+12556,2025-09-29,West,Online,Lighting,Desk lamp,1,61.65,0,Delivered
+10351,2025-09-30,West,Online,Furniture,Bookshelf,3,183.33,0.1,Delivered
+12055,2025-09-30,West,Store,Textiles,Area rug,1,255.85,0.2,Delivered
+10717,2025-10-01,South,Online,Lighting,Pendant light,2,87.44,0,Delivered
+10742,2025-10-01,West,Online,Lighting,Floor lamp,1,122.35,0,Delivered
+10378,2025-10-02,West,Store,Furniture,Lounge chair,3,325.43,0.2,Delivered
+12295,2025-10-02,North,Online,Textiles,Wool throw,3,68.67,0,Delivered
+12319,2025-10-02,South,Online,Furniture,Oak desk,3,439.73,0,Delivered
+10237,2025-10-03,North,Partner,Textiles,Wool throw,3,77.16,0,Delivered
+11308,2025-10-03,West,Store,Textiles,Linen curtains,4,90.19,0,Delivered
+11340,2025-10-03,West,Online,Lighting,Desk lamp,1,59.83,0.05,Delivered
+12445,2025-10-03,North,Partner,Furniture,Oak desk,4,438.02,0,Returned
+10617,2025-10-04,West,Store,Lighting,Floor lamp,2,134.69,0,Delivered
+11395,2025-10-04,West,Partner,Furniture,Lounge chair,1,310.67,0,Delivered
+11854,2025-10-04,West,Partner,Kitchen,Chef knife,2,93.4,0.05,Delivered
+11900,2025-10-04,North,Online,Kitchen,Chef knife,1,91.81,0,Delivered
+10058,2025-10-05,South,Partner,Furniture,Bookshelf,1,175.17,0,Delivered
+10808,2025-10-05,East,Store,Textiles,Linen curtains,2,92.47,0.05,Cancelled
+11057,2025-10-05,East,Online,Kitchen,Cast iron pan,2,59.21,0,Delivered
+11505,2025-10-05,South,Online,Textiles,Area rug,4,258.98,0,Delivered
+11701,2025-10-05,West,Online,Kitchen,Chef knife,3,93.77,0.05,Delivered
+11506,2025-10-06,East,Partner,Furniture,Bookshelf,1,167.98,0,Delivered
+11846,2025-10-06,West,Store,Lighting,Floor lamp,2,128.88,0,Delivered
+10428,2025-10-07,South,Online,Textiles,Area rug,4,224.73,0,Delivered
+10512,2025-10-07,South,Partner,Furniture,Oak desk,2,467.97,0.1,Delivered
+11240,2025-10-07,North,Partner,Furniture,Oak desk,4,467.44,0,Delivered
+12547,2025-10-07,East,Partner,Lighting,Pendant light,1,89.79,0,Delivered
+10500,2025-10-08,East,Store,Lighting,Desk lamp,1,60.86,0,Returned
+11924,2025-10-08,South,Store,Textiles,Linen curtains,4,92.19,0.05,Delivered
+12036,2025-10-08,North,Store,Furniture,Bookshelf,6,179.37,0,Delivered
+10768,2025-10-09,South,Store,Textiles,Wool throw,4,75.52,0.05,Returned
+10974,2025-10-09,West,Partner,Lighting,Floor lamp,2,139.89,0.05,Delivered
+11893,2025-10-09,East,Online,Furniture,Lounge chair,2,343.56,0.05,Delivered
+10210,2025-10-10,South,Store,Lighting,Floor lamp,1,121.08,0,Delivered
+10396,2025-10-10,West,Online,Textiles,Linen curtains,1,96.96,0,Delivered
+11852,2025-10-10,East,Online,Furniture,Lounge chair,3,327.47,0,Delivered
+10338,2025-10-11,North,Online,Lighting,Desk lamp,3,62.23,0.2,Delivered
+11880,2025-10-11,West,Online,Lighting,Desk lamp,6,63.11,0,Returned
+12257,2025-10-11,West,Online,Kitchen,Chef knife,2,90.49,0,Delivered
+10509,2025-10-12,East,Online,Kitchen,Chef knife,1,92.05,0,Delivered
+10692,2025-10-12,West,Online,Lighting,Pendant light,1,106.06,0,Delivered
+10731,2025-10-12,North,Online,Lighting,Floor lamp,1,138.97,0.05,Returned
+11448,2025-10-12,South,Online,Furniture,Oak desk,2,386.95,0,Delivered
+11780,2025-10-12,South,Online,Furniture,Oak desk,3,422.53,0,Delivered
+12151,2025-10-12,North,Online,Textiles,Wool throw,4,67.99,0,Delivered
+10935,2025-10-13,East,Online,Furniture,Bookshelf,2,176.43,0.05,Delivered
+11110,2025-10-13,East,Online,Furniture,Bookshelf,2,193.65,0.1,Cancelled
+11680,2025-10-13,North,Online,Lighting,Floor lamp,1,134.67,0,Delivered
+12274,2025-10-13,East,Online,Furniture,Oak desk,1,405.71,0,Delivered
+10199,2025-10-14,East,Online,Furniture,Oak desk,3,395.64,0,Delivered
+10064,2025-10-15,South,Online,Textiles,Wool throw,1,70.24,,Delivered
+10424,2025-10-15,North,Online,Kitchen,Stoneware set,1,112.67,0,Delivered
+10865,2025-10-15,West,Store,Furniture,Bookshelf,1,198.18,,Delivered
+11733,2025-10-15,East,Online,Furniture,Lounge chair,2,304.49,0.05,Delivered
+11869,2025-10-15,North,Online,Lighting,Desk lamp,2,59.08,0.05,Delivered
+11861,2025-10-16,East,Partner,Furniture,Oak desk,6,436.37,0,Delivered
+12561,2025-10-16,North,Online,Lighting,Floor lamp,1,122.38,0,Delivered
+10939,2025-10-17,West,Online,Lighting,Desk lamp,2,59.17,0.05,Delivered
+12433,2025-10-17,North,Online,Furniture,Bookshelf,1,169.46,0,Cancelled
+10388,2025-10-18,East,Store,Textiles,Linen curtains,2,86.52,0,Delivered
+11813,2025-10-18,North,Online,Furniture,Lounge chair,1,293.17,0.05,Delivered
+11868,2025-10-19,South,Online,Kitchen,Stoneware set,1,119.21,0,Delivered
+12340,2025-10-19,East,Partner,Furniture,Oak desk,1,416.08,0,Delivered
+11370,2025-10-20,East,Online,Kitchen,Cast iron pan,1,61.27,0,Delivered
+11426,2025-10-20,North,Online,Kitchen,Cast iron pan,1,69.43,0,Delivered
+12535,2025-10-20,East,Online,Furniture,Oak desk,1,456.95,0.05,Delivered
+11661,2025-10-21,North,Store,Textiles,Linen curtains,1,86.66,0.05,Delivered
+10043,2025-10-22,South,Online,Furniture,Lounge chair,2,297.66,0,Delivered
+10152,2025-10-22,West,Online,Furniture,Oak desk,2,427.09,0.2,Delivered
+10308,2025-10-22,North,Store,Kitchen,Cast iron pan,4,62.14,0.05,Delivered
+11955,2025-10-22,North,Store,Lighting,Desk lamp,1,54.35,0.05,Cancelled
+10010,2025-10-23,West,Partner,Kitchen,Chef knife,2,84.67,0,Delivered
+10817,2025-10-23,West,Store,Lighting,Floor lamp,1,122.97,,Delivered
+11173,2025-10-23,South,Store,Kitchen,Chef knife,3,80.63,0,Delivered
+12269,2025-10-23,South,Online,Kitchen,Chef knife,2,91.41,0,Delivered
+12429,2025-10-23,West,Store,Textiles,Area rug,2,237.04,0.05,Delivered
+12540,2025-10-23,West,Partner,Kitchen,Chef knife,1,89.87,0,Cancelled
+10104,2025-10-24,West,Store,Kitchen,Stoneware set,1,119.53,0.05,Delivered
+11596,2025-10-24,North,Store,Kitchen,Stoneware set,1,104.21,0,Delivered
+12379,2025-10-24,West,Online,Lighting,Desk lamp,2,56.17,,Delivered
+10401,2025-10-25,East,Store,Lighting,Pendant light,2,100.81,0.05,Delivered
+10427,2025-10-25,North,Online,Lighting,Pendant light,1,104.25,0,Delivered
+10662,2025-10-25,East,Store,Textiles,Area rug,1,231.24,0.1,Delivered
+11400,2025-10-25,West,Store,Furniture,Bookshelf,2,196.39,0,Delivered
+12079,2025-10-25,North,Online,Kitchen,Cast iron pan,2,59.17,0,Delivered
+12096,2025-10-25,North,Online,Lighting,Pendant light,3,97.69,0.2,Delivered
+10269,2025-10-26,North,Store,Kitchen,Cast iron pan,1,63.58,0.1,Delivered
+11503,2025-10-26,East,Partner,Kitchen,Stoneware set,4,120.05,0,Delivered
+12381,2025-10-26,West,Online,Textiles,Linen curtains,4,81.15,0.05,Delivered
+10937,2025-10-27,East,Partner,Kitchen,Chef knife,1,91.91,0,Returned
+11289,2025-10-27,West,Online,Furniture,Oak desk,1,408.91,0,Delivered
+11423,2025-10-27,South,Online,Furniture,Oak desk,1,450.35,,Returned
+11515,2025-10-27,South,Store,Furniture,Bookshelf,1,167.35,0,Delivered
+10281,2025-10-29,North,Online,Kitchen,Stoneware set,4,111.17,0,Delivered
+10314,2025-10-29,South,Store,Furniture,Lounge chair,1,310.62,0.05,Delivered
+11215,2025-10-29,West,Store,Kitchen,Cast iron pan,1,62.13,0.1,Delivered
+11499,2025-10-29,East,Partner,Furniture,Lounge chair,1,289.47,0,Returned
+11692,2025-10-29,West,Partner,Kitchen,Cast iron pan,1,59.85,,Delivered
+10521,2025-10-30,West,Online,Lighting,Floor lamp,3,119.94,0,Delivered
+10620,2025-10-30,North,Store,Lighting,Floor lamp,2,120.97,0,Delivered
+10791,2025-10-30,West,Online,Furniture,Oak desk,3,432.01,0.2,Delivered
+11979,2025-10-30,North,Online,Furniture,Oak desk,1,426.37,0,Delivered
+12073,2025-10-30,East,Online,Lighting,Desk lamp,1,54.5,0,Delivered
+12289,2025-10-30,East,Store,Textiles,Area rug,2,240.81,,Delivered
+12378,2025-10-30,West,Online,Furniture,Lounge chair,3,327.17,0.05,Delivered
+10076,2025-10-31,West,Online,Textiles,Wool throw,1,79.72,0.1,Delivered
+10445,2025-10-31,South,Online,Lighting,Pendant light,1,90.69,0.05,Delivered
+11537,2025-10-31,East,Store,Furniture,Bookshelf,6,172.9,0,Delivered
+11538,2025-10-31,West,Store,Kitchen,Cast iron pan,2,60.54,0,Delivered
+10988,2025-11-01,East,Online,Kitchen,Chef knife,2,83.04,0,Delivered
+11418,2025-11-01,South,Online,Lighting,Desk lamp,2,64.14,0.2,Delivered
+10498,2025-11-02,West,Store,Furniture,Oak desk,2,423.82,0.05,Returned
+10892,2025-11-02,East,Online,Kitchen,Chef knife,2,91.49,0.2,Delivered
+10948,2025-11-02,North,Online,Furniture,Bookshelf,1,186.41,0.1,Delivered
+11731,2025-11-02,North,Partner,Lighting,Floor lamp,1,127.17,0.1,Delivered
+12281,2025-11-02,West,Online,Furniture,Oak desk,6,398.27,0,Delivered
+12309,2025-11-02,East,Store,Kitchen,Cast iron pan,1,64.97,0.2,Delivered
+10585,2025-11-03,West,Online,Kitchen,Cast iron pan,1,70.15,,Delivered
+10628,2025-11-03,North,Store,Furniture,Lounge chair,3,324.49,0.1,Cancelled
+10853,2025-11-03,West,Online,Textiles,Wool throw,2,71.13,0,Delivered
+10981,2025-11-03,North,Store,Furniture,Bookshelf,2,189.59,0,Delivered
+11689,2025-11-03,West,Store,Kitchen,Stoneware set,1,110.14,0,Delivered
+10675,2025-11-04,North,Store,Textiles,Linen curtains,2,92.37,0.1,Delivered
+11266,2025-11-04,North,Online,Kitchen,Chef knife,1,91.2,0.05,Returned
+11527,2025-11-04,West,Online,Kitchen,Stoneware set,2,106.08,0,Delivered
+11667,2025-11-04,East,Online,Kitchen,Chef knife,1,87.62,,Delivered
+11758,2025-11-04,North,Online,Lighting,Floor lamp,2,129.22,0.05,Delivered
+11883,2025-11-04,North,Online,Kitchen,Cast iron pan,1,62.7,0.05,Delivered
+11072,2025-11-05,West,Online,Kitchen,Stoneware set,1,102.03,0,Delivered
+11389,2025-11-05,North,Online,Kitchen,Stoneware set,4,120.1,0,Delivered
+11572,2025-11-05,North,Online,Lighting,Pendant light,4,92.76,0.1,Returned
+10398,2025-11-06,North,Online,Furniture,Oak desk,1,464.58,0,Delivered
+10814,2025-11-06,West,Online,Furniture,Oak desk,2,449.08,0.1,Delivered
+11413,2025-11-06,South,Partner,Lighting,Desk lamp,2,56.95,0.05,Delivered
+11449,2025-11-06,North,Online,Kitchen,Cast iron pan,1,64.75,0,Delivered
+12198,2025-11-06,North,Store,Furniture,Lounge chair,6,323.77,0,Delivered
+12499,2025-11-06,East,Online,Kitchen,Stoneware set,2,104.74,0,Delivered
+10180,2025-11-07,East,Partner,Furniture,Bookshelf,2,168.84,0,Delivered
+10136,2025-11-08,East,Online,Furniture,Lounge chair,3,312.26,0,Cancelled
+10494,2025-11-08,East,Partner,Kitchen,Cast iron pan,3,60.78,0.1,Delivered
+10593,2025-11-08,North,Store,Lighting,Desk lamp,1,59.23,0.1,Delivered
+12014,2025-11-08,West,Online,Lighting,Pendant light,1,88.49,0.1,Delivered
+12310,2025-11-08,West,Store,Kitchen,Stoneware set,3,117.44,0,Delivered
+12439,2025-11-08,South,Store,Kitchen,Chef knife,1,94.37,0.05,Delivered
+12501,2025-11-08,East,Online,Kitchen,Chef knife,1,80.13,0,Delivered
+10097,2025-11-09,West,Online,Furniture,Bookshelf,4,187.93,0.1,Delivered
+11949,2025-11-09,North,Store,Furniture,Bookshelf,6,195.33,0,Delivered
+11950,2025-11-09,East,Online,Lighting,Floor lamp,3,129.93,0,Delivered
+10244,2025-11-10,East,Store,Textiles,Wool throw,6,75.1,0,Delivered
+10411,2025-11-10,North,Online,Textiles,Area rug,1,264.31,0,Delivered
+11131,2025-11-10,South,Online,Lighting,Pendant light,3,90.98,0,Delivered
+11347,2025-11-10,West,Online,Lighting,Floor lamp,3,145.16,0.1,Returned
+11349,2025-11-10,West,Online,Kitchen,Cast iron pan,3,64.56,0,Returned
+11720,2025-11-10,South,Online,Textiles,Wool throw,1,73.6,0,Delivered
+12105,2025-11-10,South,Online,Furniture,Bookshelf,1,194.06,0.05,Delivered
+10965,2025-11-11,East,Store,Furniture,Oak desk,3,438.94,0.1,Delivered
+11322,2025-11-11,East,Online,Textiles,Wool throw,1,74.62,0.1,Delivered
+11886,2025-11-11,West,Online,Kitchen,Stoneware set,1,122.72,0,Delivered
+12215,2025-11-11,West,Online,Kitchen,Stoneware set,4,113.93,0.1,Delivered
+12270,2025-11-11,West,Online,Lighting,Desk lamp,1,58.44,0.05,Delivered
+12424,2025-11-11,South,Store,Furniture,Oak desk,1,397.21,0.2,Delivered
+10318,2025-11-12,West,Online,Furniture,Lounge chair,2,338.45,0,Delivered
+12087,2025-11-12,West,Online,Furniture,Oak desk,1,392.62,0.05,Delivered
+12200,2025-11-12,West,Partner,Kitchen,Cast iron pan,1,62.4,0,Delivered
+10712,2025-11-13,West,Online,Textiles,Wool throw,1,66.58,0,Delivered
+11836,2025-11-13,West,Store,Furniture,Bookshelf,1,167.3,0,Delivered
+12051,2025-11-13,North,Store,Furniture,Oak desk,3,432.71,0.05,Delivered
+12489,2025-11-13,East,Partner,Furniture,Lounge chair,2,295.25,0,Delivered
+10409,2025-11-14,West,Store,Furniture,Oak desk,2,395.21,0.1,Delivered
+11684,2025-11-14,North,Online,Furniture,Oak desk,3,403.43,0,Delivered
+11812,2025-11-14,East,Store,Kitchen,Stoneware set,2,102.87,,Returned
+10456,2025-11-15,South,Online,Lighting,Floor lamp,2,139.63,0,Delivered
+10504,2025-11-15,North,Store,Furniture,Oak desk,2,462.61,0,Delivered
+10770,2025-11-15,South,Online,Kitchen,Stoneware set,1,118.35,0.2,Delivered
+10968,2025-11-15,North,Store,Furniture,Lounge chair,1,309.22,0.1,Delivered
+11287,2025-11-15,North,Online,Textiles,Wool throw,6,69.93,0.05,Delivered
+12001,2025-11-15,North,Online,Furniture,Bookshelf,1,190.39,0,Delivered
+12088,2025-11-15,East,Partner,Kitchen,Stoneware set,2,112.47,0.05,Delivered
+10081,2025-11-16,West,Partner,Furniture,Bookshelf,2,199.56,0,Delivered
+10164,2025-11-16,North,Online,Furniture,Oak desk,1,409.54,0,Delivered
+10478,2025-11-16,West,Store,Furniture,Oak desk,2,446.25,0,Delivered
+11665,2025-11-16,West,Store,Lighting,Floor lamp,3,120.13,0,Delivered
+11912,2025-11-16,West,Online,Furniture,Lounge chair,1,302.25,0,Delivered
+10067,2025-11-17,West,Online,Kitchen,Chef knife,1,80.82,0,Delivered
+10520,2025-11-17,East,Store,Kitchen,Cast iron pan,1,71.36,0,Delivered
+11945,2025-11-17,West,Online,Furniture,Oak desk,1,433.32,0,Delivered
+11948,2025-11-17,West,Online,Lighting,Desk lamp,1,64.4,0.1,Delivered
+10457,2025-11-18,North,Store,Kitchen,Cast iron pan,1,70.69,0,Delivered
+10611,2025-11-18,North,Online,Lighting,Desk lamp,2,64.3,0,Delivered
+10876,2025-11-18,North,Store,Furniture,Lounge chair,2,285.78,0.1,Delivered
+11508,2025-11-18,West,Online,Lighting,Desk lamp,1,63.77,0.05,Delivered
+11113,2025-11-19,West,Online,Furniture,Bookshelf,6,181.21,0,Delivered
+11962,2025-11-19,South,Online,Kitchen,Stoneware set,1,110.08,0,Delivered
+10083,2025-11-20,West,Store,Furniture,Bookshelf,1,177.1,0,Delivered
+10207,2025-11-20,North,Online,Lighting,Pendant light,1,92.88,0,Delivered
+10399,2025-11-20,South,Online,Textiles,Linen curtains,1,94.29,0,Cancelled
+10583,2025-11-20,East,Store,Lighting,Floor lamp,3,139.05,0.05,Delivered
+11187,2025-11-20,South,Online,Textiles,Linen curtains,1,97.21,0,Delivered
+11383,2025-11-20,East,Store,Kitchen,Chef knife,1,89.14,0,Delivered
+11453,2025-11-20,East,Store,Kitchen,Stoneware set,1,118.7,0.2,Delivered
+10505,2025-11-21,North,Online,Furniture,Oak desk,1,459.59,0,Delivered
+10663,2025-11-21,North,Store,Lighting,Floor lamp,1,132.38,0,Delivered
+10726,2025-11-21,North,Online,Textiles,Wool throw,1,80.44,0,Delivered
+10751,2025-11-21,West,Online,Kitchen,Chef knife,2,89.65,0,Delivered
+11129,2025-11-21,South,Online,Furniture,Lounge chair,1,306.7,0.1,Delivered
+11464,2025-11-21,East,Partner,Furniture,Oak desk,1,404.32,0,Delivered
+11479,2025-11-21,South,Online,Lighting,Desk lamp,2,59.36,0.05,Delivered
+10298,2025-11-22,West,Online,Kitchen,Stoneware set,1,111.88,0.2,Delivered
+11035,2025-11-22,North,Store,Furniture,Oak desk,2,417.42,0.05,Delivered
+11454,2025-11-22,South,Online,Furniture,Bookshelf,1,177.18,0.05,Delivered
+11460,2025-11-22,North,Online,Textiles,Area rug,4,249.55,0.05,Delivered
+11641,2025-11-22,West,Online,Kitchen,Chef knife,1,85.26,0,Delivered
+12555,2025-11-22,East,Store,Kitchen,Stoneware set,6,113.04,0,Delivered
+10905,2025-11-23,North,Online,Kitchen,Stoneware set,1,117.64,0,Delivered
+11285,2025-11-23,North,Store,Furniture,Lounge chair,4,343.91,,Delivered
+11376,2025-11-23,East,Store,Furniture,Bookshelf,1,197.32,0,Delivered
+10491,2025-11-24,South,Store,Furniture,Lounge chair,3,301.36,0,Delivered
+11009,2025-11-24,West,Online,Lighting,Desk lamp,1,59.11,0,Delivered
+11324,2025-11-24,South,Online,Lighting,Desk lamp,2,57.75,0.1,Delivered
+11749,2025-11-24,South,Partner,Furniture,Lounge chair,1,299.72,0,Delivered
+12436,2025-11-24,West,Store,Furniture,Bookshelf,2,167.76,0.1,Delivered
+10997,2025-11-25,South,Online,Furniture,Oak desk,4,394.9,0,Delivered
+11432,2025-11-25,West,Partner,Kitchen,Cast iron pan,1,62.5,0.05,Delivered
+11573,2025-11-25,West,Store,Lighting,Desk lamp,2,62.87,,Delivered
+11824,2025-11-25,West,Store,Furniture,Lounge chair,1,330.1,,Delivered
+12226,2025-11-25,West,Store,Furniture,Lounge chair,1,326.97,0,Delivered
+10068,2025-11-26,West,Store,Textiles,Area rug,1,258.09,0,Delivered
+11237,2025-11-26,West,Online,Textiles,Linen curtains,1,81.46,,Delivered
+11911,2025-11-26,North,Store,Furniture,Lounge chair,1,324.32,0.2,Delivered
+10149,2025-11-27,East,Online,Lighting,Floor lamp,1,144.35,0.05,Delivered
+10442,2025-11-27,South,Store,Lighting,Floor lamp,1,140.7,0.05,Delivered
+10458,2025-11-27,East,Store,Lighting,Desk lamp,1,54.16,0.1,Delivered
+10950,2025-11-27,West,Store,Furniture,Lounge chair,2,315.58,0.1,Delivered
+11903,2025-11-27,West,Partner,Textiles,Area rug,3,249.21,0,Delivered
+11987,2025-11-27,West,Online,Textiles,Wool throw,3,76.73,0,Returned
+11158,2025-11-28,East,Online,Furniture,Bookshelf,1,183.67,0,Delivered
+11916,2025-11-28,North,Online,Furniture,Oak desk,6,395.81,0.1,Delivered
+12240,2025-11-28,East,Online,Lighting,Desk lamp,1,57.89,0.1,Delivered
+10719,2025-11-29,West,Store,Kitchen,Chef knife,1,78.62,0,Delivered
+10966,2025-11-29,South,Store,Textiles,Wool throw,1,79.19,0.05,Delivered
+11205,2025-11-29,West,Store,Furniture,Bookshelf,2,193.02,0,Cancelled
+11351,2025-11-29,North,Online,Furniture,Oak desk,2,436.57,0,Delivered
+11462,2025-11-29,North,Store,Textiles,Wool throw,1,68.5,0,Delivered
+12130,2025-11-29,North,Online,Kitchen,Chef knife,2,85.97,0,Returned
+10573,2025-11-30,South,Store,Textiles,Wool throw,1,70.21,0.05,Delivered
+11762,2025-11-30,West,Online,Textiles,Area rug,3,229.13,0,Returned
+11863,2025-11-30,South,Online,Furniture,Lounge chair,1,305.14,0,Delivered
+12324,2025-11-30,East,Online,Textiles,Area rug,3,258.4,0.05,Delivered
+11202,2025-12-01,West,Online,Furniture,Oak desk,1,432.45,0.1,Delivered
+11264,2025-12-01,North,Online,Furniture,Bookshelf,1,198.4,0.2,Delivered
+11764,2025-12-01,East,Store,Kitchen,Cast iron pan,1,70.74,0,Cancelled
+12500,2025-12-01,East,Partner,Furniture,Oak desk,1,442.42,0,Cancelled
+12576,2025-12-01,East,Online,Lighting,Pendant light,1,89.8,0,Delivered
+11162,2025-12-02,West,Online,Furniture,Bookshelf,1,192.32,0.2,Cancelled
+11399,2025-12-02,West,Online,Lighting,Pendant light,2,88.9,0,Delivered
+12049,2025-12-02,South,Online,Kitchen,Chef knife,1,83.13,0.1,Delivered
+10365,2025-12-03,North,Partner,Kitchen,Stoneware set,2,123.15,0,Delivered
+10769,2025-12-03,North,Store,Furniture,Oak desk,2,412.35,0.1,Returned
+10790,2025-12-03,East,Online,Textiles,Wool throw,3,79.4,0.2,Delivered
+10849,2025-12-03,West,Store,Lighting,Desk lamp,2,59.28,0,Delivered
+10890,2025-12-03,West,Online,Kitchen,Stoneware set,3,101.97,0.1,Delivered
+10953,2025-12-03,East,Partner,Kitchen,Chef knife,4,83.66,0,Delivered
+11104,2025-12-03,South,Store,Kitchen,Chef knife,2,78.73,0,Delivered
+11717,2025-12-03,South,Online,Furniture,Lounge chair,3,316.34,0.2,Delivered
+12343,2025-12-03,West,Store,Textiles,Area rug,2,242.43,0,Delivered
+12380,2025-12-03,North,Store,Furniture,Oak desk,1,411.02,0.05,Delivered
+12563,2025-12-03,North,Online,Lighting,Floor lamp,1,145.01,,Delivered
+10502,2025-12-04,North,Store,Kitchen,Cast iron pan,1,71.6,0,Delivered
+10558,2025-12-04,South,Partner,Lighting,Desk lamp,2,54.96,0.05,Delivered
+10615,2025-12-04,West,Online,Lighting,Desk lamp,1,56.9,0,Delivered
+10772,2025-12-04,East,Online,Lighting,Pendant light,1,106.31,0,Delivered
+11043,2025-12-04,East,Online,Furniture,Bookshelf,1,169.87,0,Delivered
+11101,2025-12-04,West,Online,Lighting,Floor lamp,1,142.17,0,Delivered
+11832,2025-12-04,West,Store,Lighting,Desk lamp,1,55.62,0.1,Delivered
+12392,2025-12-04,West,Online,Lighting,Desk lamp,3,55.74,,Delivered
+12468,2025-12-04,East,Online,Textiles,Area rug,2,248.05,0,Cancelled
+10895,2025-12-05,South,Partner,Lighting,Pendant light,3,93.76,0.1,Delivered
+10963,2025-12-05,North,Online,Lighting,Desk lamp,1,59.67,0,Delivered
+11021,2025-12-06,East,Online,Kitchen,Cast iron pan,3,64.23,0,Delivered
+11188,2025-12-06,South,Online,Furniture,Lounge chair,1,346.92,0.2,Delivered
+11466,2025-12-06,West,Online,Furniture,Bookshelf,1,194.3,0,Delivered
+11815,2025-12-06,West,Store,Furniture,Oak desk,4,387.63,0.2,Returned
+11980,2025-12-06,East,Online,Furniture,Bookshelf,2,168.04,0,Delivered
+10154,2025-12-07,South,Store,Furniture,Bookshelf,1,167.25,0.05,Cancelled
+10413,2025-12-07,East,Store,Furniture,Oak desk,2,448.6,0,Delivered
+10733,2025-12-07,North,Partner,Lighting,Pendant light,1,104.55,,Returned
+11321,2025-12-07,East,Store,Kitchen,Stoneware set,1,106.15,0,Delivered
+11840,2025-12-07,East,Online,Lighting,Floor lamp,1,132.16,0.1,Delivered
+12258,2025-12-07,East,Online,Lighting,Pendant light,1,103.84,0.05,Cancelled
+10135,2025-12-08,North,Online,Furniture,Lounge chair,1,303.64,0,Delivered
+10568,2025-12-08,East,Online,Textiles,Linen curtains,1,86.0,0,Returned
+11273,2025-12-08,North,Store,Textiles,Linen curtains,1,86.42,0,Delivered
+11774,2025-12-08,East,Partner,Kitchen,Stoneware set,3,109.11,0,Delivered
+12027,2025-12-08,North,Online,Furniture,Oak desk,1,439.19,0,Delivered
+12284,2025-12-08,North,Partner,Textiles,Wool throw,4,72.15,0,Delivered
+10986,2025-12-09,West,Store,Lighting,Desk lamp,1,53.58,,Delivered
+11099,2025-12-09,East,Online,Lighting,Floor lamp,1,140.18,0.2,Delivered
+12414,2025-12-09,South,Store,Lighting,Pendant light,1,103.15,0,Delivered
+10122,2025-12-10,West,Store,Textiles,Wool throw,1,74.74,0,Delivered
+11350,2025-12-10,East,Online,Kitchen,Cast iron pan,1,62.43,0,Delivered
+11643,2025-12-10,East,Store,Kitchen,Chef knife,6,90.48,0.1,Delivered
+12322,2025-12-10,North,Online,Furniture,Bookshelf,2,172.16,0.05,Delivered
+12478,2025-12-10,North,Store,Lighting,Desk lamp,1,63.5,0,Returned
+10168,2025-12-11,North,Store,Furniture,Bookshelf,1,193.61,0,Delivered
+10545,2025-12-11,South,Online,Kitchen,Stoneware set,2,117.41,0,Delivered
+10743,2025-12-11,North,Online,Textiles,Wool throw,4,73.86,0.05,Delivered
+10871,2025-12-11,South,Online,Textiles,Area rug,3,251.2,0.05,Delivered
+11242,2025-12-11,East,Online,Lighting,Floor lamp,3,140.47,0.05,Cancelled
+11258,2025-12-11,West,Online,Textiles,Linen curtains,4,86.45,0,Delivered
+11379,2025-12-11,South,Online,Lighting,Floor lamp,2,124.56,0.1,Delivered
+11611,2025-12-11,South,Online,Textiles,Area rug,2,223.06,0.2,Cancelled
+12342,2025-12-11,East,Online,Kitchen,Cast iron pan,1,70.23,0.2,Delivered
+10037,2025-12-12,North,Online,Furniture,Oak desk,1,450.2,0,Delivered
+10217,2025-12-12,West,Online,Textiles,Wool throw,1,79.35,0,Delivered
+10360,2025-12-12,North,Online,Lighting,Desk lamp,4,58.63,0.1,Delivered
+11876,2025-12-12,East,Online,Furniture,Lounge chair,1,338.42,0,Delivered
+10415,2025-12-13,West,Online,Textiles,Linen curtains,4,85.45,0,Delivered
+10440,2025-12-13,West,Partner,Lighting,Floor lamp,1,138.72,0,Delivered
+10539,2025-12-13,East,Online,Textiles,Area rug,1,255.72,0,Delivered
+11598,2025-12-13,South,Store,Lighting,Pendant light,1,101.78,0,Delivered
+11605,2025-12-13,West,Online,Kitchen,Cast iron pan,6,68.88,,Delivered
+11628,2025-12-13,East,Online,Lighting,Floor lamp,1,143.87,0.1,Delivered
+10794,2025-12-14,South,Online,Furniture,Bookshelf,1,196.9,0.1,Delivered
+11102,2025-12-14,North,Online,Kitchen,Stoneware set,1,112.66,0.1,Delivered
+11150,2025-12-14,East,Online,Furniture,Lounge chair,4,289.65,0.1,Delivered
+11512,2025-12-14,East,Store,Kitchen,Cast iron pan,6,66.35,,Delivered
+11843,2025-12-14,East,Online,Furniture,Bookshelf,4,184.43,0.1,Delivered
+12219,2025-12-14,East,Online,Furniture,Oak desk,3,447.34,0,Cancelled
+12318,2025-12-14,South,Store,Kitchen,Chef knife,1,81.98,0,Cancelled
+10261,2025-12-15,North,Store,Kitchen,Cast iron pan,2,63.12,0.05,Delivered
+10547,2025-12-15,South,Online,Furniture,Oak desk,2,407.01,0,Delivered
+10925,2025-12-15,West,Online,Furniture,Oak desk,1,411.62,,Delivered
+11012,2025-12-15,South,Store,Kitchen,Cast iron pan,2,64.11,,Delivered
+11332,2025-12-15,East,Store,Textiles,Wool throw,1,69.61,0,Delivered
+11381,2025-12-15,North,Online,Lighting,Floor lamp,1,120.94,0.05,Delivered
+11845,2025-12-15,West,Online,Furniture,Oak desk,1,433.09,0,Delivered
+12095,2025-12-15,West,Online,Textiles,Area rug,2,243.42,0.1,Delivered
+12174,2025-12-15,South,Online,Textiles,Linen curtains,3,82.61,0,Delivered
+10198,2025-12-16,North,Online,Textiles,Linen curtains,2,90.16,0.05,Delivered
+11727,2025-12-16,West,Store,Kitchen,Stoneware set,1,111.17,0.2,Delivered
+12512,2025-12-16,East,Store,Lighting,Desk lamp,2,64.47,,Returned
+11203,2025-12-17,North,Partner,Furniture,Oak desk,3,392.2,0,Delivered
+11441,2025-12-17,West,Online,Furniture,Oak desk,1,432.27,0,Delivered
+10120,2025-12-18,West,Store,Lighting,Pendant light,1,101.17,0,Delivered
+10555,2025-12-18,East,Partner,Kitchen,Cast iron pan,1,64.79,0,Delivered
+10660,2025-12-18,East,Store,Lighting,Desk lamp,1,59.14,0.05,Delivered
+10723,2025-12-18,North,Store,Lighting,Pendant light,3,93.93,0,Delivered
+10926,2025-12-18,East,Online,Textiles,Linen curtains,3,87.88,0.1,Delivered
+10940,2025-12-18,East,Online,Kitchen,Cast iron pan,2,63.04,0,Delivered
+11122,2025-12-18,West,Partner,Furniture,Bookshelf,1,185.05,,Delivered
+11735,2025-12-18,South,Partner,Furniture,Oak desk,1,416.7,0,Delivered
+12271,2025-12-18,East,Store,Kitchen,Cast iron pan,2,65.07,0,Delivered
+12352,2025-12-18,South,Store,Furniture,Oak desk,2,455.03,0.1,Delivered
+12431,2025-12-18,South,Online,Lighting,Desk lamp,2,63.55,0.05,Delivered
+10302,2025-12-19,North,Store,Furniture,Oak desk,1,397.73,0,Delivered
+11535,2025-12-19,North,Online,Furniture,Lounge chair,3,340.77,0,Delivered
+12083,2025-12-19,West,Store,Lighting,Pendant light,1,97.4,0,Delivered
+12094,2025-12-19,North,Store,Kitchen,Stoneware set,1,101.56,0,Delivered
+12230,2025-12-19,West,Online,Furniture,Bookshelf,1,169.15,0,Delivered
+12375,2025-12-19,East,Online,Lighting,Floor lamp,1,134.86,0,Delivered
+10307,2025-12-20,South,Online,Kitchen,Cast iron pan,2,63.78,0,Delivered
+10366,2025-12-20,South,Online,Textiles,Wool throw,1,80.33,0.05,Delivered
+10722,2025-12-20,West,Online,Textiles,Area rug,2,248.35,0.1,Delivered
+11609,2025-12-20,North,Store,Textiles,Area rug,1,234.85,0,Delivered
+11699,2025-12-20,North,Online,Kitchen,Chef knife,2,85.51,0.2,Delivered
+10426,2025-12-21,South,Online,Kitchen,Chef knife,2,92.0,0.2,Delivered
+10798,2025-12-21,West,Online,Textiles,Linen curtains,3,95.74,0,Delivered
+11011,2025-12-21,North,Online,Furniture,Bookshelf,2,183.74,0,Delivered
+12024,2025-12-21,West,Online,Textiles,Area rug,6,244.89,0.05,Delivered
+12305,2025-12-21,East,Partner,Kitchen,Cast iron pan,3,67.78,0,Delivered
+12537,2025-12-21,South,Partner,Lighting,Desk lamp,1,60.3,0.1,Delivered
+10385,2025-12-22,East,Online,Furniture,Lounge chair,6,339.78,0.05,Delivered
+10990,2025-12-22,South,Online,Kitchen,Stoneware set,3,122.23,0,Delivered
+11985,2025-12-22,East,Store,Kitchen,Cast iron pan,2,64.27,0.2,Delivered
+10288,2025-12-23,West,Online,Lighting,Floor lamp,1,136.61,0,Delivered
+10549,2025-12-23,South,Online,Lighting,Desk lamp,1,62.19,0,Delivered
+10803,2025-12-23,East,Store,Furniture,Lounge chair,4,305.45,0,Delivered
+11531,2025-12-23,East,Store,Kitchen,Cast iron pan,2,65.33,0,Returned
+12192,2025-12-23,West,Online,Furniture,Lounge chair,2,341.51,0.1,Cancelled
+12427,2025-12-23,North,Online,Lighting,Pendant light,2,96.08,0,Delivered
+10235,2025-12-24,West,Online,Kitchen,Cast iron pan,1,62.03,0.05,Delivered
+11206,2025-12-24,South,Online,Furniture,Bookshelf,2,169.48,0.1,Delivered
+11489,2025-12-24,West,Partner,Furniture,Oak desk,2,401.48,0,Delivered
+11835,2025-12-24,South,Store,Kitchen,Cast iron pan,2,69.07,0.05,Delivered
+12450,2025-12-24,South,Online,Furniture,Lounge chair,2,309.22,0,Delivered
+10599,2025-12-25,West,Store,Kitchen,Chef knife,3,80.49,0,Delivered
+12175,2025-12-25,North,Store,Lighting,Pendant light,1,93.58,0,Delivered
+12224,2025-12-25,West,Online,Furniture,Lounge chair,2,292.86,0.2,Delivered
+10008,2025-12-26,West,Store,Kitchen,Chef knife,1,94.19,0,Delivered
+10278,2025-12-26,West,Online,Furniture,Bookshelf,1,180.95,0,Delivered
+10496,2025-12-26,North,Online,Textiles,Wool throw,1,75.01,0.05,Returned
+10641,2025-12-26,East,Online,Furniture,Oak desk,4,465.79,0.05,Delivered
+10753,2025-12-26,North,Online,Lighting,Desk lamp,1,58.8,0.05,Delivered
+10821,2025-12-26,North,Online,Lighting,Floor lamp,4,129.77,0,Delivered
+11235,2025-12-26,West,Online,Lighting,Pendant light,4,93.73,0,Delivered
+11468,2025-12-26,West,Online,Lighting,Desk lamp,6,58.86,0,Delivered
+12430,2025-12-26,South,Online,Furniture,Oak desk,1,452.53,0,Delivered
+10822,2025-12-27,North,Partner,Lighting,Floor lamp,3,136.7,0.1,Returned
+10848,2025-12-27,North,Online,Kitchen,Cast iron pan,6,66.79,0,Delivered
+11032,2025-12-27,East,Online,Lighting,Desk lamp,1,56.7,0,Delivered
+11311,2025-12-27,South,Store,Furniture,Bookshelf,1,183.23,0.1,Delivered
+11610,2025-12-27,East,Store,Kitchen,Cast iron pan,1,61.32,,Delivered
+12207,2025-12-27,West,Store,Textiles,Linen curtains,4,96.43,0.1,Delivered
+10797,2025-12-28,South,Online,Kitchen,Cast iron pan,1,64.5,0,Delivered
+11873,2025-12-28,South,Store,Kitchen,Cast iron pan,2,58.93,,Delivered
+12370,2025-12-28,East,Online,Textiles,Wool throw,1,71.5,0,Delivered
+11352,2025-12-29,South,Store,Kitchen,Stoneware set,4,105.36,,Returned
+11748,2025-12-29,East,Online,Lighting,Floor lamp,2,136.61,0,Delivered
+12416,2025-12-29,North,Store,Kitchen,Cast iron pan,1,68.13,0,Delivered
+10240,2025-12-30,North,Online,Lighting,Pendant light,1,98.97,0,Delivered
+11416,2025-12-30,West,Online,Furniture,Bookshelf,6,191.63,0,Returned
+11658,2025-12-30,South,Online,Kitchen,Chef knife,1,82.22,0.1,Delivered
+12359,2025-12-30,South,Online,Furniture,Lounge chair,1,337.38,0.1,Delivered

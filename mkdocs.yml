@@ -1,0 +1,51 @@
+site_name: OpenAnalyst
+site_description: Ask your spreadsheet a question, with any model you choose.
+site_url: https://slok9931.github.io/OpenAnalyst/
+repo_url: https://github.com/Slok9931/OpenAnalyst
+repo_name: Slok9931/OpenAnalyst
+edit_uri: edit/main/docs/
+# Release notes are shown on GitHub.
+exclude_docs: releases/
+copyright: OpenAnalyst, your AI data analyst.
+theme:
+  name: material
+  # The fonts of the reader's computer, so that no page calls another company.
+  font: false
+  icon: { logo: material/chart-bar }
+  features: [navigation.sections, navigation.top, content.code.copy, content.action.edit, search.suggest]
+  palette:
+    - { media: "(prefers-color-scheme: light)", scheme: default, primary: indigo, toggle: { icon: material/weather-night, name: Dark mode } }
+    - { media: "(prefers-color-scheme: dark)", scheme: slate, primary: indigo, toggle: { icon: material/weather-sunny, name: Light mode } }
+markdown_extensions:
+  - admonition
+  - pymdownx.superfences
+  - pymdownx.details
+  - pymdownx.tabbed: { alternate_style: true }
+  - toc: { permalink: true }
+validation:
+  links: { anchors: warn, unrecognized_links: warn }
+nav:
+  - Home: index.md
+  - Start:
+      - Quickstart: quickstart.md
+      - Connect a model: providers.md
+      - Use a local model: local-models.md
+      - Questions and answers: faq.md
+  - Use:
+      - Feature guide: features.md
+      - Model benchmarks: benchmarks.md
+  - Run a server:
+      - Deploy on Oracle Cloud: deploy-oracle.md
+      - Let people try it: demo.md
+      - Monitoring: monitoring.md
+      - Data and backups: data.md
+      - Selling Pro: payments.md
+      - Performance: performance.md
+      - Releasing: releasing.md
+  - Security: security.md
+  - Decisions:
+      - Where keys are kept: decisions/0001-key-storage.md
+      - Sandbox: decisions/0002-sandbox.md
+      - Database: decisions/0003-database.md
+      - How questions are answered: decisions/0004-analysis-strategy.md
+      - Encrypting stored keys: decisions/0005-server-side-key-encryption.md

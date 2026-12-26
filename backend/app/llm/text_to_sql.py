@@ -45,6 +45,21 @@ Rules:
 If the table cannot answer the question, reply with one line and no code block:
 {CANNOT_ANSWER} <short reason>"""
 
+_ONE_TABLE_RULE = f'- Query only the table "{TABLE_NAME}". Do not read files, URLs or other tables.'
+_SEVERAL_RULES = """- Query only the tables in the schema, named exactly as shown. Do not read files or URLs.
+- Use only the tables that the question needs. Join them on the columns listed under "Joins".
+- Give each table an alias, and write it before every column.
+- When values repeat in both tables, total each table in its own CTE before joining them."""
+
+
+def for_several_tables(prompt: str) -> str:
+    """The same prompt, for a question that may need a join."""
+    prompt = prompt.replace("a question about one table", "a question about several related tables")
+    prompt = prompt.replace(_ONE_TABLE_RULE, _SEVERAL_RULES)
+    prompt = prompt.replace("describing the table.", "describing the tables.")
+    return prompt.replace("If the table cannot", "If the tables cannot")
+
+
 STRUCTURED_PROMPT = f"""{_TASK}
 
 Rules:
@@ -113,6 +128,8 @@ def build_messages(
     examples = format_examples(similar_examples(question, strategy.examples))
     examples += format_own_examples(question, strategy.own_examples)
     prompt = SYSTEM_PROMPT if strategy.output == "text" else STRUCTURED_PROMPT
+    if strategy.several_tables:
+        prompt = for_several_tables(prompt)
     system = Message(role="system", content=prompt + examples)
     return [system, *earlier, Message(role="user", content=user)]
 
@@ -209,7 +226,7 @@ async def generate_sql(
     if plan:
         note = f"A plan you made for this question:\n{plan}\n\nNow reply with the query."
         corrections = [Message(role="user", content=note), *corrections]
-    if strategy.mode == "spec" and columns and not history:
+    if strategy.mode == "spec" and columns and not history and not strategy.several_tables:
         try:
             generation = await _generate_from_spec(
                 client,

@@ -21,15 +21,17 @@ class DeleteAccountRequest(BaseModel):
     password: str = Field(min_length=1, max_length=72)
 
 
-class RefreshRequest(BaseModel):
-    refresh_token: str = Field(min_length=1)
-
-
 class TokenResponse(BaseModel):
+    """The token that renews the session is not here. It is in an HTTP-only cookie."""
+
     access_token: str
-    refresh_token: str
     token_type: str = "bearer"
     expires_in: int
+
+
+class SignInOptions(BaseModel):
+    registration: bool
+    demo: bool
 
 
 class CurrentUserResponse(BaseModel):
@@ -38,4 +40,6 @@ class CurrentUserResponse(BaseModel):
     id: UUID
     email: EmailStr
     is_active: bool
+    # Set for a demo account: when it is removed.
+    expires_at: datetime | None
     created_at: datetime
