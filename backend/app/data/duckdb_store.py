@@ -5,10 +5,14 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime, time
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 import duckdb
 
 from app.data.csv_loader import CsvLoadError, load_csv, normalize_columns
+
+if TYPE_CHECKING:
+    from openpyxl.worksheet._read_only import ReadOnlyWorksheet
 
 HEADER_PREVIEW_ROWS = 20
 # A small compressed file can hold far more than a server can work with.
@@ -43,8 +47,8 @@ def _new_temp_csv(directory: Path) -> Path:
         return Path(output.name)
 
 
-def _csv_to_normalized_csv(source: Path, directory: Path) -> Path:
-    table = load_csv(source)
+def _csv_to_normalized_csv(source: Path, directory: Path, *, delimiter: str | None = None) -> Path:
+    table = load_csv(source, delimiter=delimiter)
     normalized = _new_temp_csv(directory)
     try:
         with normalized.open("w", encoding="utf-8", newline="") as output:
@@ -191,7 +195,9 @@ def _xlsx_to_csv(source: Path, directory: Path) -> Path:
             raise DatasetTooLargeError("The workbook is too large once unpacked")
     workbook = load_workbook(source, read_only=True, data_only=True)
     try:
-        worksheet = workbook.active
+        # A workbook loaded read-only exposes a read-only worksheet for tabular
+        # input. Leave invalid active-sheet errors to the existing conversion path.
+        worksheet = cast("ReadOnlyWorksheet", workbook.active)
         return _write_excel_rows(directory, worksheet.iter_rows(values_only=True))
     finally:
         workbook.close()
@@ -200,7 +206,7 @@ def _xlsx_to_csv(source: Path, directory: Path) -> Path:
 def _xls_to_csv(source: Path, directory: Path) -> Path:
     import xlrd
 
-    workbook = xlrd.open_workbook(source, on_demand=True)
+    workbook = xlrd.open_workbook(str(source), on_demand=True)
     try:
         if workbook.nsheets == 0:
             raise DatasetConversionError("Excel workbook contains no sheets")
@@ -211,7 +217,10 @@ def _xls_to_csv(source: Path, directory: Path) -> Path:
                 values: list[object] = []
                 for cell in worksheet.row(row_index):
                     if cell.ctype == xlrd.XL_CELL_DATE:
-                        value = xlrd.xldate.xldate_as_datetime(cell.value, workbook.datemode)
+                        # xlrd date cells contain numeric Excel serial dates.
+                        value = xlrd.xldate.xldate_as_datetime(
+                            cast(int | float, cell.value), workbook.datemode
+                        )
                         values.append(value.isoformat())
                     else:
                         values.append(cell.value)
@@ -230,7 +239,9 @@ def convert_to_parquet(source: Path, source_format: str, destination: Path) -> P
     connection = duckdb.connect(database=":memory:")
     try:
         if source_format in ("csv", "tsv"):
-            normalized_source = _csv_to_normalized_csv(source, destination.parent)
+            normalized_source = _csv_to_normalized_csv(
+                source, destination.parent, delimiter="\t" if source_format == "tsv" else None
+            )
             relation_sql = f"read_csv_auto({_sql_path(normalized_source)}, header = true)"
         elif source_format == "xlsx":
             normalized_source = _xlsx_to_csv(source, destination.parent)
@@ -238,7 +249,7 @@ def convert_to_parquet(source: Path, source_format: str, destination: Path) -> P
         elif source_format == "xls":
             normalized_source = _xls_to_csv(source, destination.parent)
             relation_sql = f"read_csv_auto({_sql_path(normalized_source)}, header = true)"
-        elif source_format == "json":
+        elif source_format in ("json", "jsonl", "ndjson"):
             relation_sql = f"read_json_auto({_sql_path(source)})"
         elif source_format == "parquet":
             relation_sql = f"read_parquet({_sql_path(source)})"

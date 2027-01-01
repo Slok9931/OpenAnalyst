@@ -195,7 +195,7 @@ def _detect_header(sample: str, rows: list[list[str]]) -> bool:
     return votes >= max(1, (len(first_row) + 1) // 2)
 
 
-def load_csv(path: str | Path) -> CsvTable:
+def load_csv(path: str | Path, *, delimiter: str | None = None) -> CsvTable:
     csv_path = Path(path)
     try:
         with csv_path.open("rb") as source:
@@ -211,7 +211,8 @@ def load_csv(path: str | Path) -> CsvTable:
     if not text_sample.strip():
         raise CsvLoadError("CSV file is empty")
 
-    delimiter = detect_delimiter(text_sample)
+    if delimiter is None:
+        delimiter = detect_delimiter(text_sample)
     try:
         sample_rows = list(csv.reader(StringIO(text_sample), delimiter=delimiter, strict=True))
     except csv.Error as error:

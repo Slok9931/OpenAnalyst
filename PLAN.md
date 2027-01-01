@@ -283,7 +283,7 @@ A phased, step-by-step plan to build a **bring-your-own-key AI Data Analyst plat
 - [x] Documentation site: quickstart, provider setup guides, local-model guide, security model, FAQ
 - [x] Demo video/GIF and a public **demo mode** using sample data (no key needed)
 - [x] Release notes for `v1.0.0` (`docs/releases/v1.0.0.md`)
-- [ ] Launch: tag `v1.0.0` and share it (GitHub, relevant communities)
+- [x] Launch: tag `v1.0.0` and share it (GitHub, relevant communities)
 - [x] Set up issue templates, a contribution guide, and a feedback channel
 
 ### Done when

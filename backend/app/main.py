@@ -18,7 +18,7 @@ def create_app() -> FastAPI:
     settings = get_settings()
     start_error_tracking(settings.sentry_dsn, settings.environment)
     validate_encryption_settings(settings)
-    application = FastAPI(title=settings.app_name, version="1.0.0", lifespan=daily_cleanup)
+    application = FastAPI(title=settings.app_name, version="1.1.0", lifespan=daily_cleanup)
     install_error_handlers(application)
     install_auth_middleware(application)
     application.add_middleware(

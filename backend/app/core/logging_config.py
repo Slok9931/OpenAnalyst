@@ -3,7 +3,7 @@ import logging
 import re
 import sys
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, Protocol, cast
 
 from app.core.request_log import request_id
 
@@ -90,6 +90,10 @@ class JsonRedactingFormatter(logging.Formatter):
         return json.dumps(payload, separators=(",", ":"), default=str)
 
 
+class _JsonHandlerMarker(Protocol):
+    _openanalyst_json: bool
+
+
 def configure_logging(level: int = logging.INFO) -> None:
     root_logger = logging.getLogger()
     root_logger.setLevel(level)
@@ -100,7 +104,8 @@ def configure_logging(level: int = logging.INFO) -> None:
     )
     if handler is None:
         handler = logging.StreamHandler(sys.stdout)
-        handler._openanalyst_json = True
+        # The marker is installed dynamically on this standard logging handler.
+        cast(_JsonHandlerMarker, handler)._openanalyst_json = True
         root_logger.addHandler(handler)
     handler.setFormatter(JsonRedactingFormatter())
     # The web server brings handlers of its own, which would print errors without hiding secrets.

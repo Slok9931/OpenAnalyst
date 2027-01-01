@@ -18,6 +18,17 @@ def test_load_csv_sniffs_common_delimiters(tmp_path, delimiter: str) -> None:
     ]
 
 
+def test_load_csv_uses_explicit_delimiter(tmp_path) -> None:
+    path = tmp_path / "single-column.tsv"
+    path.write_text("place\nParis, France\nRome, Italy\n")
+
+    table = load_csv(path, delimiter="\t")
+
+    assert table.delimiter == "\t"
+    assert table.columns == ("place",)
+    assert list(table.iter_rows()) == [{"place": "Paris, France"}, {"place": "Rome, Italy"}]
+
+
 @pytest.mark.parametrize(
     ("encoding", "text", "expected_city"),
     [

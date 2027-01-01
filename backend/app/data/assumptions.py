@@ -44,11 +44,16 @@ def _dropped_by_joins(tree: exp.Expr) -> Iterator[str]:
         source = select.args.get("from_") or select.args.get("from")
         first = source.this if source is not None else None
         for join in select.args.get("joins") or []:
-            tables = [first, join.this]
+            second = join.this
             if join.side or join.kind.upper() == "CROSS":
                 continue
-            if all(isinstance(t, exp.Table) and t.name.lower() not in ctes for t in tables):
-                names = [table.name for table in tables]
+            if (
+                isinstance(first, exp.Table)
+                and first.name.lower() not in ctes
+                and isinstance(second, exp.Table)
+                and second.name.lower() not in ctes
+            ):
+                names = [first.name, second.name]
                 if names[0] != names[1]:
                     yield f'Only rows that "{names[0]}" and "{names[1]}" have in common count.'
 
