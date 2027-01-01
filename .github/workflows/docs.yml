@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
       - run: uvx --from mkdocs --with-requirements docs/requirements.txt mkdocs build --strict
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with: { path: site }
   # Once the repository has the variable PUBLISH_DOCS. See docs/releasing.md.
   publish:
