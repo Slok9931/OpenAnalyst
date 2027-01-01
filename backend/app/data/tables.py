@@ -80,7 +80,9 @@ def name_tables(titles: Sequence[str], taken: Collection[str] = (MAIN_TABLE,)) -
     """A short SQL name for each dataset, such as "customers" for "Customers (2025).csv"."""
     used, names = set(taken), []
     for title in titles:
-        stem = re.sub(r"\.(csv|tsv|xlsx?|json|parquet)$", "", title.strip(), flags=re.IGNORECASE)
+        stem = re.sub(
+            r"\.(csv|tsv|xlsx?|jsonl|ndjson|json|parquet)$", "", title.strip(), flags=re.IGNORECASE
+        )
         base = re.sub(r"[^a-z0-9]+", "_", stem.lower()).strip("_") or "table"
         base = (f"t_{base}" if base[0].isdigit() else base)[:MAX_NAME_CHARS].rstrip("_")
         name, number = base, 2

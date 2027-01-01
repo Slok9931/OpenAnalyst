@@ -65,6 +65,8 @@ ALLOWED_MIME_TYPES = {
     },
     ".xls": {"application/vnd.ms-excel"},
     ".json": {"application/json", "text/json"},
+    ".jsonl": {"application/jsonl", "application/x-jsonlines", "application/json", "text/plain"},
+    ".ndjson": {"application/x-ndjson", "application/ndjson", "application/json", "text/plain"},
     ".parquet": {"application/vnd.apache.parquet"},
 }
 GENERIC_MIME_TYPES = {"application/octet-stream", "binary/octet-stream", ""}
@@ -115,7 +117,7 @@ def _validate_file_content(path: Path, extension: str, size: int) -> None:
             stored_file.seek(-4, os.SEEK_END)
             if stored_file.read(4) != b"PAR1":
                 raise HTTPException(status_code=415, detail="Invalid Parquet file")
-        elif extension == ".json":
+        elif extension in (".json", ".jsonl", ".ndjson"):
             try:
                 prefix = header.decode("utf-8-sig").lstrip()
             except UnicodeDecodeError as error:

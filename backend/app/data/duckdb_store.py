@@ -249,7 +249,7 @@ def convert_to_parquet(source: Path, source_format: str, destination: Path) -> P
         elif source_format == "xls":
             normalized_source = _xls_to_csv(source, destination.parent)
             relation_sql = f"read_csv_auto({_sql_path(normalized_source)}, header = true)"
-        elif source_format == "json":
+        elif source_format in ("json", "jsonl", "ndjson"):
             relation_sql = f"read_json_auto({_sql_path(source)})"
         elif source_format == "parquet":
             relation_sql = f"read_parquet({_sql_path(source)})"

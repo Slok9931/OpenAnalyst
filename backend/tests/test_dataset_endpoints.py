@@ -140,6 +140,59 @@ def test_upload_rejects_a_binary_file_named_tsv(client: TestClient) -> None:
     assert response.json()["error"]["message"] == "Invalid TSV file"
 
 
+@pytest.mark.parametrize(
+    ("extension", "content_type"),
+    [(".jsonl", "application/jsonl"), (".ndjson", "application/x-ndjson")],
+)
+def test_upload_json_lines_shows_its_columns_and_rows(
+    client: TestClient, extension: str, content_type: str
+) -> None:
+    token = register_user(client, f"upload{extension[1:]}@example.com")
+    headers = {"Authorization": f"Bearer {token}"}
+    content = b'{"order_id":1,"place":"Paris, France","total":12.5}\n{"order_id":2,"place":"Rome, Italy","total":4.0}\n'
+
+    response = client.post(
+        "/api/v1/datasets",
+        headers=headers,
+        files={"file": (f"orders{extension}", content, content_type)},
+    )
+
+    assert response.status_code == 201, response.text
+    assert response.json()["name"] == "orders"
+    assert response.json()["file_format"] == extension[1:]
+    preview = client.get(f"/api/v1/datasets/{response.json()['id']}/preview", headers=headers)
+    assert preview.status_code == 200, preview.text
+    assert [column["name"] for column in preview.json()["columns"]] == [
+        "order_id",
+        "place",
+        "total",
+    ]
+    assert preview.json()["rows"] == [
+        {"order_id": 1, "place": "Paris, France", "total": 12.5},
+        {"order_id": 2, "place": "Rome, Italy", "total": 4.0},
+    ]
+
+
+@pytest.mark.parametrize(
+    ("extension", "content_type"),
+    [(".jsonl", "application/jsonl"), (".ndjson", "application/x-ndjson")],
+)
+@pytest.mark.parametrize("content", [b"not json at all\n", bytes(range(256))])
+def test_upload_rejects_non_json_content_with_json_lines_extension(
+    client: TestClient, extension: str, content_type: str, content: bytes
+) -> None:
+    token = register_user(client, f"reject{extension[1:]}@example.com")
+
+    response = client.post(
+        "/api/v1/datasets",
+        headers={"Authorization": f"Bearer {token}"},
+        files={"file": (f"fake{extension}", content, content_type)},
+    )
+
+    assert response.status_code == 415
+    assert response.json()["error"]["message"] == "Invalid JSON file"
+
+
 def test_delete_dataset_removes_db_record_and_parquet_file(
     client: TestClient, tmp_path: Path
 ) -> None:
