@@ -8,7 +8,7 @@
 
 **[Get started](#-getting-started)** · **[Contribute in 5 steps](#-contributing)** · **[Good first issues](https://github.com/Slok9931/OpenAnalyst/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)** · **[Guides](#-guides)**
 
-> **Status:** `v1.0.0` is the first release. It works from upload to dashboard, and it still gets things wrong: see [how good the answers are](#how-good-are-the-answers). *OpenAnalyst* signals "open": open source, and open to any model provider.
+> **Status:** `v1.1.0` is the latest release. It works from upload to dashboard, and it still gets things wrong: see [how good the answers are](#how-good-are-the-answers). *OpenAnalyst* signals "open": open source, and open to any model provider.
 
 ![The demo: asking which region brings in the most revenue, the answer with its chart, and a dashboard](docs/images/demo.gif)
 
@@ -45,7 +45,7 @@ Before the app looked for vague questions itself, three of the four local models
 ## 🚀 Features
 
 ### Core
-- 📁 Upload CSV, TSV, Excel, JSON, and Parquet files; each upload is converted to a typed Parquet dataset with DuckDB
+- 📁 Upload CSV, TSV, Excel, JSON, JSON Lines (`.jsonl`, `.ndjson`), and Parquet files; each upload is converted to a typed Parquet dataset with DuckDB
 - 🔍 Automatic data profiling: types, missing values, duplicates, outliers, distributions
 - 💬 Natural-language chat with follow-up memory ("now split that by city")
 - 📊 Interactive **Apache ECharts** visualizations, editable by chat ("make it a bar chart, top 10")
@@ -344,6 +344,7 @@ The benchmark suite scores each model on whether the **executed result** matches
 - [x] Questions that join several datasets, and choices when a question is vague
 
 - [x] `v1.0.0`, the first release
+- [x] `v1.1.0`, with fixes and features from contributors
 
 **Next**
 
