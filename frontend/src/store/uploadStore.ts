@@ -54,7 +54,7 @@ export const useUploadStore = create<UploadState>()((set, get) => {
         const accepted = ACCEPTED.some((ext) => file.name.toLowerCase().endsWith(ext));
         const upload: Upload = accepted
           ? { id, name: file.name, status: 'queued', progress: 0 }
-          : { id, name: file.name, status: 'error', progress: 0, error: `This file type isn't supported. Use ${SUPPORTED_FILE_TYPES}. `};
+          : { id, name: file.name, status: 'error', progress: 0, error: `This file type isn't supported. Use ${SUPPORTED_FILE_TYPES}.`};
         set(({ uploads }) => ({ uploads: [...uploads, upload] }));
         if (accepted) queue = queue.then(() => run(id, file, queryClient));
       }
