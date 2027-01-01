@@ -5,6 +5,7 @@ import { errorMessage, needsUpgrade } from '../api/errors';
 import { uploadDataset } from '../api/upload';
 
 export const ACCEPTED = ['.csv', '.tsv', '.xlsx', '.xls', '.json', '.parquet'];
+export const SUPPORTED_FILE_TYPES = 'CSV, TSV, Excel, JSON or Parquet';
 
 export interface Upload {
   id: string;
@@ -53,7 +54,7 @@ export const useUploadStore = create<UploadState>()((set, get) => {
         const accepted = ACCEPTED.some((ext) => file.name.toLowerCase().endsWith(ext));
         const upload: Upload = accepted
           ? { id, name: file.name, status: 'queued', progress: 0 }
-          : { id, name: file.name, status: 'error', progress: 0, error: 'Unsupported file type' };
+          : { id, name: file.name, status: 'error', progress: 0, error: `This file type isn't supported. Use ${SUPPORTED_FILE_TYPES}.`};
         set(({ uploads }) => ({ uploads: [...uploads, upload] }));
         if (accepted) queue = queue.then(() => run(id, file, queryClient));
       }

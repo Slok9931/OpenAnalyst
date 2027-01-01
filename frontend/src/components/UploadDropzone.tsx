@@ -8,8 +8,8 @@ import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
 import { Link } from '@/src/router';
 
+import { ACCEPTED, SUPPORTED_FILE_TYPES, type Upload, useUploadStore } from '../store/uploadStore';
 import { PLAN_PATH } from './UpgradeNotice';
-import { ACCEPTED, type Upload, useUploadStore } from '../store/uploadStore';
 
 function statusText({ status, progress, error }: Upload): string {
   if (status === 'error') return error ?? 'Upload failed';
@@ -61,7 +61,7 @@ export function UploadDropzone() {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block font-semibold">{dragging ? 'Drop to upload' : 'Drop files here or click to choose'}</span>
-          <span className="text-muted-foreground block text-sm">CSV, TSV, Excel, JSON or Parquet</span>
+          <span className="text-muted-foreground block text-sm">{SUPPORTED_FILE_TYPES}</span>
         </span>
         <input
           type="file"
