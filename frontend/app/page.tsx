@@ -2,9 +2,11 @@
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useEffect } from "react"
+import { useQuery } from "@tanstack/react-query"
 import { DatabaseIcon, KeyRoundIcon, MessagesSquareIcon } from "lucide-react"
 import { Logo } from "@/components/brand"
 import { Preview } from "@/components/preview"
+import { api } from "@/src/api/client"
 import { useAuthStore } from "@/src/store/authStore"
 
 const STEPS = [
@@ -17,6 +19,11 @@ export default function Landing() {
   const signedIn = useAuthStore((state) => state.tokens !== null)
   const router = useRouter()
   useEffect(() => { if (signedIn) router.replace("/home") }, [signedIn, router])
+  const options = useQuery({
+    queryKey: ['sign-in-options'],
+    queryFn: async ({ signal }) => (await api.GET('/api/v1/auth/options', { signal })).data!,
+  }).data
+  const registrationOpen = options?.registration !== false
   return (
     <div className="min-h-svh bg-background">
       <main>
@@ -26,14 +33,14 @@ export default function Landing() {
           <span className="flex items-center gap-2.5 text-lg font-bold"><Logo className="w-11" />OpenAnalyst</span>
           <nav className="flex items-center gap-5 text-sm font-medium">
             <Link href="/login" className="hover:underline">Sign in</Link>
-            <Link href="/register" className="rounded-lg bg-auth-panel-foreground px-4 py-2 text-auth-panel hover:opacity-90">Create account</Link>
+            {registrationOpen && <Link href="/register" className="rounded-lg bg-auth-panel-foreground px-4 py-2 text-auth-panel hover:opacity-90">Create account</Link>}
           </nav>
         </header>
         <section className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 py-14 lg:grid-cols-[1.1fr_1fr] lg:py-24">
           <div>
             <h1 className="text-5xl leading-[1.05] font-bold sm:text-6xl">Ask your spreadsheet a question.</h1>
             <p className="mt-6 max-w-md text-lg opacity-75">Get an answer, a chart and the query behind it, using your own model key.</p>
-            <Link href="/register" className="mt-8 inline-block rounded-xl bg-auth-panel-foreground px-6 py-3.5 font-semibold text-auth-panel hover:opacity-90">Upload your first file</Link>
+            <Link href={registrationOpen ? "/register" : "/login"} className="mt-8 inline-block rounded-xl bg-auth-panel-foreground px-6 py-3.5 font-semibold text-auth-panel hover:opacity-90">{registrationOpen ? "Upload your first file" : "Sign in"}</Link>
           </div>
           <Preview />
         </section>
