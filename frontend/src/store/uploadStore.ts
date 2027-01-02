@@ -6,6 +6,7 @@ import { uploadDataset } from '../api/upload';
 
 export const ACCEPTED = [
   '.csv',
+  '.csv.gz',
   '.tsv',
   '.xlsx',
   '.xls',
@@ -14,7 +15,7 @@ export const ACCEPTED = [
   '.ndjson',
   '.parquet',
 ];
-export const SUPPORTED_FILE_TYPES = 'CSV, TSV, Excel, JSON or Parquet';
+export const SUPPORTED_FILE_TYPES = 'CSV (including .csv.gz), TSV, Excel, JSON or Parquet';
 
 export interface Upload {
   id: string;

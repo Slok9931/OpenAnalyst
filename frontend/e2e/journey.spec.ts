@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
 
 import { expect, type Page, test } from '@playwright/test';
 
@@ -10,6 +11,16 @@ async function save(page: Page, item: string) {
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: item }).click()]);
   return { name: file.suggestedFilename(), text: await readFile(await file.path(), 'utf8') };
 }
+
+test('a gzip CSV upload opens under its original dataset name', async ({ page }) => {
+  await signUp(page);
+  await page.goto('/datasets');
+  const input = page.getByLabel('Upload datasets');
+  await expect(input).toHaveAttribute('accept', /\.csv\.gz/);
+  await input.setInputFiles({ name: 'daily.orders.csv.gz', mimeType: 'application/gzip', buffer: gzipSync(ORDERS) });
+  await expect(page.getByRole('link', { name: 'Show insights' })).toBeVisible();
+  await openDataset(page, 'daily.orders');
+});
 
 test('a new user signs up, uploads a file, adds a key, asks and exports', async ({ page, browser }) => {
   test.slow();

@@ -52,6 +52,9 @@ It exists only in your copy of the app. Any email works, because no mail is sent
 Open **Datasets** and drop a CSV, TSV, Excel, JSON or Parquet file on the page. No file at hand? Use one from
 the `sample_data` folder, such as `store_orders.csv`.
 
+You can also upload a gzip-compressed CSV directly. For example, `store_orders.csv.gz` creates
+the dataset `store_orders`. Both the compressed file and the unpacked CSV must fit the upload limit.
+
 The **Data**, **Profile**, **Insights** and **Analyse** tabs work right away, without a model.
 
 ## 4. Connect a model

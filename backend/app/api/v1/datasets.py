@@ -1,9 +1,12 @@
 import codecs
+import gzip
 import logging
 import os
 import tempfile
 import zipfile
+import zlib
 from collections.abc import Mapping
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Annotated
 from uuid import UUID, uuid4
@@ -17,6 +20,7 @@ from sqlalchemy.orm import Session
 
 from app.api.v1.auth import get_current_user
 from app.api.v1.limits import PlanLimits, file_too_large, room_for_dataset
+from app.billing.plans import Limits
 from app.core.config import get_settings
 from app.core.database import get_db
 from app.data.chart_data import build_chart_data
@@ -58,6 +62,7 @@ UploadedFile = Annotated[UploadFile, File(...)]
 
 ALLOWED_MIME_TYPES = {
     ".csv": {"text/csv", "application/csv", "application/vnd.ms-excel", "text/plain"},
+    ".csv.gz": {"application/gzip", "application/x-gzip"},
     ".tsv": {"text/tab-separated-values", "text/plain"},
     ".xlsx": {
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -96,6 +101,13 @@ def _validate_mime_type(extension: str, content_type: str | None) -> None:
             status_code=status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
             detail="File content type does not match its file extension",
         )
+
+
+def _check_upload_size(size: int, max_upload_bytes: int, limits: Limits) -> None:
+    if size > max_upload_bytes:
+        raise HTTPException(status_code=413, detail="Uploaded file exceeds the size limit")
+    if size > limits.max_upload_mb * 1024 * 1024:
+        raise file_too_large(limits)
 
 
 def _validate_file_content(path: Path, extension: str, size: int) -> None:
@@ -249,29 +261,38 @@ def upload_dataset(
     limits: PlanLimits,
 ) -> DatasetUploadResponse:
     original_filename = _safe_filename(file.filename)
-    extension = Path(original_filename).suffix.lower()
+    compressed = original_filename.lower().endswith(".csv.gz")
+    filename = Path(original_filename[:-3] if compressed else original_filename)
+    extension = filename.suffix.lower()
     if extension not in ALLOWED_MIME_TYPES:
         raise HTTPException(status_code=415, detail="Unsupported file type")
-    _validate_mime_type(extension, file.content_type)
+    _validate_mime_type(".csv.gz" if compressed else extension, file.content_type)
 
     storage_dir.mkdir(parents=True, exist_ok=True)
     temp_path: Path | None = None
     file_size = 0
     prefix = f"{uuid4().hex}_"
     try:
-        with tempfile.NamedTemporaryFile(
-            mode="wb", dir=storage_dir, prefix=prefix, suffix=extension, delete=False
-        ) as output:
+        # Check the compressed upload too. The loop below counts the unpacked CSV.
+        if compressed and file.size is not None:
+            _check_upload_size(file.size, max_upload_bytes, limits)
+        stream = (
+            gzip.GzipFile(fileobj=file.file, mode="rb") if compressed else nullcontext(file.file)
+        )
+        with (
+            tempfile.NamedTemporaryFile(
+                mode="wb", dir=storage_dir, prefix=prefix, suffix=extension, delete=False
+            ) as output,
+            stream as source,
+        ):
             temp_path = Path(output.name)
-            while chunk := file.file.read(CHUNK_SIZE):
-                file_size += len(chunk)
-                if file_size > max_upload_bytes:
-                    raise HTTPException(
-                        status_code=413, detail="Uploaded file exceeds the size limit"
-                    )
-                if file_size > limits.max_upload_mb * 1024 * 1024:
-                    raise file_too_large(limits)
-                output.write(chunk)
+            try:
+                while chunk := source.read(CHUNK_SIZE):
+                    file_size += len(chunk)
+                    _check_upload_size(file_size, max_upload_bytes, limits)
+                    output.write(chunk)
+            except (gzip.BadGzipFile, EOFError, zlib.error) as error:
+                raise HTTPException(status_code=415, detail="Invalid gzip file") from error
 
         if file_size == 0:
             raise HTTPException(status_code=400, detail="Uploaded file is empty")
@@ -282,7 +303,7 @@ def upload_dataset(
             user,
             source=temp_path,
             source_format=extension[1:],
-            name=Path(original_filename).stem,
+            name=filename.stem,
             original_filename=original_filename,
             file_format=extension[1:],
             storage_dir=storage_dir,
