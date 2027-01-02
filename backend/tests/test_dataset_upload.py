@@ -1,3 +1,4 @@
+import gzip
 from io import BytesIO
 from pathlib import Path
 
@@ -55,6 +56,9 @@ def make_parquet(path: Path) -> bytes:
     ("filename", "content_type", "expected_format"),
     [
         ("orders.csv", "text/csv", "csv"),
+        ("orders.csv.gz", "application/gzip", "csv"),
+        ("orders.CSV.GZ", "application/x-gzip", "csv"),
+        ("orders.csv.gz", "application/octet-stream", "csv"),
         (
             "workbook.xlsx",
             "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -82,17 +86,20 @@ def test_upload_supported_formats_streams_file_and_saves_metadata(
         contents = b'[{"order_id":1,"total":12.5},{"order_id":2,"total":4.0}]'
     else:
         contents = make_parquet(tmp_path / "source.parquet")
+    upload = gzip.compress(contents) if filename.lower().endswith(".gz") else contents
     token = get_access_token(client)
 
     response = client.post(
         "/api/v1/datasets",
         headers={"Authorization": f"Bearer {token}"},
-        files={"file": (filename, contents, content_type)},
+        files={"file": (filename, upload, content_type)},
     )
 
     assert response.status_code == 201, response.text
     payload = response.json()
     assert payload["original_filename"] == filename
+    if expected_format == "csv":
+        assert payload["name"] == "orders"
     assert payload["file_format"] == expected_format
     assert payload["file_size_bytes"] == len(contents)
     assert payload["row_count"] == 2
@@ -106,6 +113,47 @@ def test_upload_supported_formats_streams_file_and_saves_metadata(
     ).fetchall()
     connection.close()
     assert rows == [(1, 12.5), (2, 4.0)]
+
+
+@pytest.mark.parametrize(
+    ("content", "expected_status"),
+    [
+        (b"not gzip", 415),
+        (gzip.compress(b"id\n1\n")[:-3], 415),
+        (gzip.compress(b""), 400),
+        (gzip.compress(b"id\n\x01\n"), 415),
+        (gzip.compress(b"x" * (1024 * 1024 + 1)), 413),
+        (gzip.compress(b"x" * (1024 * 1024)) + gzip.compress(b"x"), 413),
+    ],
+    ids=["invalid", "truncated", "empty", "invalid-csv", "expanded-size", "multiple-members"],
+)
+def test_rejected_gzip_uploads_leave_no_files(
+    client: TestClient, tmp_path: Path, content: bytes, expected_status: int
+) -> None:
+    token = get_access_token(client)
+    response = client.post(
+        "/api/v1/datasets",
+        headers={"Authorization": f"Bearer {token}"},
+        files={"file": ("orders.csv.gz", content, "application/octet-stream")},
+    )
+    assert response.status_code == expected_status, response.text
+    assert not list((tmp_path / "uploads").glob("*"))
+
+
+def test_gzip_upload_checks_compressed_size(client: TestClient, tmp_path: Path) -> None:
+    from app.api.v1.datasets import get_max_upload_bytes
+    from app.main import app
+
+    data = b"id\n1\n"
+    app.dependency_overrides[get_max_upload_bytes] = lambda: len(data)
+    token = get_access_token(client)
+    response = client.post(
+        "/api/v1/datasets",
+        headers={"Authorization": f"Bearer {token}"},
+        files={"file": ("orders.csv.gz", gzip.compress(data), "application/gzip")},
+    )
+    assert response.status_code == 413
+    assert not list((tmp_path / "uploads").glob("*"))
 
 
 def test_upload_requires_authentication(client: TestClient) -> None:

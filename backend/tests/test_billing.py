@@ -1,3 +1,4 @@
+import gzip
 import hashlib
 import hmac
 import json
@@ -319,17 +320,21 @@ def test_pro_only_tools(client: TestClient, razorpay: FakeRazorpay) -> None:
         assert client.post(f"/api/v1/{path}", headers=headers, json=body).status_code == 402, path
 
 
+@pytest.mark.parametrize("compressed", [False, True])
 def test_free_file_size(
-    client: TestClient, razorpay: FakeRazorpay, monkeypatch: pytest.MonkeyPatch
+    client: TestClient, razorpay: FakeRazorpay, monkeypatch: pytest.MonkeyPatch, compressed: bool
 ) -> None:
     from app.api.v1.datasets import get_max_upload_bytes
 
     app.dependency_overrides[get_max_upload_bytes] = lambda: 50 * 1024 * 1024
     headers = sign_up(client, "a@example.com")
     big = b"a\n" + b"1\n" * (5 * 1024 * 1024)
-    response = client.post(
-        "/api/v1/datasets", headers=headers, files={"file": ("a.csv", big, "text/csv")}
+    upload = (
+        ("a.csv.gz", gzip.compress(big), "application/gzip")
+        if compressed
+        else ("a.csv", big, "text/csv")
     )
+    response = client.post("/api/v1/datasets", headers=headers, files={"file": upload})
     assert response.status_code == 402
     assert "10 MB" in response.json()["error"]["message"]
 
